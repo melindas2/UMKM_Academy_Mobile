@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/views/home_screen.dart';
 import 'package:umkm_academy/views/login_screen.dart';
+import 'package:umkm_academy/views/module_detail_screen.dart';
+import 'package:umkm_academy/views/module_list_screen.dart';
+import 'package:umkm_academy/views/profile_screen.dart';
+import 'package:umkm_academy/widgets/bottom_navbar.dart';
 
 void main() {
-  runApp(const UMKMAcademy());
+  runApp(const UMKM());
 }
 
 class UMKMAcademy extends StatelessWidget {
@@ -32,7 +36,16 @@ class UMKMAcademy extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const HomeScreen(),
+      home: BottomNavBar(),
     );
+  }
+}
+
+class UMKM extends StatelessWidget {
+  const UMKM({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(home: BottomNavBar());
   }
 }
