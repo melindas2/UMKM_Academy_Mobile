@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:umkm_academy/views/edit_password_screen.dart';
+import 'package:umkm_academy/views/edit_profile_screeen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,15 +16,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(30.0),
+            padding: const EdgeInsets.only(top: 50.0, left: 25.0, right: 25.0),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text("Profile Screen"),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  spacing: 7.0,
+                  children: [
+                    Icon( 
+                      Icons.logout,
+                      size: 30.0,
+                      color: Colors.red,
+                      semanticLabel: 'Logout Button',
+                    ),
+                    Text("Logout", 
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.red
+                      ),
+                    )
+                  ],
+                ),
+                SizedBox(height: 40.0),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(100),
                   child: SizedBox(
-                    width: 150,
-                    height: 150,
+                    width: 120,
+                    height: 120,
                     child: Image.network("https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
                       fit: BoxFit.cover,
                     ),
@@ -42,18 +64,94 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text("Edit Passsword"),
-                Container(
-                  //Text("Ediit"),
-                  decoration: BoxDecoration(
-                    color: Colors.blue,
-                    border: Border(
-                      bottom: BorderSide(
-                      color: Colors.grey, // Choose your border color
-                      width: 3.0,        // Choose your border width
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                    onTap: () {
+                      // Handle "Lihat semua" tap
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => EditProfileScreen()),
+                      );
+                    },
+                    child: Padding(
+                      padding:  EdgeInsets.only(left: 7.0, right: 7.0),
+                      child: 
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("Edit Profil",
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w300
+                            ),
+                          ),
+                          Icon( 
+                            Icons.chevron_right_rounded,
+                            size: 40.0,
+                            color: Colors.grey,
+                            weight: 2.0,
+                            semanticLabel: 'Edit Profile Icon',)
+                        ],
+                      ),
                     ),
-                    )
                   ),
+                  SizedBox(height: 10),
+                  Container(
+                    //Text("Ediit"),
+                    decoration: BoxDecoration(
+                    border: Border(
+                        bottom: BorderSide(
+                        color: Colors.grey, 
+                        width: 2.0,       
+                      ),
+                      )
+                    ),
+                  ),
+                  SizedBox(height: 25),
+                  InkWell(
+                    onTap: () {
+                      // Handle "Lihat semua" tap
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => EditPasswordScreen()),
+                      );
+                    },
+                    child: Padding(
+                      padding:  EdgeInsets.only(left: 7.0, right: 7.0),
+                      child: 
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("Ubah Password",
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w300
+                            ),
+                          ),
+                          Icon( 
+                            Icons.chevron_right_rounded,
+                            size: 40.0,
+                            color: Colors.grey,
+                            weight: 2.0,
+                            semanticLabel: 'Edit Profile Icon',)
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Container(
+                    decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: Colors.grey, 
+                            width: 2.0,       
+                          ),
+                        )
+                      ),
+                    ),
+                  ],
                 )
               ],
             ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:umkm_academy/widgets/back_top_bar.dart';
 import 'package:umkm_academy/widgets/module_list_card.dart';
 
 class ModuleListScreen extends StatefulWidget {
@@ -13,11 +12,13 @@ class _ModuleListState extends State<ModuleListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: Text("Daftar Modul"),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BackTopBar(),
-          Text("Selesai 1 daro 10 pelajaran"),
+          Text("Selesai 1 dari 10 pelajaran"),
           ListView(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),

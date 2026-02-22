@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:umkm_academy/views/list_material_screen.dart';
 import 'package:umkm_academy/views/module_list_screen.dart';
-import 'package:umkm_academy/widgets/back_top_bar.dart';
 import 'package:umkm_academy/widgets/homepage_card.dart';
 
 final List<Map<String, dynamic>> courses = [
   {
-    "id": 1,
+    "id": "1",
     "imageUrl": "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-    "text1": "hello",
-    "text2": "hello",
+    "text2": "Pengelolaan Keuangan",
   },
   {
-    "id": 2,
+    "id": "2",
     "imageUrl": "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-    "text1": "hello again",
-    "text2": "more text",
+    "text2": "Cara memasarkan produk",
   },
 ];
 
@@ -76,7 +74,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   
                  ], 
                 ),
-                
                 SizedBox(height: 20.0),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -86,8 +83,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: courses.map((course) {
                     return HomePageCard(
                       imageUrl: course["imageUrl"],
-                      text1: course["text1"],
+                      text1: "Mata Pelajaran",
                       text2: course["text2"],
+                      onTap: (){
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                        );
+                      },
                     );
                   }).toList(), 
                 ),
@@ -122,8 +125,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: courses.map((course) {
                     return HomePageCard(
                         imageUrl: course["imageUrl"],
-                        text1: course["text1"],
+                        text1: "Mata Pelajaran",
                         text2: course["text2"],
+                        onTap: (){
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                        );
+                      },
                       );
                     }).toList(),
                   ),
@@ -151,23 +160,30 @@ class _HomeScreenState extends State<HomeScreen> {
                  ], 
                 ),
                 SizedBox(height: 20.0),
+                // riwayat belajar list
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 15.0, // Add spacing between cards
+                  children: courses.map((course) {
+                    return HomePageCard(
+                        imageUrl: course["imageUrl"],
+                        text1: "Mata Pelajaran",
+                        text2: course["text2"],
+                        onTap: (){
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                            );
+                          },
+                      );
+                    }).toList(),
+                  ),
+                ),
               ],
             ),
-            // riwayat belajar list
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 15.0, // Add spacing between cards
-              children: courses.map((course) {
-                return HomePageCard(
-                    imageUrl: course["imageUrl"],
-                    text1: course["text1"],
-                    text2: course["text2"],
-                  );
-                }).toList(),
-              ),
-            ),
+              
           ],
         ),
       ),

@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:umkm_academy/views/home_screen.dart';
-import 'package:umkm_academy/views/login_screen.dart';
-import 'package:umkm_academy/views/module_detail_screen.dart';
-import 'package:umkm_academy/views/module_list_screen.dart';
-import 'package:umkm_academy/views/profile_screen.dart';
 import 'package:umkm_academy/widgets/bottom_navbar.dart';
 
 void main() {
-  runApp(const UMKM());
+  runApp(const UMKMAcademy());
 }
 
-class UMKMAcademy extends StatelessWidget {
+/* class UMKMAcademy extends StatelessWidget {
   const UMKMAcademy({super.key});
 
   // This widget is the root of your application.
@@ -39,10 +34,10 @@ class UMKMAcademy extends StatelessWidget {
       home: BottomNavBar(),
     );
   }
-}
+} */
 
-class UMKM extends StatelessWidget {
-  const UMKM({super.key});
+class UMKMAcademy extends StatelessWidget {
+  const UMKMAcademy({super.key});
 
   @override
   Widget build(BuildContext context) {

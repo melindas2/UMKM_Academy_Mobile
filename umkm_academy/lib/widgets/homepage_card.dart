@@ -29,7 +29,10 @@ class HomePageCard extends StatelessWidget {
     final imageWidth = min(screenWidth * 0.8, maxCardWidth);
     final imageHeight = imageWidth * 0.64; // Keep 16:10 aspect ratio
 
-    return Column(
+    return InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(16),
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
@@ -44,9 +47,10 @@ class HomePageCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(text1 ?? ""),
-        Text(text2 ?? ""),
+        Text(text1 ?? "",),
+        Text(text2 ?? "", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),),
       ],
-    );
+    ),
+  );
   }
 }
