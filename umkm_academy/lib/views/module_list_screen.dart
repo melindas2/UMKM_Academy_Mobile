@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/widgets/module_list_card.dart';
 
+final List<Map<String, dynamic>> courses = [
+  {
+    "id": "1",
+    "imageUrl": "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
+    "text2": "Pengelolaan Keuangan",
+  },
+  {
+    "id": "2",
+    "imageUrl": "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
+    "text2": "Cara memasarkan produk",
+  },
+];
+
 class ModuleListScreen extends StatefulWidget {
   const ModuleListScreen({super.key});
 
@@ -18,49 +31,24 @@ class _ModuleListState extends State<ModuleListScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Selesai 1 dari 10 pelajaran"),
-          ListView(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            children: [
-              ListTile(
-                title: Text("Pelajaran 1"),
-                subtitle: Text("Deskripsi singkat pelajaran 1"),
+          Expanded(
+            child: ListView(
+              children: [
+                ListView.builder(
+                itemCount: courses.length,
+                itemBuilder: (context, index) {
+                  final course = courses[index];
+                  return ModuleListCard(
+                    imageUrl: course["imageUrl"],
+                    text1: course["text2"],
+                    text2: "Deskripsi singkat materi",
+                  );
+                },
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
               ),
-              ListTile(
-                title: Text("Pelajaran 2"),
-                subtitle: Text("Deskripsi singkat pelajaran 2"),
-              ),
-              ListTile(
-                title: Text("Pelajaran 3"),
-                subtitle: Text("Deskripsi singkat pelajaran 3"),
-              ),
-            ],
-          ),
-          ListTile(
-            title: Text("Pelajaran 1"),
-            subtitle: Text("Deskripsi singkat pelajaran 1"),
-          ),
-          ListView(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            children: [
-              ModuleListCard(
-                imageUrl: "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-                text1: "hello",
-                text2: "hello",
-              ),
-              ModuleListCard(
-                imageUrl: "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-                text1: "hello",
-                text2: "hello",
-              ),
-              ModuleListCard(
-                imageUrl: "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-                text1: "hello",
-                text2: "hello",
-              ),
-            ],
+              ],
+            ),
           ),
         ], 
       ),

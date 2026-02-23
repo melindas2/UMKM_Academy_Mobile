@@ -28,8 +28,15 @@ class ModuleListCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(text1 ?? ""),
-        Text(text2 ?? ""),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(text1 ?? ""),
+              Text(text2 ?? ""),
+            ],
+          ),
+        )
       ],
     );
   }
