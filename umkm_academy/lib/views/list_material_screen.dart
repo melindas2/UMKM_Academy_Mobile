@@ -1,57 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/views/material_detail_screen.dart';
+import 'package:umkm_academy/widgets/accordion.dart';
 import 'package:umkm_academy/widgets/button.dart';
-import 'package:umkm_academy/widgets/submit_button.dart';
 
 final List<Map<String, dynamic>> materials = [
   {
     "id": 1,
     "isCompleted": true,
-    "type": "video",
     "name": "Pengelolaan Keuangan",
     "order": 1,
+    "list_of_material": [
+      {
+        "id": 1,
+        "isCompleted": true,
+        "type": "video",
+        "name": "Pengelolaan Keuangan",
+        "order": 1,
+      },
+      {
+        "id": 2,
+        "isCompleted": false,
+        "type": "pdf",
+        "name": "Cara memasarkan produk",
+        "order": 2,
+      },
+    ],
   },
   {
     "id": 2,
     "isCompleted": false,
-    "type": "pdf",
     "name": "Cara memasarkan produk",
     "order": 2,
+    "list_of_material": [
+      {
+        "id": 1,
+        "isCompleted": true,
+        "type": "video",
+        "name": "Pengelolaan Keuangan",
+        "order": 1,
+      },
+      {
+        "id": 2,
+        "isCompleted": false,
+        "type": "pdf",
+        "name": "Cara memasarkan produk",
+        "order": 2,
+      },
+    ],
   },
   {
     "id": 3,
     "isCompleted": false,
-    "type": "pdf",
     "name": "Cara memasarkan produk 2",
     "order": 3,
-  },
-  {
-    "id": 4,
-    "isCompleted": false,
-    "type": "pdf",
-    "name": "Cara memasarkan produk 2",
-    "order": 3,
-  },
-  {
-    "id": 5,
-    "isCompleted": false,
-    "type": "pdf",
-    "name": "Cara memasarkan produk 2",
-    "order": 3,
-  },
-  {
-    "id": 6,
-    "isCompleted": false,
-    "type": "pdf",
-    "name": "Cara memasarkan produk 2",
-    "order": 3,
-  },
-  {
-    "id": 7,
-    "isCompleted": false,
-    "type": "pdf",
-    "name": "Cara memasarkan produk 2",
-    "order": 3,
+    "list_of_material": [
+      {
+        "id": 1,
+        "isCompleted": true,
+        "type": "video",
+        "name": "Pengelolaan Keuangan",
+        "order": 1,
+      },
+      {
+        "id": 2,
+        "isCompleted": false,
+        "type": "pdf",
+        "name": "Cara memasarkan produk",
+        "order": 2,
+      },
+    ],
   },
 ];
 
@@ -106,59 +123,48 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
 
             Row(
               children: [
-                Button(
-                  width: 180,
-                  onTap: () {},
-                  buttonText: "Sertifikat kehadiran",
-                ),
-                const SizedBox(width: 12),
                 Button(onTap: () {}, buttonText: "Sertifikat kelulusan"),
               ],
             ),
-
-            const SizedBox(height: 22.0),
-
-            /// 🔥 Replace ListView with Column
-            Column(
-              children: List.generate(materials.length, (index) {
-                final material = materials[index];
-
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16.0,
-                    vertical: 8.0,
-                  ),
-                  shape: const Border(
-                    bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-                  ),
-                  leading: Icon(
-                    material["type"] == "video"
-                        ? Icons.play_circle_outline
-                        : Icons.picture_as_pdf,
-                  ),
-                  title: Text(material["name"]),
-                  subtitle: Text("Order ${material["order"]}"),
-                  trailing: Icon(
-                    material["isCompleted"] == true
-                        ? Icons.check_circle
-                        : Icons.circle_outlined,
-                  ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MaterialDetailScreen(
-                          materialId: material["id"].toString(),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              }),
-            ),
-
+            
+            /// List Material
             const SizedBox(height: 20),
 
+            ListView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              itemCount: materials.length,
+              itemBuilder: (context, index) {
+                final material = materials[index];
+                return AccordionWidget(
+                  title: material["name"],
+                  children: (material["list_of_material"] as List)
+                      .map<AccordionItem>((child) {
+                        return AccordionItem(
+                          title: child["name"],
+                          leading: child["type"] == "video"
+                              ? Icon(Icons.play_circle_outline)
+                              : Icon(Icons.picture_as_pdf),
+
+                          trailing: child["isCompleted"] == true
+                              ? Icon(Icons.check_circle, color: Colors.green)
+                              : Icon(Icons.circle_outlined, color: Colors.grey),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => MaterialDetailScreen(
+                                  materialId: child["id"].toString(),
+                                ),
+                              ),
+                            );
+                          }
+                        );
+                      })
+                      .toList(),
+                );
+              },
+            ),
             Text(widget.moduleId),
           ],
         ),
