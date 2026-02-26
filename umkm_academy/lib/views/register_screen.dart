@@ -3,14 +3,14 @@ import 'package:umkm_academy/services/api.dart';
 import 'package:umkm_academy/utils/login_validators.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 
-class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({super.key});
 
   @override
-  State<SignupScreen> createState() => SignupScreenState();
+  State<RegisterScreen> createState() => RegisterScreenState();
 }
 
-class SignupScreenState extends State<SignupScreen> {
+class RegisterScreenState extends State<RegisterScreen> {
   TextEditingController nibController = TextEditingController();
   TextEditingController nameController = TextEditingController();
   TextEditingController userNameController = TextEditingController();
@@ -19,12 +19,14 @@ class SignupScreenState extends State<SignupScreen> {
 
   final _formKey = GlobalKey<FormState>();
   
-  void _submit() async {
+  void _register() async {
     if (!_formKey.currentState!.validate()) return;
 
     try {
       await Api.register(
+        //nib: nibController.text,
         name: nameController.text,
+        //username: userNameController.text,
         email: emailController.text,
         password: passwordController.text,
       );
@@ -103,7 +105,7 @@ class SignupScreenState extends State<SignupScreen> {
                 width: double.infinity,
                 child: SubmitButton(
                   onTap: () {
-                    _submit();
+                    _register();
                   },
                   buttonText: 'Registrasi',
                 )

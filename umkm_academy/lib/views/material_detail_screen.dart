@@ -6,7 +6,7 @@ final List<Map<String, dynamic>> materialDetail = [
     "id": 2, 
     "title": "Cara memasarkan produk",
     "description": "Deskripsi materi 1",
-    "type": "video",
+    "type": "pdf",
     "contentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   },
 ];
@@ -35,8 +35,49 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     _commentController.dispose();
     super.dispose();
   }
+
+  Widget _buildContent(Map<String, dynamic> material) {
+    final type = material["type"];
+
+    if (type == "video") {
+      return Container(
+        height: 200,
+        decoration: BoxDecoration(
+          color: Colors.black,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.play_circle_outline,
+            color: Colors.white,
+            size: 64,
+          ),
+        ),
+      );
+    } else if (type == "pdf") {
+      return Container(
+        height: 200,
+        decoration: BoxDecoration(
+          color: Colors.red.shade50,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.red),
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.picture_as_pdf,
+            color: Colors.red,
+            size: 64,
+          ),
+        ),
+      );
+    }
+
+    return const SizedBox();
+  }
+
   @override
   Widget build(BuildContext context) {
+    
     return Scaffold(
       appBar: AppBar(
         title: Text("Detail Materi"),
@@ -47,7 +88,9 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         padding: const EdgeInsets.all(16.0), 
         child: Column(
           children: [
-            Container(
+            _buildContent(materialDetail[0]),
+            const SizedBox(height: 18.0),
+            /* Container(
               height: 200,
               decoration: BoxDecoration(
                 color: Colors.black,
@@ -60,7 +103,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
               child: Center(
                 child: Icon(Icons.play_circle_outline, color: Colors.white, size: 64),
               ),
-            ),
+            ), */
             Expanded(child: ListView(
               padding: const EdgeInsets.only(top: 18.0),
               children: [
