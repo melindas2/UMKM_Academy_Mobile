@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:umkm_academy/services/api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:umkm_academy/app.dart';
 import 'package:umkm_academy/utils/login_validators.dart';
+import 'package:umkm_academy/view_model/login_view_model.dart';
+import 'package:umkm_academy/views/register_screen.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,30 +14,39 @@ class LoginScreen extends StatefulWidget {
 }
 
 class LoginScreenState extends State<LoginScreen> {
-  TextEditingController nameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
+
+  final LoginViewModel viewModel = LoginViewModel();
+
   
-  void _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future <void> _submit (LoginViewModel viewModel) async {
+    if (!_formKey.currentState!.validate()){
+      print('Form validation failed');
+      return;
+    }
 
-    try {
-      await Api.login(
-        name: nameController.text,
-        email: emailController.text,
-        password: passwordController.text,
-      );
+    final success = await viewModel.login(
+      email: emailController.text,
+      password: passwordController.text,
+    );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Login berhasil')),
+    if (success) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('token', viewModel.token!);
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const AuthWrapper()),
       );
-    } catch (e) {
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+        SnackBar(content: Text(viewModel.errorMessage ?? 'Error')),
       );
     }
+    
   }
 
   @override
@@ -73,7 +85,7 @@ class LoginScreenState extends State<LoginScreen> {
                 width: double.infinity,
                 child: SubmitButton(
                   onTap: () {
-                    _submit();
+                    _submit(viewModel);
                   },
                   buttonText: 'Masuk',
                 )
@@ -83,10 +95,10 @@ class LoginScreenState extends State<LoginScreen> {
                 Text("Belum punya akun?"),
                 GestureDetector(
                   onTap: () {
-                    /* Navigator.pushReplacement(
-                      context, 
-                      MaterialPageRoute(builder:(context) => const LoginScreen())
-                    ); */
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => RegisterScreen()),
+                    );
                   },
                   child: const Text('Registrasi di sini',
                     style: TextStyle(

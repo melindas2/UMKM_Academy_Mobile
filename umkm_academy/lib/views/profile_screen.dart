@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:umkm_academy/views/edit_password_screen.dart';
 import 'package:umkm_academy/views/edit_profile_screeen.dart';
 import 'package:umkm_academy/views/login_screen.dart';
@@ -11,6 +12,16 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  Future<void> logout(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('token');
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,13 +34,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 InkWell(
                   onTap: () {
+                    logout(context);
                     // Handle "edit profil" tap
-                    Navigator.push(
+                    /* Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => LoginScreen(),
                       ),
-                    );
+                    ); */
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,

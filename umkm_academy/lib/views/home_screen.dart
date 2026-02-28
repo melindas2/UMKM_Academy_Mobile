@@ -26,167 +26,169 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(12.0), // Padding from screen edges
-        child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Level 1",
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 20.0),
-                Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                 children: [
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(12.0), // Padding from screen edges
+          child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    "Sedang berlangsung",
+                    "Level 1",
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 32,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      // Handle "Lihat semua" tap
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => ModuleListScreen()),
+                  SizedBox(height: 20.0),
+                  Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                   children: [
+                    Text(
+                      "Sedang berlangsung",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        // Handle "Lihat semua" tap
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => ModuleListScreen()),
+                        );
+                      },
+                      child: Text(
+                        "Lihat semua",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                    
+                   ], 
+                  ),
+                  SizedBox(height: 20.0),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 15.0, // Add spacing between cards
+                    children: courses.map((course) {
+                      return HomePageCard(
+                        imageUrl: course["imageUrl"],
+                        text1: "Mata Pelajaran",
+                        text2: course["text2"],
+                        onTap: (){
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                          );
+                        },
                       );
-                    },
-                    child: Text(
+                    }).toList(), 
+                  ),
+                  ),
+                  SizedBox(height: 20.0),
+                  Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                   children: [
+                    Text(
+                      "Untuk level mu",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
                       "Lihat semua",
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.grey,
                       ),
-                    ),
+                    )
+                   ], 
                   ),
-                  
-                 ], 
-                ),
-                SizedBox(height: 20.0),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 15.0, // Add spacing between cards
-                  children: courses.map((course) {
-                    return HomePageCard(
-                      imageUrl: course["imageUrl"],
-                      text1: "Mata Pelajaran",
-                      text2: course["text2"],
-                      onTap: (){
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                  SizedBox(height: 20.0),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 15.0, // Add spacing between cards
+                    children: courses.map((course) {
+                      return HomePageCard(
+                          imageUrl: course["imageUrl"],
+                          text1: "Mata Pelajaran",
+                          text2: course["text2"],
+                          onTap: (){
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                          );
+                        },
                         );
-                      },
-                    );
-                  }).toList(), 
-                ),
-                ),
-                SizedBox(height: 20.0),
-                Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                 children: [
-                  Text(
-                    "Untuk level mu",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                      }).toList(),
                     ),
                   ),
-                  Text(
-                    "Lihat semua",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
+                  SizedBox(height: 20.0),
+                  // riwayat belajar
+                  Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                   children: [
+                    Text(
+                      "Riwayat belajar",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  )
-                 ], 
-                ),
-                SizedBox(height: 20.0),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 15.0, // Add spacing between cards
-                  children: courses.map((course) {
-                    return HomePageCard(
-                        imageUrl: course["imageUrl"],
-                        text1: "Mata Pelajaran",
-                        text2: course["text2"],
-                        onTap: (){
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                    Text(
+                      "Lihat semua",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey,
+                      ),
+                    )
+                   ], 
+                  ),
+                  SizedBox(height: 20.0),
+                  // riwayat belajar list
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 15.0, // Add spacing between cards
+                    children: courses.map((course) {
+                      return HomePageCard(
+                          imageUrl: course["imageUrl"],
+                          text1: "Mata Pelajaran",
+                          text2: course["text2"],
+                          onTap: (){
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
+                              );
+                            },
                         );
-                      },
-                      );
-                    }).toList(),
-                  ),
-                ),
-                SizedBox(height: 20.0),
-                // riwayat belajar
-                Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                 children: [
-                  Text(
-                    "Riwayat belajar",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                      }).toList(),
                     ),
                   ),
-                  Text(
-                    "Lihat semua",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
-                    ),
-                  )
-                 ], 
-                ),
-                SizedBox(height: 20.0),
-                // riwayat belajar list
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 15.0, // Add spacing between cards
-                  children: courses.map((course) {
-                    return HomePageCard(
-                        imageUrl: course["imageUrl"],
-                        text1: "Mata Pelajaran",
-                        text2: course["text2"],
-                        onTap: (){
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) => ListMaterialScreen(moduleId: course["id"])),
-                            );
-                          },
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
-            ),
-              
-          ],
+                ],
+              ),
+                
+            ],
+          ),
         ),
-      ),
+        ),
       ),
     );
   }
