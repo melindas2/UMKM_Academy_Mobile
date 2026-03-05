@@ -27,7 +27,7 @@ class LoginViewModel extends ChangeNotifier {
     } catch (e) {
       isLoading = false;
       errorMessage = e.toString();
-      print('REGISTER ERROR: $e');
+      //print('REGISTER ERROR: $e');
       notifyListeners();
       return false;
     }

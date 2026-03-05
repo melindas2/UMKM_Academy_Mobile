@@ -24,7 +24,7 @@ class LoginScreenState extends State<LoginScreen> {
   
   Future <void> _submit (LoginViewModel viewModel) async {
     if (!_formKey.currentState!.validate()){
-      print('Form validation failed');
+      //print('Form validation failed');
       return;
     }
 

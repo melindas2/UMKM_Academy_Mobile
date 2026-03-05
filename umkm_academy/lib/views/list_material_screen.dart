@@ -73,9 +73,9 @@ final List<Map<String, dynamic>> materials = [
 ];
 
 class ListMaterialScreen extends StatefulWidget {
-  final String moduleId;
+  final String courseId;
 
-  const ListMaterialScreen({super.key, required this.moduleId});
+  const ListMaterialScreen({super.key, required this.courseId});
 
   @override
   State<ListMaterialScreen> createState() => _ListMaterialScreenState();
@@ -96,7 +96,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
+            /* ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: SizedBox(
                 height: 200,
@@ -107,7 +107,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 18.0),
+            const SizedBox(height: 18.0), */
 
             const Text(
               "Cara memasarkan produk",
@@ -165,7 +165,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                 );
               },
             ),
-            Text(widget.moduleId),
+            Text(widget.courseId),
           ],
         ),
       ),

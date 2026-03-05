@@ -25,8 +25,8 @@ class Api {
         }),
       );
 
-      print('REGISTER RESPONSE - Status: ${response.statusCode}');
-      print('REGISTER RESPONSE - Body: ${response.body}');
+      /* print('REGISTER RESPONSE - Status: ${response.statusCode}');
+      print('REGISTER RESPONSE - Body: ${response.body}'); */
 
       if (response.statusCode != 201) {
         try {
@@ -37,7 +37,7 @@ class Api {
         }
       }
     } catch (e) {
-      print('REGISTER EXCEPTION: $e');
+      //print('REGISTER EXCEPTION: $e');
       rethrow;
     }
   }
@@ -55,8 +55,8 @@ class Api {
       }),
     );
 
-    print('LOGIN RESPONSE - Status: ${response.statusCode}');
-    print('LOGIN RESPONSE - Body: ${response.body}');
+    /* print('LOGIN RESPONSE - Status: ${response.statusCode}');
+    print('LOGIN RESPONSE - Body: ${response.body}'); */
 
     if (response.statusCode != 200) {
       final body = jsonDecode(response.body);

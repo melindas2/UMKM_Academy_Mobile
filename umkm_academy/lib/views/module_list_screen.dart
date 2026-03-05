@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:umkm_academy/widgets/module_list_card.dart';
+import 'package:umkm_academy/widgets/course_list_card.dart';
 
 final List<Map<String, dynamic>> courses = [
   {
@@ -38,7 +38,7 @@ class _ModuleListState extends State<ModuleListScreen> {
                 itemCount: courses.length,
                 itemBuilder: (context, index) {
                   final course = courses[index];
-                  return ModuleListCard(
+                  return CourseListCard(
                     imageUrl: course["imageUrl"],
                     text1: course["text2"],
                     text2: "Deskripsi singkat materi",
