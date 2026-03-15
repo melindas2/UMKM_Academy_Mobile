@@ -6,12 +6,7 @@ class AccordionItem {
   final Widget? trailing;
   final VoidCallback? onTap;
 
-  AccordionItem({
-    required this.title,
-    this.leading,
-    this.trailing,
-    this.onTap,
-  });
+  AccordionItem({required this.title, this.leading, this.trailing, this.onTap});
 }
 
 class AccordionWidget extends StatefulWidget {
@@ -38,7 +33,14 @@ class _AccordionWidgetState extends State<AccordionWidget> {
         // HEADER
         ListTile(
           contentPadding: EdgeInsets.only(left: 0, right: 0, top: 8, bottom: 8),
-          title: Text(widget.title),
+          title: Text(
+            widget.title,
+            style: TextStyle(
+              fontWeight: FontWeight.normal,
+              color: Colors.black,
+              fontSize: 18,
+            ),
+          ),
           trailing: Icon(
             isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
           ),
@@ -47,6 +49,12 @@ class _AccordionWidgetState extends State<AccordionWidget> {
               isExpanded = !isExpanded;
             });
           },
+          shape: Border(
+            bottom: BorderSide(
+              color: Color(0xFFD0D0D0),
+              width: 1,
+            ), // Only bottom border
+          ),
         ),
 
         // CHILDREN
@@ -54,10 +62,18 @@ class _AccordionWidgetState extends State<AccordionWidget> {
           Column(
             children: widget.children.map((item) {
               return ListTile(
-                contentPadding: EdgeInsets.only(left: 0, right: 0, top: 5, bottom: 5),
-                leading: item.leading,   // ✅ if null, nothing shows
-                title: Text(item.title),
-                trailing: item.trailing, // ✅ if null, nothing shows
+                contentPadding: EdgeInsets.only(
+                  left: 0,
+                  right: 0,
+                  top: 5,
+                  bottom: 5,
+                ),
+                leading: item.leading, // if null, nothing shows
+                title: Text(
+                  item.title,
+                  style: TextStyle(fontWeight: FontWeight.w400),
+                ),
+                trailing: item.trailing, // if null, nothing shows
                 onTap: item.onTap,
               );
             }).toList(),
