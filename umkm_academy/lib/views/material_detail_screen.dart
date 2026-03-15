@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:umkm_academy/model/course_model.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 
-final List<Map<String, dynamic>> materialDetail = [
-  {
-    "id": 2, 
-    "title": "Cara memasarkan produk",
-    "description": "Deskripsi materi 1",
-    "type": "pdf",
-    "contentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-  },
-];
-
 class MaterialDetailScreen extends StatefulWidget {
-  final String materialId;
-  const MaterialDetailScreen({super.key, required this.materialId});
+  final MaterialModel material;
+
+  const MaterialDetailScreen({super.key, required this.material});
 
   @override
   State<MaterialDetailScreen> createState() => _MaterialDetailScreenState();
@@ -36,8 +28,8 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     super.dispose();
   }
 
-  Widget _buildContent(Map<String, dynamic> material) {
-    final type = material["type"];
+  Widget _buildContent(MaterialModel material) {
+    final type = material.type;
 
     if (type == "video") {
       return Container(
@@ -88,32 +80,18 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         padding: const EdgeInsets.all(16.0), 
         child: Column(
           children: [
-            _buildContent(materialDetail[0]),
+            _buildContent(widget.material),
             const SizedBox(height: 18.0),
-            /* Container(
-              height: 200,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(10.0),
-                border: Border.all(
-                  color: Colors.black,
-                  width: 2,
-                ),
-              ),
-              child: Center(
-                child: Icon(Icons.play_circle_outline, color: Colors.white, size: 64),
-              ),
-            ), */
             Expanded(child: ListView(
               padding: const EdgeInsets.only(top: 18.0),
               children: [
                 Text(
-                  materialDetail[0]["title"] as String,
+                  widget.material.name,
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8.0),
                 Text(
-                  materialDetail[0]["description"] as String,
+                  widget.material.description,
                   style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 22.0),

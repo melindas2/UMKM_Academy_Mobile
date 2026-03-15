@@ -7,6 +7,8 @@ class CourseModel {
   final int minimumPassingScore;
   final String? level;
   final String? prerequisite;
+  final bool? enrollable;
+  final bool? prerequisiteMet;
 
   CourseModel({
     required this.id,
@@ -16,7 +18,9 @@ class CourseModel {
     required this.minimumPassingScore,
     this.level,
     this.prerequisite,
-    this.category
+    this.category,
+    this.enrollable,
+    this.prerequisiteMet
   });
 
   factory CourseModel.fromJson(Map<String, dynamic> json) {
@@ -24,12 +28,14 @@ class CourseModel {
       id: json['id'] ?? '',
       total: json['total'],
       category: json["category"]?? '',
-      name: json['name'] ?? '',
+      name: json['course_name'] ?? '',
       description: json['description'] ?? '',
       minimumPassingScore:
-          int.tryParse(json['minimumPassingScore'].toString()) ?? 0,
+          int.tryParse(json['minimum_passing_score'].toString()) ?? 0,
       level: json['level'],
-      prerequisite: json['prerequisite'],
+      prerequisite: json['prerequisite_course_id'],
+      enrollable: json['enrollable'],
+      prerequisiteMet: json['prerequisiteMet']
     );
   }
 }
@@ -37,16 +43,24 @@ class CourseModel {
 class ModuleModel {
   final String id;
   final String name;
+  final List<MaterialModel> materials;
 
   ModuleModel({
     required this.id,
     required this.name,
+    required this.materials,
   });
 
   factory ModuleModel.fromJson(Map<String, dynamic> json) {
+    var materialsJson = json["materials"] as List? ?? [];
+
+    List<MaterialModel> materialsList =
+        materialsJson.map((m) => MaterialModel.fromJson(m)).toList();
+
     return ModuleModel(
       id: json['id'] ?? '',
       name: json['name'] ?? '',
+      materials: materialsList,
     );
   }
 }
@@ -57,7 +71,7 @@ class MaterialModel {
   final String type;
   final String url;
   final String description;
-  final int duration;
+  final String duration;
 
   MaterialModel({
     required this.id,
@@ -75,7 +89,7 @@ class MaterialModel {
       description: json['description'] ?? '',
       type: json['type'] ?? '',
       url: json['url'] ?? '',
-      duration: json['duration'] ?? 0,
+      duration: json['duration'] ?? '',
     );
   }
 }

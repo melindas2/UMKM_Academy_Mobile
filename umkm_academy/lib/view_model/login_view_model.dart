@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../services/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/api_client.dart';
 
 class LoginViewModel extends ChangeNotifier {
   bool isLoading = false;
@@ -16,10 +17,13 @@ class LoginViewModel extends ChangeNotifier {
       errorMessage = null;
       notifyListeners();
       
-      token = await Api.login(
+      token = await ApiClient.login(
         email: email,
         password: password,
       );
+
+      /* final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('token', token!); */
 
       isLoading = false;
       notifyListeners();

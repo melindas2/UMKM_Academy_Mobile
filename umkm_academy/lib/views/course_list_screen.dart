@@ -72,12 +72,12 @@ class _CourseListScreenState extends State<CourseListScreen> {
             }
 
             final categories = [
-              "All",
+              "semua",
               ...vm.courses
                   .map(
                     (course) => course.category?.isNotEmpty == true
                         ? course.category!
-                        : "Non-kategori",
+                        : "non-kategori",
                   )
                   .toSet(),
             ];
@@ -136,8 +136,14 @@ class _CourseListScreenState extends State<CourseListScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    CourseDetailScreen(courseId: course.id),
+                                builder: (_) => ChangeNotifierProvider(
+                                  create: (_) =>
+                                      CourseViewModel()
+                                        ..fetchCourseById(course.id),
+                                  child: CourseDetailScreen(
+                                    courseId: course.id,
+                                  ),
+                                ),
                               ),
                             );
                           },

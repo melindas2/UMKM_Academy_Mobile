@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
-  static const String baseUrl = "http://10.0.2.2:3000";
+  static const String baseUrl = "http://192.168.101.2:3000";
 
   static Future<Map<String, String>> _headers() async {
     final prefs = await SharedPreferences.getInstance();
@@ -28,5 +28,68 @@ class ApiClient {
       headers: await _headers(),
       body: jsonEncode(body),
     );
+  }
+
+  // Login method
+  static Future<String> login({
+    required String email,
+    required String password,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/umkm-academy/studentLogin'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'email': email,
+        'password': password,
+      }),
+    );
+
+    if (response.statusCode != 200) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['message'] ?? 'Login failed');
+    }
+
+    final body = jsonDecode(response.body);
+
+    // Save token in SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('token', body['token']);
+
+    return body['token'];
+  }
+
+  static Future<bool> verifyToken() async {
+  try {
+    final response = await get('/umkm-academy/studentVerifyToken');
+    return response.statusCode == 200;
+  } catch (e) {
+    return false;
+  }
+}
+
+  // Register method
+  static Future<void> register({
+    required String nib,
+    required String name,
+    required String email,
+    required String phoneNumber,
+    required String password,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/umkm-academy/studentRegister'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'nib': nib,
+        'name': name,
+        'email': email,
+        'password': password,
+        'phone': phoneNumber,
+      }),
+    );
+
+    if (response.statusCode != 201) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['message'] ?? 'Registration failed');
+    }
   }
 }

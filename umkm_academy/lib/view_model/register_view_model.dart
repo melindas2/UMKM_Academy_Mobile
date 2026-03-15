@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/api_service.dart';
+import 'package:umkm_academy/services/api_client.dart';
 
 class RegisterViewModel extends ChangeNotifier {
   bool isLoading = false;
@@ -17,7 +17,7 @@ class RegisterViewModel extends ChangeNotifier {
       errorMessage = null;
       notifyListeners();
 
-      await Api.register(
+      await ApiClient.register(
         nib: nib,
         name: name,
         email: email,

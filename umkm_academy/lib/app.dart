@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:umkm_academy/views/login_screen.dart';
 import 'package:umkm_academy/widgets/bottom_navbar.dart';
+import 'package:umkm_academy/services/api_client.dart';
 
 class UMKMAcademy extends StatelessWidget {
   const UMKMAcademy({super.key});
@@ -38,14 +39,53 @@ class _AuthWrapperState extends State<AuthWrapper> {
   }
 
   Future<void> checkLogin() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedToken = prefs.getString('token');
+  await Future.delayed(const Duration(milliseconds: 100));
 
+  final prefs = await SharedPreferences.getInstance();
+  final savedToken = prefs.getString('token');
+
+  if (savedToken == null) {
     setState(() {
-      token = savedToken;
+      token = null;
       isLoading = false;
     });
+    return;
   }
+
+  final isValid = await ApiClient.verifyToken();
+
+  if (isValid) {
+    setState(() { token = savedToken; isLoading = false; });
+  } else {
+    await prefs.remove('token');
+    setState(() { token = null; isLoading = false; });
+  }
+
+  /* try {
+    final response = await ApiClient.get('/umkm-academy/studentVerifyToken');
+
+    if (response.statusCode == 200) {
+      setState(() {
+        token = savedToken;
+        isLoading = false;
+      });
+    } else {
+      // Token expired or invalid
+      await prefs.remove('token');
+      setState(() {
+        token = null;
+        isLoading = false;
+      });
+    }
+  } catch (e) {
+    // Network error or backend unreachable
+    await prefs.remove('token');
+    setState(() {
+      token = null;
+      isLoading = false;
+    });
+  } */
+}
 
   @override
   Widget build(BuildContext context) {

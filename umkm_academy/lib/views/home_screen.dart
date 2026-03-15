@@ -162,12 +162,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         GestureDetector(
                           onTap: () {
                             // Handle "Lihat semua" tap
-                            Navigator.push(
+                            /* Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => ModuleListScreen(),
+                                builder: (context) => ModuleListScreen(courseId: "1",),
                               ),
-                            );
+                            ); */
                           },
                           child: Text(
                             "Lihat semua",

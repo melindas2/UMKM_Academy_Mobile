@@ -1,9 +1,9 @@
-import 'dart:convert';
+/* import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 class Api {
-  static const String baseUrl = "http://10.0.2.2:3000";
+  //static const String baseUrl = "http://192.168.101.2:3000";
 
   static Future<void> register({
     required String nib,
@@ -66,4 +66,4 @@ class Api {
     final body = jsonDecode(response.body);
     return body['token'];
   }
-}
+} */

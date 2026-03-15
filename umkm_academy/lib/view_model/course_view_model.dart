@@ -8,6 +8,10 @@ class CourseViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
 
+  // modules setter getter
+  List<ModuleModel> _modules = [];
+  List<ModuleModel> get modules => _modules;
+
   // Getter
   List<CourseModel> get courses => _courses;
   CourseModel? get course => _course;
@@ -36,6 +40,22 @@ class CourseViewModel extends ChangeNotifier {
 
     try {
       _course = await CourseService.getCourseById(courseId);
+    } catch (e) {
+      _error = e.toString();
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+  
+  Future<void> fetchModuleByCourseId(String courseId) async {
+    _isLoading = true;
+    _error = null;
+    
+    notifyListeners();
+
+    try {
+      _modules = await CourseService.getModuleByCourseId(courseId);
     } catch (e) {
       _error = e.toString();
     }
