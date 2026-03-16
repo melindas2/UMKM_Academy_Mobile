@@ -51,4 +51,21 @@ class CourseService {
 
     return modulesJson.map((json) => ModuleModel.fromJson(json)).toList();
   }
+
+  // POST material progress
+  static Future<List<ModuleModel>> postMaterialProgress(String courseId) async {
+    final response = await ApiClient.get(
+      "/umkm-academy/studentGetModule/$courseId",
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception("Failed to fetch course");
+    }
+
+    final body = jsonDecode(response.body);
+
+    final List modulesJson = body["data"];
+
+    return modulesJson.map((json) => ModuleModel.fromJson(json)).toList();
+  }
 }

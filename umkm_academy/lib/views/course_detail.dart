@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
+import 'package:umkm_academy/view_model/enrollment_view_model.dart';
 import 'package:umkm_academy/views/list_material_screen.dart';
-import 'package:umkm_academy/views/material_detail_screen.dart';
-import 'package:umkm_academy/views/module_list_screen.dart';
-import 'package:umkm_academy/widgets/accordion.dart';
 import 'package:umkm_academy/widgets/button.dart';
 
 class CourseDetailScreen extends StatefulWidget {
@@ -17,6 +15,38 @@ class CourseDetailScreen extends StatefulWidget {
 }
 
 class _CourseDetailScreenState extends State<CourseDetailScreen> {
+  late EnrollmentViewModel _enrollmentVm;
+
+  @override
+  void initState() {
+    super.initState();
+    _enrollmentVm = EnrollmentViewModel();
+    // Check enrollment status when screen loads
+    _enrollmentVm.checkEnrollment(widget.courseId);
+  }
+
+  void _handleMulaiBelajar(BuildContext context, String courseId) async {
+    if (!_enrollmentVm.isEnrolled) {
+      await _enrollmentVm.enroll(courseId);
+      if (_enrollmentVm.error != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
+        return;
+      }
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => CourseViewModel()..fetchModuleByCourseId(courseId),
+          child: ListMaterialScreen(courseId: courseId),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -72,30 +102,25 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
                 const SizedBox(height: 12),
 
-                Button(
-                  width: double.infinity,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChangeNotifierProvider(
-                          create: (_) =>
-                              CourseViewModel()
-                                ..fetchModuleByCourseId(course.id),
-                          child: ListMaterialScreen(courseId: course.id),
-                        ),
-                      ),
+                ListenableBuilder(
+                  listenable: _enrollmentVm,
+                  builder: (context, _) {
+                    if (_enrollmentVm.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return Button(
+                      width: double.infinity,
+                      onTap: () => _handleMulaiBelajar(context, course.id),
+                      // Button text changes based on enrollment status
+                      buttonText: _enrollmentVm.isEnrolled
+                          ? "Lanjutkan Belajar"
+                          : "Mulai Belajar",
                     );
                   },
-                  buttonText: "Mulai belajar",
                 ),
 
-                /// List Material
                 const SizedBox(height: 20),
 
-                const SizedBox(height: 20),
-
-                
                 Text(widget.courseId),
               ],
             ),
