@@ -5,7 +5,7 @@ import 'api_client.dart';
 class CourseService {
   /// Get All Courses
   static Future<List<CourseModel>> getCourses() async {
-    final response = await ApiClient.get("/umkm-academy/studentGetCourse");
+    final response = await ApiClient.get("/studentGetCourse");
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch courses");
@@ -21,7 +21,7 @@ class CourseService {
   /// Get Course By ID
   static Future<CourseModel> getCourseById(String courseId) async {
     final response = await ApiClient.get(
-      "/umkm-academy/studentGetCourseById/$courseId",
+      "/studentGetCourseById/$courseId",
     );
 
     if (response.statusCode != 200) {
@@ -38,7 +38,7 @@ class CourseService {
   /// Get Module By course ID
   static Future<List<ModuleModel>> getModuleByCourseId(String courseId) async {
     final response = await ApiClient.get(
-      "/umkm-academy/studentGetModule/$courseId",
+      "/studentGetModule/$courseId",
     );
 
     if (response.statusCode != 200) {
@@ -55,7 +55,7 @@ class CourseService {
   // POST material progress
   static Future<List<ModuleModel>> postMaterialProgress(String courseId) async {
     final response = await ApiClient.get(
-      "/umkm-academy/studentGetModule/$courseId",
+      "/studentGetModule/$courseId",
     );
 
     if (response.statusCode != 200) {

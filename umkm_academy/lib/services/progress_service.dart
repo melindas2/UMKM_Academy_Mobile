@@ -7,17 +7,30 @@ class ProgressService {
     required String moduleId,
     required String materialId,
   }) async {
-    final response = await ApiClient.post(
-      '/umkm-academy/studentPostProgress',
-      {
-        'course_id': courseId,
-        'module_id': moduleId,
-        'material_id': materialId,
-      },
-    );
+    final response = await ApiClient.post('/studentPostProgress', {
+      'course_id': courseId,
+      'module_id': moduleId,
+      'material_id': materialId,
+    });
     if (response.statusCode != 200) {
       final body = jsonDecode(response.body);
       throw Exception(body['message'] ?? 'Failed to post progress');
     }
+  }
+
+  // Get completed materials
+  static Future<List<String>> getCompletedMaterials(String courseId) async {
+    final response = await ApiClient.get(
+      '/studentGetProgress/$courseId',
+    );
+    print("getCompletedMaterials status: ${response.statusCode}");
+    print("getCompletedMaterials body: ${response.body}");
+    if (response.statusCode != 200) return [];
+    final body = jsonDecode(response.body);
+    final List data = body['data'];
+    return data
+        .where((p) => p['completed'] == true)
+        .map<String>((p) => p['material_id'] as String)
+        .toList();
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/model/course_model.dart';
 import 'package:umkm_academy/view_model/progress_view_model.dart';
+import 'package:umkm_academy/widgets/pdf_widget.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 import 'package:video_player/video_player.dart';
 
@@ -55,13 +56,34 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
     watchedPercentage = position.inSeconds / duration.inSeconds;
 
-    if (watchedPercentage >= 0.8 && !_progressVm.isCompleted) {
+    if (watchedPercentage >= 0.8 &&
+        !_progressVm.isAlreadyCompleted(widget.material.id)) {
       _progressVm.markCompleted(
         courseId: widget.courseId,
         moduleId: widget.moduleId,
         materialId: widget.material.id,
       );
     }
+  }
+
+  void _openPDF() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PDFViewerWidget(
+          url: widget.material.url,
+          onLoaded: () {
+            if (!_progressVm.isAlreadyCompleted(widget.material.id)) {
+              _progressVm.markCompleted(
+                courseId: widget.courseId,
+                moduleId: widget.moduleId,
+                materialId: widget.material.id,
+              );
+            }
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -72,60 +94,41 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     super.dispose();
   }
 
-  Widget _buildContent(MaterialModel material) {
-    final type = material.type;
+  Widget _buildVideoContent() {
+    if (_videoController == null || !_videoController!.value.isInitialized) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-    if (material.type == "video") {
-      if (_videoController == null || !_videoController!.value.isInitialized) {
-        return const Center(child: CircularProgressIndicator());
-      }
-
-      return Column(
-        children: [
-          AspectRatio(
-            aspectRatio: _videoController!.value.aspectRatio,
-            child: VideoPlayer(_videoController!),
+    return Column(
+      children: [
+        AspectRatio(
+          aspectRatio: _videoController!.value.aspectRatio,
+          child: VideoPlayer(_videoController!),
+        ),
+        IconButton(
+          icon: Icon(
+            _videoController!.value.isPlaying ? Icons.pause : Icons.play_arrow,
           ),
-          IconButton(
-            icon: Icon(
+          onPressed: () {
+            setState(() {
               _videoController!.value.isPlaying
-                  ? Icons.pause
-                  : Icons.play_arrow,
-            ),
-            onPressed: () {
-              setState(() {
-                _videoController!.value.isPlaying
-                    ? _videoController!.pause()
-                    : _videoController!.play();
-              });
-            },
-          ),
-        ],
-      );
-    }
-
-    if (type == "pdf") {
-      return Container(
-        height: 200,
-        decoration: BoxDecoration(
-          color: Colors.red.shade50,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.red),
+                  ? _videoController!.pause()
+                  : _videoController!.play();
+            });
+          },
         ),
-        child: const Center(
-          child: Icon(Icons.picture_as_pdf, color: Colors.red, size: 64),
-        ),
-      );
-    }
-
-    return const SizedBox();
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isPDF = widget.material.type == "pdf";
+    final isVideo = widget.material.type == "video";
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Detail Materi"),
+        title: const Text("Detail Materi"),
         shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
         ),
@@ -134,8 +137,10 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            _buildContent(widget.material),
-            const SizedBox(height: 18.0),
+            // Only show video player inline, PDF has no inline preview
+            if (isVideo) _buildVideoContent(),
+            if (isVideo) const SizedBox(height: 18.0),
+
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(top: 18.0),
@@ -152,18 +157,40 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                     widget.material.description,
                     style: const TextStyle(fontSize: 16),
                   ),
+
+                  // PDF button appears right below description
+                  if (isPDF) ...[
+                    const SizedBox(height: 16.0),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _openPDF,
+                        icon: const Icon(Icons.picture_as_pdf),
+                        label: const Text("Lihat PDF"),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14.0),
+                          side: const BorderSide(color: Colors.black),
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+
                   const SizedBox(height: 22.0),
-                  Text(
+                  const Text(
                     "Komentar",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8.0),
-                  Text(
+                  const Text(
                     "Punya pertanyaan? Silahkan bertanya disini",
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: 16),
                   ),
                   const SizedBox(height: 8.0),
                   Container(
@@ -176,27 +203,24 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          SizedBox(
-                            //height: 150,
-                            child: TextField(
-                              controller: _commentController,
-                              textAlignVertical: TextAlignVertical.top,
-                              maxLines: 5,
-                              onChanged: (_) => setState(() {}),
-                              decoration: InputDecoration(
-                                hintText: "Apa yang ingin kamu tanyakan?",
-                                alignLabelWithHint: true,
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10.0),
-                                  borderSide: BorderSide(
-                                    color: const Color(0xFFD0D0D0),
-                                    width: 1.0,
-                                  ),
+                          TextField(
+                            controller: _commentController,
+                            textAlignVertical: TextAlignVertical.top,
+                            maxLines: 5,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: "Apa yang ingin kamu tanyakan?",
+                              alignLabelWithHint: true,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10.0),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFD0D0D0),
+                                  width: 1.0,
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 5.0,
-                                  vertical: 8.0,
-                                ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 5.0,
+                                vertical: 8.0,
                               ),
                             ),
                           ),
@@ -211,20 +235,18 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                                 : Colors.black,
                           ),
                           const SizedBox(height: 10.0),
-                          Divider(color: const Color(0xFFD0D0D0), thickness: 2),
+                          const Divider(
+                              color: Color(0xFFD0D0D0), thickness: 2),
                           const SizedBox(height: 10.0),
                           Container(
                             alignment: Alignment.centerLeft,
                             decoration: BoxDecoration(
-                              border: Border.all(
-                                color: const Color(0xFFD9D9D9),
-                              ),
+                              border: Border.all(color: const Color(0xFFD9D9D9)),
                               borderRadius: BorderRadius.circular(8.0),
                             ),
                             padding: const EdgeInsets.all(12.0),
                             child: ListView(
                               shrinkWrap: true,
-                              //crossAxisAlignment: CrossAxisAlignment.start,
                               children: const [
                                 Text(
                                   "John Doe",

@@ -2,24 +2,47 @@ import 'package:flutter/material.dart';
 import '../services/progress_service.dart';
 
 class ProgressViewModel extends ChangeNotifier {
-  bool isCompleted = false;
+  final Set<String> _pendingCompleted = {};
+
+  bool isAlreadyCompleted(String materialId) {
+    return _pendingCompleted.contains(materialId) ||
+        completedMaterialIds.contains(materialId);
+  }
 
   Future<void> markCompleted({
     required String courseId,
     required String moduleId,
     required String materialId,
   }) async {
-    if (isCompleted) return; // prevent duplicate calls
+    if (_pendingCompleted.contains(materialId)) return; // already posted
+    _pendingCompleted.add(materialId);
     try {
       await ProgressService.postProgress(
         courseId: courseId,
         moduleId: moduleId,
         materialId: materialId,
       );
-      isCompleted = true;
+      completedMaterialIds.add(materialId);
       notifyListeners();
     } catch (e) {
+      _pendingCompleted.remove(materialId); // allow retry on failure
       debugPrint("Failed to mark progress: $e");
+    }
+  }
+
+  List<String> completedMaterialIds = [];
+
+  // get completed material
+  Future<void> fetchCompletedMaterials(String courseId) async {
+    debugPrint("fetchCompletedMaterials called with courseId: $courseId");
+    try {
+      completedMaterialIds = await ProgressService.getCompletedMaterials(
+        courseId,
+      );
+      debugPrint("completedMaterialIds: $completedMaterialIds");
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Failed to fetch progress: $e");
     }
   }
 }

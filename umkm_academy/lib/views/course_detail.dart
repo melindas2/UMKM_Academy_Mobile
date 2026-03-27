@@ -23,6 +23,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     _enrollmentVm = EnrollmentViewModel();
     // Check enrollment status when screen loads
     _enrollmentVm.checkEnrollment(widget.courseId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<CourseViewModel>(
+        context,
+        listen: false,
+      ).fetchCourseById(widget.courseId);
+    });
   }
 
   void _handleMulaiBelajar(BuildContext context, String courseId) async {
@@ -39,10 +45,35 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider(
-          create: (_) => CourseViewModel()..fetchModuleByCourseId(courseId),
+        builder: (_) => ChangeNotifierProvider.value(
+          value: Provider.of<CourseViewModel>(context, listen: false),
           child: ListMaterialScreen(courseId: courseId),
         ),
+      ),
+    );
+  }
+
+  void _showUnenrollDialog(BuildContext context, String courseId) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Keluar dari kursus?"),
+        content: const Text(
+          "Semua progres belajarmu akan dihapus dan kamu harus mulai dari awal jika mendaftar lagi.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Batal"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _enrollmentVm.unenroll(context, courseId);
+            },
+            child: const Text("Keluar", style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }
@@ -51,10 +82,14 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Detail Pelajaran"),
-        shape: const Border(
-          bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-        ),
+        title: const Text("Detail Pelajaran"),
+        actions: [
+          if (_enrollmentVm.isEnrolled)
+            IconButton(
+              icon: const Icon(Icons.exit_to_app),
+              onPressed: () => _showUnenrollDialog(context, widget.courseId),
+            ),
+        ],
       ),
       body: Consumer<CourseViewModel>(
         builder: (context, vm, child) {
@@ -82,10 +117,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   child: SizedBox(
                     height: 200,
                     width: double.infinity,
-                    child: Image.network(
-                      "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-                      fit: BoxFit.cover,
-                    ),
+                    child: Image.network(course.image ?? "", fit: BoxFit.cover),
                   ),
                 ),
                 const SizedBox(height: 18.0),
@@ -108,13 +140,49 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                     if (_enrollmentVm.isLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    return Button(
-                      width: double.infinity,
-                      onTap: () => _handleMulaiBelajar(context, course.id),
-                      // Button text changes based on enrollment status
-                      buttonText: _enrollmentVm.isEnrolled
-                          ? "Lanjutkan Belajar"
-                          : "Mulai Belajar",
+
+                    // NEW: Check if the course is locked by prerequisites
+                    final bool isLocked = course.prerequisiteMet == false;
+
+                    return Column(
+                      children: [
+                        if (isLocked)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12.0),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.lock,
+                                  color: Colors.orange,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    "Selesaikan kelas prasyarat terlebih dahulu untuk membuka kelas ini.",
+                                    style: TextStyle(
+                                      color: Colors.orange[800],
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        Button(
+                          width: double.infinity,
+                          // If locked, the button does nothing (disabled)
+                          onTap: isLocked
+                              ? null
+                              : () => _handleMulaiBelajar(context, course.id),
+                          buttonText: isLocked
+                              ? "Kelas Terkunci"
+                              : (_enrollmentVm.isEnrolled
+                                    ? "Lanjutkan Belajar"
+                                    : "Mulai Belajar"),
+                          color: isLocked ? Colors.grey : Colors.blue,
+                        ),
+                      ],
                     );
                   },
                 ),
