@@ -32,7 +32,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
               ? TextField(
                   autofocus: true,
                   decoration: const InputDecoration(
-                    hintText: "Cari pelajaran...",
+                    hintText: "Cari nama pelajaran...",
                     border: InputBorder.none,
                     hintStyle: TextStyle(color: Colors.black38),
                   ),
@@ -122,14 +122,15 @@ class _CourseListScreenState extends State<CourseListScreen> {
 
                   // Course List
                   Expanded(
-                    child: ListView.builder(
+                    child: ListView.separated(
                       itemCount: filteredCourses.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final course = filteredCourses[index];
 
                         return CourseListCard(
                           imageUrl:
-                              "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
+                              course.image,
                           text1: course.name,
                           text2: "Level: ${course.level}",
                           onTap: () {

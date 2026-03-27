@@ -32,4 +32,25 @@ class EnrollmentViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // unenroll from course
+  Future<void> unenroll(BuildContext context, String courseId) async {
+    isLoading = true;
+    notifyListeners();
+    try {
+      await EnrollmentService.unenrollCourse(courseId);
+      isEnrolled = false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Berhasil keluar dari kursus")),
+      );
+    } catch (e) {
+      error = e.toString();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Gagal: $e")));
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:umkm_academy/views/course_list_screen.dart';
 import 'package:umkm_academy/views/home_screen.dart';
 import 'package:umkm_academy/views/profile_screen.dart';
 
@@ -13,6 +14,7 @@ class BottomNavBarState extends State<BottomNavBar> {
   int _currentIndex = 0;
   List<Widget> pages = <Widget>[
     HomeScreen(),
+    CourseListScreen(),
     ProfileScreen(),
   ];
   @override
@@ -22,7 +24,8 @@ class BottomNavBarState extends State<BottomNavBar> {
       body: pages[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
       items: [
-        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+        BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
+        BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: 'Cari Pelajaran'),
         BottomNavigationBarItem(icon: Icon(Icons.account_circle), label: 'Profile'),
       ],
       currentIndex: _currentIndex,

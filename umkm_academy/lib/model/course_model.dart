@@ -2,10 +2,11 @@ class CourseModel {
   final String id;
   final int? total;
   final String name;
+  final String? image;
   final String? category;
   final String description;
   final int minimumPassingScore;
-  final String? level;
+  final int? level;
   final String? prerequisite;
   final bool? enrollable;
   final bool? prerequisiteMet;
@@ -14,6 +15,7 @@ class CourseModel {
     required this.id,
     this.total,
     required this.name,
+    this.image,
     required this.description,
     required this.minimumPassingScore,
     this.level,
@@ -29,13 +31,14 @@ class CourseModel {
       total: json['total'],
       category: json["category"]?? '',
       name: json['course_name'] ?? '',
+      image: json['course_picture'] ?? '',
       description: json['description'] ?? '',
       minimumPassingScore:
           int.tryParse(json['minimum_passing_score'].toString()) ?? 0,
-      level: json['level'],
+      level: json['level'] is int ? json["level"] : int.tryParse(json['level'].toString()),
       prerequisite: json['prerequisite_course_id'],
       enrollable: json['enrollable'],
-      prerequisiteMet: json['prerequisiteMet']
+      prerequisiteMet: json['prerequisiteMet'] ?? false
     );
   }
 }

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 class Button extends StatelessWidget {
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final String buttonText;
   final Color? color; 
   final double? width;
 
   const Button({
     super.key, 
-    required this.onTap, 
+    this.onTap, 
     required this.buttonText,  
     this.color = Colors.blueAccent,
     this.width,

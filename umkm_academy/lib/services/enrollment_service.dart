@@ -1,15 +1,14 @@
 import 'dart:convert';
-import 'package:umkm_academy/model/enrollmetn_model.dart';
+import 'package:umkm_academy/model/enrollment_model.dart';
 
 import 'api_client.dart';
 
 class EnrollmentService {
   // Enroll in a course
   static Future<void> enrollCourse(String courseId) async {
-    final response = await ApiClient.post(
-      '/umkm-academy/enroll',
-      {'course_id': courseId},
-    );
+    final response = await ApiClient.post('/umkm-academy/enroll', {
+      'course_id': courseId,
+    });
     if (response.statusCode != 200) {
       final body = jsonDecode(response.body);
       throw Exception(body['message'] ?? 'Failed to enroll');
@@ -19,7 +18,7 @@ class EnrollmentService {
   // Check if enrolled
   static Future<bool> isEnrolled(String courseId) async {
     final response = await ApiClient.get(
-      '/umkm-academy/enrollment-status/$courseId',
+      '/enrollment-status/$courseId',
     );
     if (response.statusCode != 200) return false;
     final body = jsonDecode(response.body);
@@ -35,5 +34,14 @@ class EnrollmentService {
     final body = jsonDecode(response.body);
     final List data = body['data'];
     return data.map((json) => EnrollmentModel.fromJson(json)).toList();
+  }
+
+  // unenroll student
+  static Future<void> unenrollCourse(String courseId) async {
+    final response = await ApiClient.delete('/unenroll/$courseId');
+    if (response.statusCode != 200) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['message'] ?? 'Failed to unenroll');
+    }
   }
 }
