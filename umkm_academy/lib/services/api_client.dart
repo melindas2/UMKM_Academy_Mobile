@@ -3,7 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
-  static const String baseUrl = "http://192.168.101.4:3000/umkm-academy/student";
+  static const String baseUrl =
+      "http://192.168.101.4:3000/umkm-academy/student";
 
   static Future<Map<String, String>> _headers() async {
     final prefs = await SharedPreferences.getInstance();
@@ -24,6 +25,14 @@ class ApiClient {
 
   static Future<http.Response> post(String endpoint, dynamic body) async {
     return await http.post(
+      Uri.parse("$baseUrl$endpoint"),
+      headers: await _headers(),
+      body: jsonEncode(body),
+    );
+  }
+
+  static Future<http.Response> put(String endpoint, dynamic body) async {
+    return await http.put(
       Uri.parse("$baseUrl$endpoint"),
       headers: await _headers(),
       body: jsonEncode(body),
@@ -58,6 +67,9 @@ class ApiClient {
     // Save token in SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('token', body['token']);
+    await prefs.setString('userId', body['user']['id']);
+    await prefs.setString('userName', body['user']['name']);
+    await prefs.setString('userEmail', body['user']['email']);
 
     return body['token'];
   }

@@ -11,11 +11,8 @@ class UMKMAcademy extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UMKM Academy',
-      debugShowCheckedModeBanner: false,  // removes debug banner
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        fontFamily: 'Poppins',
-      ),
+      debugShowCheckedModeBanner: false, // removes debug banner
+      theme: ThemeData(primarySwatch: Colors.blue, fontFamily: 'Poppins'),
       home: const AuthWrapper(),
     );
   }
@@ -39,29 +36,35 @@ class _AuthWrapperState extends State<AuthWrapper> {
   }
 
   Future<void> checkLogin() async {
-  await Future.delayed(const Duration(milliseconds: 100));
+    await Future.delayed(const Duration(milliseconds: 100));
 
-  final prefs = await SharedPreferences.getInstance();
-  final savedToken = prefs.getString('token');
+    final prefs = await SharedPreferences.getInstance();
+    final savedToken = prefs.getString('token');
 
-  if (savedToken == null) {
-    setState(() {
-      token = null;
-      isLoading = false;
-    });
-    return;
-  }
+    if (savedToken == null) {
+      setState(() {
+        token = null;
+        isLoading = false;
+      });
+      return;
+    }
 
-  final isValid = await ApiClient.verifyToken();
+    final isValid = await ApiClient.verifyToken();
 
-  if (isValid) {
-    setState(() { token = savedToken; isLoading = false; });
-  } else {
-    await prefs.remove('token');
-    setState(() { token = null; isLoading = false; });
-  }
+    if (isValid) {
+      setState(() {
+        token = savedToken;
+        isLoading = false;
+      });
+    } else {
+      await prefs.remove('token');
+      setState(() {
+        token = null;
+        isLoading = false;
+      });
+    }
 
-  /* try {
+    /* try {
     final response = await ApiClient.get('/umkm-academy/studentVerifyToken');
 
     if (response.statusCode == 200) {
@@ -85,14 +88,12 @@ class _AuthWrapperState extends State<AuthWrapper> {
       isLoading = false;
     });
   } */
-}
+  }
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (token != null) {

@@ -134,64 +134,137 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
                 const SizedBox(height: 12),
 
-                ListenableBuilder(
-                  listenable: _enrollmentVm,
-                  builder: (context, _) {
-                    if (_enrollmentVm.isLoading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    // NEW: Check if the course is locked by prerequisites
-                    final bool isLocked = course.prerequisiteMet == false;
-
-                    return Column(
-                      children: [
-                        if (isLocked)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.lock,
-                                  color: Colors.orange,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    "Selesaikan kelas prasyarat terlebih dahulu untuk membuka kelas ini.",
-                                    style: TextStyle(
-                                      color: Colors.orange[800],
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Color(0xFFD0D0D0)),
+                  ),
+                  width: double.infinity,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Lembaga",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        spacing: 7,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(100),
+                            child: SizedBox(
+                              height: 47,
+                              width: 47,
+                              child: Image.network(
+                                course.image ?? "",
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
-                        Button(
-                          width: double.infinity,
-                          // If locked, the button does nothing (disabled)
-                          onTap: isLocked
-                              ? null
-                              : () => _handleMulaiBelajar(context, course.id),
-                          buttonText: isLocked
-                              ? "Kelas Terkunci"
-                              : (_enrollmentVm.isEnrolled
-                                    ? "Lanjutkan Belajar"
-                                    : "Mulai Belajar"),
-                          color: isLocked ? Colors.grey : Colors.blue,
+                          Text(
+                            "Swiss German University",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        "Guru",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
-                      ],
-                    );
-                  },
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        spacing: 7,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(100),
+                            child: SizedBox(
+                              height: 47,
+                              width: 47,
+                              child: Image.network(
+                                course.image ?? "",
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            "Swiss German University",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-
                 const SizedBox(height: 20),
 
-                Text(widget.courseId),
+                //Text(widget.courseId),
               ],
             ),
+          );
+        },
+      ),
+      bottomNavigationBar: Consumer<CourseViewModel>(
+        // Use Consumer here
+        builder: (context, courseVm, child) {
+          // Also listen to enrollment status changes
+          return ListenableBuilder(
+            listenable: _enrollmentVm,
+            builder: (context, _) {
+              final course = courseVm.course;
+
+              // While loading or if course is null, show a placeholder or nothing
+              if (courseVm.isLoading || course == null) {
+                return const SizedBox.shrink();
+              }
+
+              final bool isLocked = course.prerequisiteMet == false;
+
+              return Container(
+                decoration: BoxDecoration(
+                  //color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, -5),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Button(
+                      width: double.infinity,
+                      onTap: isLocked
+                          ? null
+                          : () => _handleMulaiBelajar(context, course.id),
+                      buttonText: isLocked
+                          ? "Kelas Terkunci"
+                          : (_enrollmentVm.isEnrolled
+                                ? "Lanjutkan Belajar"
+                                : "Mulai Belajar"),
+                      // Assuming your custom Button widget handles 'color'
+                      // color: isLocked ? Colors.grey : Colors.blue,
+                    ),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

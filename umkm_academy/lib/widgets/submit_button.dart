@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 class SubmitButton extends StatelessWidget {
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final String buttonText;
   final Color? color; 
 
   const SubmitButton({
     super.key, 
-    required this.onTap, 
+    this.onTap, 
     required this.buttonText,  
     this.color = Colors.blueAccent,
   });
