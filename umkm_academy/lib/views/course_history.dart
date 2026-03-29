@@ -1,15 +1,163 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:umkm_academy/views/course_detail.dart';
+import 'package:umkm_academy/widgets/course_list_card.dart';
+import 'package:umkm_academy/widgets/single_select_chip.dart';
+import '../view_model/course_view_model.dart';
 
-class CourseHistory extends StatefulWidget {
-  const CourseHistory({super.key});
+class CourseHistoryScreen extends StatefulWidget {
+  const CourseHistoryScreen({super.key});
 
   @override
-  State<CourseHistory> createState() => _CourseHistoryState();
+  State<CourseHistoryScreen> createState() => _CourseHistoryScreenState();
 }
 
-class _CourseHistoryState extends State<CourseHistory> {
+class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
+  String selectedCategory = "All";
+
+  bool _isSearching = false;
+  String _searchQuery = "";
+
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return ChangeNotifierProvider(
+      create: (_) => CourseViewModel()..fetchCourses(),
+      child: Scaffold(
+        appBar: AppBar(
+          shape: const Border(
+            bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
+          ),
+          // Toggle between Text and TextField
+          title: _isSearching
+              ? TextField(
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    hintText: "Cari nama pelajaran...",
+                    border: InputBorder.none,
+                    hintStyle: TextStyle(color: Colors.black38),
+                  ),
+                  style: const TextStyle(color: Colors.black87),
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value.toLowerCase();
+                    });
+                  },
+                )
+              : const Text("Daftar Pelajaran"),
+          actions: [
+            // Add search/close icon
+            IconButton(
+              icon: Icon(_isSearching ? Icons.close : Icons.search),
+              onPressed: () {
+                setState(() {
+                  _isSearching = !_isSearching;
+                  if (!_isSearching) _searchQuery = ""; // Reset search on close
+                });
+              },
+            ),
+          ],
+        ),
+        body: Consumer<CourseViewModel>(
+          builder: (context, vm, child) {
+            if (vm.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            if (vm.error != null) {
+              return Center(child: Text(vm.error!));
+            }
+
+            if (vm.courses.isEmpty) {
+              return const Center(child: Text("Tidak ada course"));
+            }
+
+            final categories = [
+              "semua",
+              ...vm.courses
+                  .map(
+                    (course) => course.category?.isNotEmpty == true
+                        ? course.category!
+                        : "non-kategori",
+                  )
+                  .toSet(),
+            ];
+
+            final filteredCourses = selectedCategory == "All"
+                ? vm.courses
+                : vm.courses.where((course) {
+                    final category = course.category?.isNotEmpty == true
+                        ? course.category!
+                        : "Non-kategori";
+                    return category == selectedCategory;
+                  }).toList();
+
+            return Padding(
+              padding: const EdgeInsets.only(left: 12, right: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Category Chip
+                  SizedBox(
+                    height: 50,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: categories.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 5), // Gap size
+                      itemBuilder: (context, index) {
+                        final category = categories[index];
+                        return SingleSelectChip(
+                          name: category,
+                          isSelected: selectedCategory == category,
+                          onSelected: () {
+                            setState(() {
+                              selectedCategory = category;
+                            });
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+
+                  // Course List
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: filteredCourses.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final course = filteredCourses[index];
+
+                        return CourseListCard(
+                          imageUrl:
+                              course.image,
+                          text1: course.name,
+                          text2: "Level: ${course.level}",
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ChangeNotifierProvider(
+                                  create: (_) =>
+                                      CourseViewModel()
+                                        ..fetchCourseById(course.id),
+                                  child: CourseDetailScreen(
+                                    courseId: course.id,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
