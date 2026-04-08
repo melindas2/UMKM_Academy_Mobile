@@ -10,6 +10,12 @@ class CourseModel {
   final String? prerequisite;
   final bool? enrollable;
   final bool? prerequisiteMet;
+  final String? institutionName;
+  final String? teacherName;
+  final String? institutionLogo;
+  final String? teacherProfilePicture;
+  final bool? hasAssessment;
+  final bool? isPass;
 
   CourseModel({
     required this.id,
@@ -22,23 +28,47 @@ class CourseModel {
     this.prerequisite,
     this.category,
     this.enrollable,
-    this.prerequisiteMet
+    this.prerequisiteMet,
+    this.institutionName,
+    this.teacherName,
+    this.institutionLogo,
+    this.teacherProfilePicture,
+    this.hasAssessment,
+    this.isPass,
   });
 
   factory CourseModel.fromJson(Map<String, dynamic> json) {
+    bool? parsedPass;
+    if (json['pass_status'] is bool) {
+      parsedPass = json['pass_status'];
+    } else if (json['pass_status'] != null) {
+      // Handles if backend accidentally sends "true" or 1
+      parsedPass =
+          json['pass_status'].toString().toLowerCase() == 'true' ||
+          json['pass_status'].toString() == '1';
+    }
     return CourseModel(
       id: json['id'] ?? '',
       total: json['total'],
-      category: json["category"]?? '',
+      category: json["category"] ?? '',
       name: json['course_name'] ?? '',
       image: json['course_picture'] ?? '',
       description: json['description'] ?? '',
       minimumPassingScore:
           int.tryParse(json['minimum_passing_score'].toString()) ?? 0,
-      level: json['level'] is int ? json["level"] : int.tryParse(json['level'].toString()),
+      level: json['level'] is int
+          ? json["level"]
+          : int.tryParse(json['level'].toString()),
       prerequisite: json['prerequisite_course_id'],
       enrollable: json['enrollable'],
-      prerequisiteMet: json['prerequisiteMet'] ?? false
+      prerequisiteMet: json['prerequisiteMet'] ?? false,
+      institutionName:
+          json['institution_name'] ?? 'Name Lembaga Tidak Tersedia',
+      teacherName: json['teacher_name'] ?? 'Nama Guru Tidak Tersedia',
+      institutionLogo: json['institution_logo'] ?? '',
+      teacherProfilePicture: json['teacher_profile_picture'] ?? '',
+      hasAssessment: json['hasAssessment'] ?? false,
+      isPass: parsedPass,
     );
   }
 }
@@ -48,17 +78,14 @@ class ModuleModel {
   final String name;
   final List<MaterialModel> materials;
 
-  ModuleModel({
-    required this.id,
-    required this.name,
-    required this.materials,
-  });
+  ModuleModel({required this.id, required this.name, required this.materials});
 
   factory ModuleModel.fromJson(Map<String, dynamic> json) {
     var materialsJson = json["materials"] as List? ?? [];
 
-    List<MaterialModel> materialsList =
-        materialsJson.map((m) => MaterialModel.fromJson(m)).toList();
+    List<MaterialModel> materialsList = materialsJson
+        .map((m) => MaterialModel.fromJson(m))
+        .toList();
 
     return ModuleModel(
       id: json['id'] ?? '',

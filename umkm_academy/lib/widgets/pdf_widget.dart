@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 
 class PDFViewerWidget extends StatefulWidget {
   final String url;
@@ -99,6 +100,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColors.primary,
         title: const Text("Materi PDF"),
         shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
@@ -136,24 +138,27 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
             child: Column(
               children: [
                 FloatingActionButton.small(
+                  backgroundColor: AppColors.buttonColor,
                   heroTag: 'zoom_in',
                   tooltip: 'Zoom In',
                   onPressed: _zoomIn,
-                  child: const Icon(Icons.zoom_in),
+                  child: const Icon(Icons.zoom_in, color: Colors.white),
                 ),
                 const SizedBox(height: 8),
                 FloatingActionButton.small(
+                  backgroundColor: AppColors.buttonColor,
                   heroTag: 'zoom_out',
                   tooltip: 'Zoom Out',
                   onPressed: _zoomOut,
-                  child: const Icon(Icons.zoom_out),
+                  child: const Icon(Icons.zoom_out, color: Colors.white),
                 ),
                 const SizedBox(height: 8),
                 FloatingActionButton.small(
+                  backgroundColor: AppColors.buttonColor,
                   heroTag: 'zoom_reset',
                   tooltip: 'Reset Zoom',
                   onPressed: _zoomReset,
-                  child: const Icon(Icons.zoom_out_map),
+                  child: const Icon(Icons.zoom_out_map, color: Colors.white),
                 ),
               ],
             ),

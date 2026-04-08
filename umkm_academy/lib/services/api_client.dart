@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiClient {
   static const String baseUrl =
       "http://192.168.101.4:3000/umkm-academy/student";
 
   static Future<Map<String, String>> _headers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString("token");
+    const storage = FlutterSecureStorage();
+    final token = await storage.read(key: 'token');
 
     return {
       "Content-Type": "application/json",
@@ -64,12 +64,12 @@ class ApiClient {
 
     final body = jsonDecode(response.body);
 
-    // Save token in SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('token', body['token']);
-    await prefs.setString('userId', body['user']['id']);
-    await prefs.setString('userName', body['user']['name']);
-    await prefs.setString('userEmail', body['user']['email']);
+    const storage = FlutterSecureStorage();
+    //final prefs = await SharedPreferences.getInstance();
+    await storage.write(key: 'token', value: body['token']);
+    await storage.write(key: 'userId', value: body['user']['id']);
+    await storage.write(key: 'userName', value: body['user']['name']);
+    await storage.write(key: 'userEmail', value: body['user']['email']);
 
     return body['token'];
   }

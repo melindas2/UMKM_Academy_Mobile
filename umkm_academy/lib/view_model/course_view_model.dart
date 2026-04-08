@@ -63,4 +63,24 @@ class CourseViewModel extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
+
+  Future<void> fetchCoursesHistory() async {
+    _isLoading = true;
+    _error = null;
+    _courses = [];
+    notifyListeners();
+
+    try {
+      final results = await CourseService.getCourseHistory();
+      _courses = results;
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/utils/login_validators.dart';
 import 'package:umkm_academy/view_model/register_view_model.dart';
 import 'package:umkm_academy/views/login_screen.dart';
@@ -57,10 +58,18 @@ class RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool _isPasswordObscured = true;
     return ChangeNotifierProvider(
       create: (_) => RegisterViewModel(),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.primary,
+        appBar: AppBar(
+          title: const Text("Registrasi"),
+          backgroundColor: AppColors.primary,
+          shape: const Border(
+            bottom: BorderSide(color: AppColors.border2, width: 1),
+          ),
+        ),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16.0),
@@ -73,7 +82,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                     controller: nibController,
                     //validator: Validators.validateEmail,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      fillColor: AppColors.background,
+                      enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
+                          borderSide: BorderSide(color: AppColors.border),
+                        ),
                       labelText: 'Nomor Induk Berusaha (NIB)',
                     ),
                     inputFormatters: [
@@ -85,7 +98,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: nameController,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      fillColor: AppColors.background,
+                      enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
+                          borderSide: BorderSide(color: AppColors.border),
+                        ),
                       labelText: 'Nama Lengkap',
                     ),
                   ),
@@ -94,7 +111,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: phoneNumberController,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      fillColor: AppColors.background,
+                      enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
+                          borderSide: BorderSide(color: AppColors.border),
+                        ),
                       labelText: 'Nomor Telepon',
                     ),
                     inputFormatters: [
@@ -107,7 +128,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                     controller: emailController,
                     validator: Validators.validateEmail,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      fillColor: AppColors.background,
+                      enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
+                          borderSide: BorderSide(color: AppColors.border),
+                        ),
                       labelText: 'Email',
                     ),
                   ),
@@ -116,9 +141,25 @@ class RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: passwordController,
                     validator: Validators.validatePassword,
-                    obscureText: true,
+                    obscureText: _isPasswordObscured,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
+                          borderSide: BorderSide(color: AppColors.border),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _isPasswordObscured
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                          onPressed: () {
+                            // Update state to refresh UI
+                            setState(() {
+                              _isPasswordObscured = !_isPasswordObscured;
+                            });
+                          },
+                        ),
                       labelText: 'Password',
                     ),
                   ),
@@ -129,16 +170,20 @@ class RegisterScreenState extends State<RegisterScreen> {
                       return SizedBox(
                         width: double.infinity,
                         child: SubmitButton(
+                          color: AppColors.buttonColor,
                           onTap: () {
                             _handleRegister(viewModel);
                           },
-                          buttonText: viewModel.isLoading ? 'Loading...' : 'Registrasi',
+                          buttonText: viewModel.isLoading
+                              ? 'Loading...'
+                              : 'Registrasi',
                         ),
                       );
                     },
                   ),
                   const SizedBox(height: 32.0),
                   Row(
+                    spacing: 5,
                     children: [
                       Text("Sudah punya akun?"),
                       GestureDetector(
@@ -153,7 +198,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                         child: const Text(
                           'Masuk di sini',
                           style: TextStyle(
-                            color: Colors.blue,
+                            color: AppColors.buttonColor,
                             decoration: TextDecoration.underline,
                           ),
                         ),

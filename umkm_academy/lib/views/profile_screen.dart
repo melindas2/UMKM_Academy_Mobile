@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/views/edit_password_screen.dart';
 import 'package:umkm_academy/views/edit_profile_screeen.dart';
 import 'package:umkm_academy/views/login_screen.dart';
@@ -13,8 +15,8 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> logout(BuildContext context) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('token');
+    const storage = FlutterSecureStorage();
+    await storage.delete(key: 'token');
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -25,6 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.primary,
       body: Column(
         children: [
           Padding(

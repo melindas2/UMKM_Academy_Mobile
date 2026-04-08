@@ -36,21 +36,22 @@ class CourseService {
   }
 
   /// Get Module By course ID
-  static Future<List<ModuleModel>> getModuleByCourseId(String courseId) async {
-    final response = await ApiClient.get(
-      "/studentGetModule/$courseId",
-    );
+  // Inside CourseService.dart
 
-    if (response.statusCode != 200) {
-      throw Exception("Failed to fetch course");
-    }
+static Future<List<ModuleModel>> getModuleByCourseId(String courseId) async {
+  final response = await ApiClient.get("/studentGetModule/$courseId");
 
-    final body = jsonDecode(response.body);
-
-    final List modulesJson = body["data"];
-
-    return modulesJson.map((json) => ModuleModel.fromJson(json)).toList();
+  if (response.statusCode != 200) {
+    throw Exception("Failed to fetch modules");
   }
+
+  final body = jsonDecode(response.body);
+
+  // FIX: Access body["data"]["modules"] instead of just body["data"]
+  final List modulesJson = body["data"]["modules"] ?? []; 
+
+  return modulesJson.map((json) => ModuleModel.fromJson(json)).toList();
+}
 
   // POST material progress
   static Future<List<ModuleModel>> postMaterialProgress(String courseId) async {
@@ -67,5 +68,19 @@ class CourseService {
     final List modulesJson = body["data"];
 
     return modulesJson.map((json) => ModuleModel.fromJson(json)).toList();
+  }
+
+  static Future<List<CourseModel>> getCourseHistory() async {
+    final response = await ApiClient.get("/my-courses");
+
+    if (response.statusCode != 200) {
+      throw Exception("Failed to fetch courses");
+    }
+
+    final body = jsonDecode(response.body);
+
+    final List coursesJson = body["data"];
+
+    return coursesJson.map((json) => CourseModel.fromJson(json)).toList();
   }
 }

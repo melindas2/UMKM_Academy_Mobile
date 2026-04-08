@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:umkm_academy/views/login_screen.dart';
 import 'package:umkm_academy/widgets/bottom_navbar.dart';
 import 'package:umkm_academy/services/api_client.dart';
@@ -37,9 +37,9 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
   Future<void> checkLogin() async {
     await Future.delayed(const Duration(milliseconds: 100));
-
-    final prefs = await SharedPreferences.getInstance();
-    final savedToken = prefs.getString('token');
+    const storage = FlutterSecureStorage();      
+    //final prefs = await SharedPreferences.getInstance();
+    final savedToken = await storage.read(key: 'token');
 
     if (savedToken == null) {
       setState(() {
@@ -57,7 +57,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         isLoading = false;
       });
     } else {
-      await prefs.remove('token');
+      await storage.delete(key: 'token');    
       setState(() {
         token = null;
         isLoading = false;

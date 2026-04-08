@@ -4,6 +4,7 @@ class CommentModel {
   final String? commenterPhoto;
   final String comment;
   final DateTime timestamp;
+  final int replyCount;
   final List<ReplyModel> replies;
   final bool hasReplies; 
 
@@ -13,6 +14,7 @@ class CommentModel {
     this.commenterPhoto,
     required this.comment,
     required this.timestamp,
+    this.replyCount = 0,
     this.replies = const [],
     this.hasReplies = false,
   });
@@ -23,7 +25,14 @@ class CommentModel {
       commenterName: json['commenter_name'] ?? 'Anonim',
       commenterPhoto: json['commenter_photo'],
       comment: json['comment'] ?? '',
-      timestamp: DateTime.parse(json['timestamp']),
+      replyCount: json['total'] ?? json['replyCount'] ?? 0,
+      timestamp: json['timestamp'] != null 
+        ? DateTime.parse(json['timestamp']) 
+        : DateTime.now(),
+      hasReplies: json['has_replies'] ?? false,
+      replies: (json['replies'] as List?)
+            ?.map((reply) => ReplyModel.fromJson(reply))
+            .toList() ?? [],
     );
   }
 }

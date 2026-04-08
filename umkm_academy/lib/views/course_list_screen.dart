@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/views/course_detail.dart';
 import 'package:umkm_academy/widgets/course_list_card.dart';
 import 'package:umkm_academy/widgets/single_select_chip.dart';
@@ -13,7 +14,7 @@ class CourseListScreen extends StatefulWidget {
 }
 
 class _CourseListScreenState extends State<CourseListScreen> {
-  String selectedCategory = "All";
+  String selectedCategory = "semua";
 
   bool _isSearching = false;
   String _searchQuery = "";
@@ -23,7 +24,9 @@ class _CourseListScreenState extends State<CourseListScreen> {
     return ChangeNotifierProvider(
       create: (_) => CourseViewModel()..fetchCourses(),
       child: Scaffold(
+        backgroundColor: AppColors.primary,
         appBar: AppBar(
+          backgroundColor: AppColors.primary,
           shape: const Border(
             bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
           ),
@@ -73,22 +76,26 @@ class _CourseListScreenState extends State<CourseListScreen> {
 
             final categories = [
               "semua",
-              ...vm.courses
-                  .map(
-                    (course) => course.category?.isNotEmpty == true
-                        ? course.category!
-                        : "non-kategori",
-                  )
-                  .toSet(),
+              ...vm.courses.map((course) {
+                // 1. Normalize category to lowercase and trim spaces
+                String cat = course.category?.trim().toLowerCase() ?? "";
+
+                // 2. Handle empty/null values
+                if (cat.isEmpty) return "non-kategori";
+
+                // 3. Convert to Title Case (Optional: makes "finance" -> "Finance")
+                return "${cat[0].toUpperCase()}${cat.substring(1)}";
+              }).toSet(), // Now "Finance" and "finance" are merged!
             ];
 
-            final filteredCourses = selectedCategory == "All"
+            final filteredCourses = selectedCategory == "semua"
                 ? vm.courses
                 : vm.courses.where((course) {
-                    final category = course.category?.isNotEmpty == true
-                        ? course.category!
-                        : "Non-kategori";
-                    return category == selectedCategory;
+                    final category =
+                        course.category?.trim().toLowerCase() ?? "non-kategori";
+
+                    // Compare the lowercase versions
+                    return category == selectedCategory.toLowerCase();
                   }).toList();
 
             return Padding(
@@ -124,15 +131,21 @@ class _CourseListScreenState extends State<CourseListScreen> {
                   Expanded(
                     child: ListView.separated(
                       itemCount: filteredCourses.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 12),
+                      separatorBuilder: (context, index) => const Divider(
+                        color: Color(0xFFD9D9D9),
+                        thickness: 1,
+                        indent: 0, // Space from the left
+                        endIndent: 0, // Space from the right
+                        height: 25,
+                      ),
                       itemBuilder: (context, index) {
                         final course = filteredCourses[index];
 
                         return CourseListCard(
-                          imageUrl:
-                              course.image,
+                          imageUrl: course.image,
                           text1: course.name,
-                          text2: "Level: ${course.level}",
+                          text2: "Level: ${course.level ?? "Non-level"}",
+                          text3: course.category ?? "Non-kategori",
                           onTap: () {
                             Navigator.push(
                               context,

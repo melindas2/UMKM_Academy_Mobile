@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/model/course_model.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/comment_view_model.dart';
 import 'package:umkm_academy/view_model/progress_view_model.dart';
+import 'package:umkm_academy/widgets/comment_item_widget.dart';
 import 'package:umkm_academy/widgets/pdf_widget.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 import 'package:video_player/video_player.dart';
@@ -126,6 +128,76 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     });
   }
 
+  void _handlePostComment() async {
+    if (_commentController.text.trim().isEmpty) return;
+
+    await _commentVm.postComment(
+      courseId: widget.courseId,
+      moduleId: widget.moduleId,
+      materialId: widget.material.id,
+      text: _commentController.text,
+    );
+
+    if (_commentVm.error == null) {
+      _commentController.clear();
+      FocusScope.of(context).unfocus();
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_commentVm.error!)));
+    }
+  }
+
+  void _showReplySheet(BuildContext context, String parentId) {
+    final TextEditingController replyController = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true, // Important to move up with keyboard
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom, // Keyboard padding
+          left: 16,
+          right: 16,
+          top: 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "Balas Komentar",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            TextField(
+              controller: replyController,
+              decoration: const InputDecoration(hintText: "Tulis balasan..."),
+              autofocus: true,
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: () async {
+                if (replyController.text.trim().isEmpty) return;
+
+                // Call the ViewModel
+                await _commentVm.postReply(
+                  parentCommentId: parentId,
+                  courseId: widget.courseId,
+                  moduleId: widget.moduleId,
+                  materialId: widget.material.id,
+                  text: replyController.text,
+                );
+
+                if (mounted) Navigator.pop(context); // Close sheet
+              },
+              child: const Text("Kirim Balasan"),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _videoController?.removeListener(_trackProgress);
@@ -136,7 +208,20 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
   Widget _buildVideoContent() {
     if (_videoController == null || !_videoController!.value.isInitialized) {
-      return const Center(child: CircularProgressIndicator());
+      return AspectRatio(
+        aspectRatio: 16 / 9, // Standard video ratio
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.black, // The "Black Placeholder"
+            borderRadius: BorderRadius.circular(10.0),
+          ),
+          child: const Center(
+            child: CircularProgressIndicator(
+              color: Colors.white, // White spinner looks better on black
+            ),
+          ),
+        ),
+      );
     }
 
     final size = MediaQuery.of(context).size;
@@ -158,7 +243,13 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                   height: isLandscape
                       ? (size.height * 0.5).clamp(0, videoH)
                       : videoH,
-                  child: VideoPlayer(_videoController!),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      //color: Colors.blueGrey[100],
+                      borderRadius: BorderRadius.circular(10.0),
+                    ),
+                    child: VideoPlayer(_videoController!),
+                  ),
                 ),
                 VideoProgressIndicator(
                   _videoController!,
@@ -170,19 +261,12 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                   ),
                 ),
                 Container(
-                  color: Colors.blueGrey[100],
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey[100],
+                    //borderRadius: BorderRadius.circular(10.0),
+                  ),
                   child: Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.replay_5),
-                        onPressed: () {
-                          final pos = _videoController!.value.position;
-                          final newPos = pos - const Duration(seconds: 5);
-                          _videoController!.seekTo(
-                            newPos < Duration.zero ? Duration.zero : newPos,
-                          );
-                        },
-                      ),
                       IconButton(
                         icon: Icon(
                           _videoController!.value.isPlaying
@@ -197,6 +281,17 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                           });
                         },
                       ),
+                      IconButton(
+                        icon: const Icon(Icons.replay_5),
+                        onPressed: () {
+                          final pos = _videoController!.value.position;
+                          final newPos = pos - const Duration(seconds: 5);
+                          _videoController!.seekTo(
+                            newPos < Duration.zero ? Duration.zero : newPos,
+                          );
+                        },
+                      ),
+
                       IconButton(
                         icon: const Icon(Icons.forward_5),
                         onPressed: () {
@@ -237,7 +332,9 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     final isVideo = widget.material.type == "video";
 
     return Scaffold(
+      backgroundColor: AppColors.primary,
       appBar: AppBar(
+        backgroundColor: AppColors.primary,
         title: const Text("Detail Materi"),
         shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
@@ -282,7 +379,9 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                           label: const Text("Lihat PDF"),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14.0),
-                            side: const BorderSide(color: Colors.black),
+                            side: const BorderSide(
+                              color: AppColors.buttonColor,
+                            ),
                             foregroundColor: Colors.black,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10.0),
@@ -294,7 +393,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
                     const SizedBox(height: 22.0),
                     const Text(
-                      "Komentar",
+                      "Komentar & Pertanyaan",
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -368,7 +467,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                                   : "Kirim Pertanyaan",
                               color: _commentController.text.isEmpty
                                   ? Colors.grey
-                                  : Colors.black,
+                                  : AppColors.buttonColor,
                             ),
                             const SizedBox(height: 10.0),
                             const Divider(
@@ -381,11 +480,11 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                               listenable: _commentVm,
                               builder: (context, _) {
                                 if (_commentVm.isFetching) {
-                                  // ← was isLoading
                                   return const Center(
                                     child: CircularProgressIndicator(),
                                   );
                                 }
+
                                 if (_commentVm.comments.isEmpty) {
                                   return const Padding(
                                     padding: EdgeInsets.symmetric(vertical: 20),
@@ -397,64 +496,14 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
                                 return Column(
                                   children: _commentVm.comments.map((comment) {
-                                    return Container(
-                                      margin: const EdgeInsets.only(
-                                        bottom: 12.0,
-                                      ),
-                                      alignment: Alignment.centerLeft,
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: const Color(0xFFD9D9D9),
-                                        ),
-                                        borderRadius: BorderRadius.circular(
-                                          8.0,
-                                        ),
-                                      ),
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          // Commenter Profile Picture
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              100,
-                                            ),
-                                            child: SizedBox(
-                                              height: 40,
-                                              width: 40,
-                                              child:
-                                                  comment.commenterPhoto != null
-                                                  ? Image.network(
-                                                      comment.commenterPhoto!,
-                                                      fit: BoxFit.cover,
-                                                    )
-                                                  : const Icon(
-                                                      Icons.account_circle,
-                                                      size: 40,
-                                                    ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  comment.commenterName,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 4.0),
-                                                Text(comment.comment),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
+                                    return CommentItem(
+                                      comment: comment,
+                                      onReplyTap: (id) =>
+                                          _showReplySheet(context, id),
+                                      onLoadMoreReplies: (id) {
+                                        _commentVm.fetchMoreReplies(id);
+                                      },
+                                    ); // Extract for cleaner code
                                   }).toList(),
                                 );
                               },
@@ -518,16 +567,6 @@ class _FullscreenVideoPlayer extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.replay_5, color: Colors.white),
-                        onPressed: () {
-                          final pos = controller.value.position;
-                          final newPos = pos - const Duration(seconds: 5);
-                          controller.seekTo(
-                            newPos < Duration.zero ? Duration.zero : newPos,
-                          );
-                        },
-                      ),
                       ValueListenableBuilder(
                         valueListenable: controller,
                         builder: (_, value, __) => IconButton(
@@ -541,6 +580,16 @@ class _FullscreenVideoPlayer extends StatelessWidget {
                                 : controller.play();
                           },
                         ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.replay_5, color: Colors.white),
+                        onPressed: () {
+                          final pos = controller.value.position;
+                          final newPos = pos - const Duration(seconds: 5);
+                          controller.seekTo(
+                            newPos < Duration.zero ? Duration.zero : newPos,
+                          );
+                        },
                       ),
                       IconButton(
                         icon: const Icon(Icons.forward_5, color: Colors.white),

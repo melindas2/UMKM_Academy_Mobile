@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/view_model/course_view_model.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
+import 'package:umkm_academy/views/course_history_screen.dart';
 import 'package:umkm_academy/views/course_list_screen.dart';
 
 final List<Map<String, dynamic>> courses = [
@@ -8,15 +11,15 @@ final List<Map<String, dynamic>> courses = [
     "id": "1",
     "imageUrl":
         "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-    "text2": "Pengelolaan Keuangan",
-    "status": "ongoing", // "ongoing" or "passed"
+    "text2": "Digital Marketing I",
+    "status": "ongoing", 
   },
   {
     "id": "2",
     "imageUrl":
         "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-    "text2": "Pengelolaan Uang II",
-    "status": "passed",
+    "text2": "Pengelolaan Keuang Uang II",
+    "status": "ongoing", 
   },
 ];
 
@@ -64,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }
 
           return Scaffold(
+            backgroundColor: AppColors.primary,
             body: SafeArea(
               child: RefreshIndicator(
                 onRefresh: () async {
@@ -81,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
+                          color: AppColors.textMain,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -93,6 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
+                          color: AppColors.background,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Color(0xFFD0D0D0)),
                         ),
@@ -106,7 +112,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => CourseListScreen(),
+                                    builder: (context) =>
+                                        ChangeNotifierProvider(
+                                          create: (_) =>
+                                              CourseViewModel()
+                                                ..fetchCoursesHistory(),
+                                          child: const CourseHistoryScreen(),
+                                        ),
                                   ),
                                 );
                               },
@@ -122,6 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
+                          color: AppColors.background,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Color(0xFFD0D0D0)),
                         ),
@@ -155,11 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildLevelCard(userVM) {
-  
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: AppColors.secondary,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade300),
         boxShadow: [
@@ -176,7 +188,11 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Text(
             "Level ${userVM.user?.level ?? 1}",
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: AppColors.textMain,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 8),
           Row(
@@ -184,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 "Lulus ${userVM.user?.totalPassed} dari 5 pelajaran",
-                style: TextStyle(fontSize: 16, color: Colors.black),
+                style: TextStyle(fontSize: 16, color: AppColors.textMain),
               ),
             ],
           ),
@@ -245,13 +261,13 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         GestureDetector(
           onTap: onTap,
           child: Text(
             "Lihat semua",
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
           ),
         ),
       ],
@@ -280,14 +296,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  course["text2"],
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    // Adjust 40.0 based on your font size (usually 2 lines of 16px text + padding)
+                    minHeight: 47.0,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  child: Text(
+                    course["text2"],
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -332,7 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: Colors.black,
+                  color: AppColors.buttonColor3,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(

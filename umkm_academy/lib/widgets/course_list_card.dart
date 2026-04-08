@@ -5,6 +5,7 @@ class CourseListCard extends StatelessWidget {
   final String? imageUrl;
   final String? text1;
   final String? text2;
+  final String? text3;
 
   const CourseListCard({
     super.key,
@@ -12,6 +13,7 @@ class CourseListCard extends StatelessWidget {
     this.imageUrl,
     this.text1,
     this.text2,
+    this.text3
   });
 
   @override
@@ -48,7 +50,9 @@ class CourseListCard extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
                   ), 
                   const SizedBox(height: 7),
-                  Text(text2!, maxLines: 2, overflow: TextOverflow.ellipsis,)
+                  Text(text2!, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                    const SizedBox(height: 7),
+                  Text(text3?? "", maxLines: 2, overflow: TextOverflow.ellipsis,)
                 ],
               ),
             ),
@@ -58,11 +62,11 @@ class CourseListCard extends StatelessWidget {
   }
 
   Widget _placeholder() {
-    return Container(
+    return Image.asset(
+      'assets/default_course.jpg', // Replace with your actual file name
       width: 120,
       height: 90,
-      color: Colors.grey.shade300,
-      child: const Icon(Icons.image_not_supported, color: Colors.grey),
+      fit: BoxFit.cover,
     );
   }
 }

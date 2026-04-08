@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
 import 'package:umkm_academy/view_model/progress_view_model.dart';
 import 'package:umkm_academy/views/assessment_test_screen.dart';
@@ -32,12 +33,37 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
       viewModel.fetchCourseById(widget.courseId);
       viewModel.fetchModuleByCourseId(widget.courseId);
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    final viewModel = Provider.of<CourseViewModel>(context, listen: false);
+
+    debugPrint("=== START LOADING courseId: ${widget.courseId} ===");
+
+    try {
+      await viewModel.fetchCourseById(widget.courseId);
+      debugPrint("=== fetchCourseById done, course: ${viewModel.course?.name} ===");
+    } catch (e) {
+      debugPrint("=== fetchCourseById ERROR: $e ===");
+    }
+
+    try {
+      await viewModel.fetchModuleByCourseId(widget.courseId);
+      debugPrint("=== fetchModuleByCourseId done, modules count: ${viewModel.modules.length} ===");
+    } catch (e) {
+      debugPrint("=== fetchModuleByCourseId ERROR: $e ===");
+    }
+
+    debugPrint("=== DONE LOADING ===");
+  });
+    
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.primary,
       appBar: AppBar(
+        backgroundColor: AppColors.primary,
         title: Text("Daftar Materi"),
         shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
@@ -71,7 +97,11 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
 
                 Row(
                   children: [
-                    Button(onTap: () {}, buttonText: "Sertifikat kelulusan"),
+                    Button(
+                      color: AppColors.buttonColor,
+                      onTap: () {},
+                      buttonText: "Sertifikat kelulusan",
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -130,75 +160,78 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                 ),
 
                 //const SizedBox(height: 20),
-                
+
                 //const SizedBox(height: 16),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            AssessmentTestScreen(courseId: widget.courseId),
+                if (viewModel.course?.hasAssessment == true) ...[
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              AssessmentTestScreen(courseId: widget.courseId),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 18,
                       ),
-                    );
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 18,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.buttonColor,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.assignment_outlined,
+                              color: Colors.white,
+                              size: 28,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.assignment_outlined,
-                            color: Colors.white,
-                            size: 28,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Ujian Kelulusan",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                          const SizedBox(width: 16),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Ujian Kelulusan",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                "Uji pemahaman kamu di sini",
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
+                                SizedBox(height: 4),
+                                Text(
+                                  "Uji pemahaman kamu di sini",
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 13,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white70,
-                          size: 16,
-                        ),
-                      ],
+                          const Icon(
+                            Icons.arrow_forward_ios,
+                            color: Colors.white70,
+                            size: 16,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 20),
+                ],
                 const SizedBox(height: 20),
                 //Text(widget.courseId),
               ],

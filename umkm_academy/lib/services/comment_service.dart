@@ -1,7 +1,8 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:umkm_academy/model/comment_model.dart';
 import 'package:umkm_academy/services/api_client.dart';
-import 'package:shared_preferences/shared_preferences.dart'; 
 
 class CommentService {
   static Future<List<CommentModel>> fetchComments(
@@ -10,7 +11,7 @@ class CommentService {
     String materialId,
   ) async {
     final response = await ApiClient.get(
-      "/studentGetCommentByMaterial?courseId=$courseId&moduleId=$moduleId&materialId=$materialId"
+      "/studentGetCommentByMaterial?courseId=$courseId&moduleId=$moduleId&materialId=$materialId",
     );
 
     if (response.statusCode != 200) {
@@ -32,10 +33,11 @@ class CommentService {
     required String materialId,
     required String text,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final userId = prefs.getString('userId');
+    const storage = FlutterSecureStorage();
+    //final prefs = await SharedPreferences.getInstance();
+    final userId = await storage.read(key: 'userId');
     print("DEBUG userId: $userId"); // ← add this
-print("DEBUG all keys: ${prefs.getKeys()}");
+    //print("DEBUG all keys: ${prefs.getKeys()}");
     final response = await ApiClient.post("/studentPostComments", {
       'courseId': courseId,
       'moduleId': moduleId,
@@ -45,11 +47,62 @@ print("DEBUG all keys: ${prefs.getKeys()}");
     });
 
     if (response.statusCode != 200) {
-  print("STATUS: ${response.statusCode}");
-  print("BODY: ${response.body}");
-  throw Exception("Failed to fetch comments");
-}
+      print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}");
+      throw Exception("Failed to fetch comments");
+    }
     final body = jsonDecode(response.body);
     return body['success'] == true;
   }
+
+  // Inside CommentService class
+ static Future<bool> postReply({
+    required String parentCommentId,
+    required String text,
+  }) async {
+    try {
+      // Get the userId from secure storage since ApiClient.post handles the token
+      const storage = FlutterSecureStorage();
+      final userId = await storage.read(key: 'userId');
+
+      final response = await ApiClient.post('/comments/$parentCommentId/replies', {
+        'userId': userId,
+        'text': text,
+      });
+
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint("Service Error: $e");
+      return false;
+    }
+  }
+
+  // Inside CommentService class
+static Future<Map<String, dynamic>> fetchReplies({
+  required String commentId,
+  int limit = 5,
+  int offset = 0,
+}) async {
+  try {
+    // URL format: /comments/:id/replies?limit=5&offset=0
+    final response = await ApiClient.get(
+      "/comments/$commentId/replies?limit=$limit&offset=$offset",
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception("Failed to load replies");
+    }
+
+    final body = jsonDecode(response.body);
+    final List data = body['data'];
+    
+    return {
+      "replies": data.map((json) => CommentModel.fromJson(json)).toList(),
+      "total": body['total'] ?? 0,
+    };
+  } catch (e) {
+    debugPrint("Service Error: $e");
+    rethrow;
+  }
+}
 }
