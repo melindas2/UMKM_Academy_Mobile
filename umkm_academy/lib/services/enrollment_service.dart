@@ -6,7 +6,7 @@ import 'api_client.dart';
 class EnrollmentService {
   // Enroll in a course
   static Future<void> enrollCourse(String courseId) async {
-    final response = await ApiClient.post('/umkm-academy/enroll', {
+    final response = await ApiClient.post('/enroll', {
       'course_id': courseId,
     });
     if (response.statusCode != 200) {

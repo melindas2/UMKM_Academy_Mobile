@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:umkm_academy/views/course_detail.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/view_model/seminar_view_model.dart';
 import 'package:umkm_academy/views/seminar_detail.dart';
 import 'package:umkm_academy/widgets/course_list_card.dart';
-import 'package:umkm_academy/widgets/single_select_chip.dart';
-import '../view_model/course_view_model.dart';
 
 class SeminarListScreen extends StatefulWidget {
   const SeminarListScreen({super.key});
@@ -22,9 +21,11 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => CourseViewModel()..fetchCourses(),
+      create: (_) => SeminarViewModel()..fetchSeminars(),
       child: Scaffold(
+        backgroundColor: AppColors.primary,
         appBar: AppBar(
+          backgroundColor: AppColors.primary,
           shape: const Border(
             bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
           ),
@@ -44,7 +45,7 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
                     });
                   },
                 )
-              : const Text("Daftar Pelajaran"),
+              : const Text("Daftar Seminar"),
           actions: [
             // Add search/close icon
             IconButton(
@@ -58,9 +59,9 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
             ),
           ],
         ),
-        body: Consumer<CourseViewModel>(
+        body: Consumer<SeminarViewModel>(
           builder: (context, vm, child) {
-            if (vm.isLoading) {
+            if (vm.isLoadingSeminar) {
               return const Center(child: CircularProgressIndicator());
             }
 
@@ -68,92 +69,35 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
               return Center(child: Text(vm.error!));
             }
 
-            if (vm.courses.isEmpty) {
-              return const Center(child: Text("Tidak ada course"));
+            if (vm.seminars.isEmpty) {
+              return const Center(child: Text("Tidak ada seminar"));
             }
 
-            final categories = [
-              "semua",
-              ...vm.courses
-                  .map(
-                    (course) => course.category?.isNotEmpty == true
-                        ? course.category!
-                        : "non-kategori",
-                  )
-                  .toSet(),
-            ];
-
-            final filteredCourses = selectedCategory == "All"
-                ? vm.courses
-                : vm.courses.where((course) {
-                    final category = course.category?.isNotEmpty == true
-                        ? course.category!
-                        : "Non-kategori";
-                    return category == selectedCategory;
-                  }).toList();
-
             return Padding(
-              padding: const EdgeInsets.only(left: 12, right: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Category Chip
-                  SizedBox(
-                    height: 50,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: categories.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(width: 5), // Gap size
-                      itemBuilder: (context, index) {
-                        final category = categories[index];
-                        return SingleSelectChip(
-                          name: category,
-                          isSelected: selectedCategory == category,
-                          onSelected: () {
-                            setState(() {
-                              selectedCategory = category;
-                            });
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-
-                  // Course List
-                  Expanded(
-                    child: ListView.separated(
-                      itemCount: filteredCourses.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final course = filteredCourses[index];
-
-                        return CourseListCard(
-                          imageUrl:
-                              course.image,
-                          text1: course.name,
-                          text2: "Level: ${course.level}",
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ChangeNotifierProvider(
-                                  create: (_) =>
-                                      CourseViewModel()
-                                        ..fetchCourseById(course.id),
-                                  child: SeminarDetailScreen(
-                                    courseId: course.id,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.only(left: 12, right: 12, top: 12),
+              child: ListView.separated(
+                itemCount: vm.seminars.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final seminar = vm.seminars[index];
+                  return CourseListCard(
+                    imageUrl: seminar.image,
+                    text1: seminar.seminarName,
+                    text2: seminar.locationCity,
+                    text3: seminar.seminarDate,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChangeNotifierProvider(
+                            create: (_) => SeminarViewModel(),
+                            child: SeminarDetailScreen(seminarId: seminar.id),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             );
           },

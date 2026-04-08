@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import '../view_model/assessment_view_model.dart';
 
 class AssessmentTestScreen extends StatefulWidget {
@@ -21,7 +22,9 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.primary,
       appBar: AppBar(
+        backgroundColor: AppColors.primary,
         title: const Text("Ujian Kelulusan"),
         shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
@@ -66,7 +69,7 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
           LinearProgressIndicator(
             value: (_vm.currentIndex + 1) / _vm.questions.length,
             backgroundColor: Colors.grey[200],
-            color: Colors.black,
+            color: AppColors.buttonColor,
           ),
           const SizedBox(height: 22),
           Text(
@@ -82,9 +85,9 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
               child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.black : Colors.white,
+                  color: isSelected ? AppColors.buttonColor : Colors.white,
                   border: Border.all(
-                    color: isSelected ? Colors.black : const Color(0xFFD9D9D9),
+                    color: isSelected ? AppColors.buttonColor : const Color(0xFFD9D9D9),
                   ),
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -94,7 +97,7 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
                   option,
                   style: TextStyle(
                     fontSize: 16,
-                    color: isSelected ? Colors.white : Colors.black,
+                    color: isSelected ? Colors.white : AppColors.textMain,
                   ),
                 ),
               ),
@@ -125,7 +128,7 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
+                    backgroundColor: AppColors.buttonColor,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -162,7 +165,7 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
           children: [
             Icon(
               pass ? Icons.check_circle : Icons.cancel,
-              color: pass ? Colors.green : Colors.red,
+              color: pass ? AppColors.success : AppColors.error,
               size: 80,
             ),
             const SizedBox(height: 16),
@@ -177,14 +180,19 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.buttonColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
               onPressed: () => Navigator.pop(context),
               child: const Text(
                 "Kembali",
                 style: TextStyle(color: Colors.white),
               ),
             ),
-            if (!pass) ...[
+            /* if (!pass) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () {
@@ -193,7 +201,7 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
                 },
                 child: const Text("Coba lagi"),
               ),
-            ],
+            ], */
           ],
         ),
       ),

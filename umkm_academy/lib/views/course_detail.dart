@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
 import 'package:umkm_academy/view_model/enrollment_view_model.dart';
 import 'package:umkm_academy/views/list_material_screen.dart';
@@ -32,26 +33,29 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   }
 
   void _handleMulaiBelajar(BuildContext context, String courseId) async {
-    if (!_enrollmentVm.isEnrolled) {
-      await _enrollmentVm.enroll(courseId);
-      if (_enrollmentVm.error != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
-        return;
-      }
+  if (!_enrollmentVm.isEnrolled) {
+    await _enrollmentVm.enroll(courseId);
+    debugPrint("=== after enroll: isEnrolled=${_enrollmentVm.isEnrolled}, error=${_enrollmentVm.error} ===");
+    if (_enrollmentVm.error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
+      return;
     }
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: Provider.of<CourseViewModel>(context, listen: false),
-          child: ListMaterialScreen(courseId: courseId),
-        ),
-      ),
-    );
   }
+
+  if (!mounted) return; // ← add this
+
+  debugPrint("=== navigating with courseId: $courseId ===");
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => ChangeNotifierProvider.value(
+        value: Provider.of<CourseViewModel>(context, listen: false),
+        child: ListMaterialScreen(courseId: courseId),
+      ),
+    ),
+  );
+}
 
   void _showUnenrollDialog(BuildContext context, String courseId) {
     showDialog(
@@ -81,7 +85,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.primary,
       appBar: AppBar(
+        backgroundColor: AppColors.primary,
+        shape: const Border(
+          bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
+        ),
         title: const Text("Detail Pelajaran"),
         actions: [
           if (_enrollmentVm.isEnrolled)
@@ -124,7 +133,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
                 Text(
                   course.name,
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: AppColors.textMain ,fontSize: 25, fontWeight: FontWeight.bold),
                 ),
 
                 Text(
@@ -155,19 +164,18 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                       Row(
                         spacing: 7,
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(100),
-                            child: SizedBox(
-                              height: 47,
-                              width: 47,
-                              child: Image.network(
-                                course.image ?? "",
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                          CircleAvatar(
+                            backgroundImage:
+                                (course.institutionLogo != null &&
+                                    course.institutionLogo!.isNotEmpty)
+                                ? NetworkImage(course.institutionLogo!)
+                                : const AssetImage(
+                                        "assets/institution_default.jpg",
+                                      )
+                                      as ImageProvider,
                           ),
                           Text(
-                            "Swiss German University",
+                            course.institutionName ?? "Nama Lembaga Tidak Tersedia",
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.normal,
@@ -187,19 +195,18 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                       Row(
                         spacing: 7,
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(100),
-                            child: SizedBox(
-                              height: 47,
-                              width: 47,
-                              child: Image.network(
-                                course.image ?? "",
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                          CircleAvatar(
+                            backgroundImage:
+                                (course.teacherProfilePicture != null &&
+                                    course.teacherProfilePicture!.isNotEmpty)
+                                ? NetworkImage(course.teacherProfilePicture!)
+                                : const AssetImage(
+                                        "assets/institution_default.jpg",
+                                      )
+                                      as ImageProvider,
                           ),
                           Text(
-                            "Swiss German University",
+                            course.teacherName ?? "Nama Guru Tidak Tersedia",
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.normal,
@@ -249,6 +256,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Button(
+                      color: AppColors.buttonColor,
                       width: double.infinity,
                       onTap: isLocked
                           ? null

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:umkm_academy/model/user_profile_model.dart';
 import 'api_client.dart';
 
@@ -38,12 +38,19 @@ class UserProfileService {
     final body = jsonDecode(response.body);
 
     // update SharedPreferences with new values
-    final prefs = await SharedPreferences.getInstance();
-    if (name != null) await prefs.setString('userName', body['user']['name']);
-    if (email != null)
-      await prefs.setString('userEmail', body['user']['email']);
-    if (photoUrl != null)
-      await prefs.setString('photoUrl', body['user']['photoUrl'] ?? '');
+    const storage = FlutterSecureStorage();
+    if (name != null) {
+      await storage.write(key: 'userName', value: body['user']['name']);
+    }
+    if (email != null) {
+      await storage.write(key: 'userEmail', value: body['user']['email']);
+    }
+    if (photoUrl != null) {
+      await storage.write(
+        key: 'photoUrl',
+        value: body['user']['photoUrl'] ?? '',
+      );
+    }
 
     return body['user'];
   }
