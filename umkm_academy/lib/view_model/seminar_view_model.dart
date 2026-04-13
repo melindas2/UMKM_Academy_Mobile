@@ -47,7 +47,7 @@ class SeminarViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> enrollSeminar(String seminarId) async {
+  /* Future<bool> enrollSeminar(String seminarId) async {
     _isEnrolling = true;
     _error = null;
     notifyListeners();
@@ -85,6 +85,28 @@ class SeminarViewModel extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-  }
+  } */
 
+ bool _isEnrollingLoading = false;
+  bool isEnrolled = false;
+  String? _enrollError;
+String? get enrollError => _enrollError;
+
+ Future<bool> enrollToSeminar(String seminarId) async {
+    _isEnrollingLoading = true;
+    _enrollError = null; 
+    notifyListeners();
+    try {
+      await SeminarService.enrollToSeminar(seminarId);
+      isEnrolled = true;
+      return true;
+    } catch (e) {
+      _enrollError = e.toString().replaceAll("Exception: ", "");
+    _isEnrolling = false;
+      return false;
+    } finally {
+      _isEnrollingLoading = false;
+      notifyListeners();
+    }
+  }
 }

@@ -33,4 +33,16 @@ class ProgressService {
         .map<String>((p) => p['material_id'] as String)
         .toList();
   }
+
+  static Future<Map<String, dynamic>> getCourseStatus(String courseId) async {
+    final response = await ApiClient.get('/courseStatus/$courseId');
+    
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    return {'isPassed': false, 'certificateUrl': null};
+  }
+
+  // NEW: Request Certificate Generation
+  
 }

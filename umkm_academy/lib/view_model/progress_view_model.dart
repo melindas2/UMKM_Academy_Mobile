@@ -40,9 +40,22 @@ class ProgressViewModel extends ChangeNotifier {
         courseId,
       );
       debugPrint("completedMaterialIds: $completedMaterialIds");
+      final status = await ProgressService.getCourseStatus(courseId);
+      _isPassed = status['isPassed'] ?? false;
+      _certificateUrl = status['certificateUrl'];
       notifyListeners();
     } catch (e) {
       debugPrint("Failed to fetch progress: $e");
     }
   }
+
+  bool _isPassed = false;
+  String? _certificateUrl;
+  bool _isGenerating = false;
+
+  bool get isCoursePassed => _isPassed;
+  String? get certificateUrl => _certificateUrl;
+  bool get isGenerating => _isGenerating;
+
+  
 }

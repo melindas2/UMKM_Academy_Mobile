@@ -47,14 +47,21 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
   debugPrint("=== navigating with courseId: $courseId ===");
   Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => ChangeNotifierProvider.value(
-        value: Provider.of<CourseViewModel>(context, listen: false),
-        child: ListMaterialScreen(courseId: courseId),
-      ),
+  context,
+  MaterialPageRoute(
+    builder: (_) => MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(
+          value: Provider.of<CourseViewModel>(context, listen: false),
+        ),
+        ChangeNotifierProvider.value(
+          value: _enrollmentVm, // ✅ pass the local instance directly
+        ),
+      ],
+      child: ListMaterialScreen(courseId: courseId),
     ),
-  );
+  ),
+);
 }
 
   void _showUnenrollDialog(BuildContext context, String courseId) {

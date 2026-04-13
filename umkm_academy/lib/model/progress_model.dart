@@ -43,3 +43,15 @@ class ProgressModel {
     };
   }
 }
+
+class CourseProgressSummary {
+  final bool isPassed;
+  final String? certificateUrl;
+  final List<String> completedMaterialIds;
+
+  CourseProgressSummary({
+    required this.isPassed,
+    this.certificateUrl,
+    required this.completedMaterialIds,
+  });
+}

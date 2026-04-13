@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
+import 'package:umkm_academy/view_model/enrollment_view_model.dart';
 import 'package:umkm_academy/view_model/progress_view_model.dart';
 import 'package:umkm_academy/views/assessment_test_screen.dart';
 import 'package:umkm_academy/views/material_detail_screen.dart';
 import 'package:umkm_academy/widgets/accordion.dart';
 import 'package:umkm_academy/widgets/button.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ListMaterialScreen extends StatefulWidget {
   final String courseId;
@@ -27,35 +29,65 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
     debugPrint("calling fetchCompletedMaterials for: ${widget.courseId}");
     _progressVm.fetchCompletedMaterials(widget.courseId);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final viewModel = Provider.of<CourseViewModel>(context, listen: false);
-
-      viewModel.fetchCourseById(widget.courseId);
-      viewModel.fetchModuleByCourseId(widget.courseId);
-    });
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-    final viewModel = Provider.of<CourseViewModel>(context, listen: false);
+      final enrollVm = Provider.of<EnrollmentViewModel>(context, listen: false);
+      final courseVm = Provider.of<CourseViewModel>(context, listen: false);
 
-    debugPrint("=== START LOADING courseId: ${widget.courseId} ===");
+      // enrollment status + certificate status
+      enrollVm.checkEnrollment(widget.courseId);
+      enrollVm.fetchCourseStatus(widget.courseId);
+
+      // course data
+      await courseVm.fetchCourseById(widget.courseId);
+      await courseVm.fetchModuleByCourseId(widget.courseId);
+    });
+  }
+
+  void _openPdfUrl(String url) async {
+    final Uri uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Gagal membuka link sertifikat")),
+        );
+      }
+    }
+    debugPrint("Opening PDF: $url");
+  }
+
+  Future<void> _generateNewCertificate() async {
+    final enrollVm = Provider.of<EnrollmentViewModel>(context, listen: false);
+
+    // 🔥 SHOW LOADING FIRST
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
 
     try {
-      await viewModel.fetchCourseById(widget.courseId);
-      debugPrint("=== fetchCourseById done, course: ${viewModel.course?.name} ===");
-    } catch (e) {
-      debugPrint("=== fetchCourseById ERROR: $e ===");
-    }
+      final url = await enrollVm.generateCertificate(widget.courseId);
 
-    try {
-      await viewModel.fetchModuleByCourseId(widget.courseId);
-      debugPrint("=== fetchModuleByCourseId done, modules count: ${viewModel.modules.length} ===");
-    } catch (e) {
-      debugPrint("=== fetchModuleByCourseId ERROR: $e ===");
-    }
+      if (!mounted) return;
 
-    debugPrint("=== DONE LOADING ===");
-  });
-    
+      Navigator.pop(context); // close loading
+
+      if (url != null && url.isNotEmpty) {
+        _openPdfUrl(
+          url,
+        ); // allows user to open the newly certificate immediately
+      } else {
+        throw Exception("URL kosong");
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      Navigator.pop(context); // 🔥 CLOSE LOADING
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Gagal membuat sertifikat: $e")));
+    }
   }
 
   @override
@@ -95,14 +127,24 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
 
                 const SizedBox(height: 12),
 
-                Row(
-                  children: [
-                    Button(
-                      color: AppColors.buttonColor,
-                      onTap: () {},
-                      buttonText: "Sertifikat kelulusan",
-                    ),
-                  ],
+                Consumer<EnrollmentViewModel>(
+                  builder: (context, enrollVm, _) {
+                    if (!enrollVm.isPassed) return const SizedBox.shrink();
+
+                    final String? certUrl = enrollVm.certificateUrl;
+
+                    return Row(
+                      children: [
+                        Button(
+                          color: AppColors.buttonColor,
+                          onTap: enrollVm.isGenerating
+                              ? null
+                              : _generateNewCertificate,
+                          buttonText: "Ambil Sertifikat",
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 20),
 
