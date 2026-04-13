@@ -18,9 +18,7 @@ class SeminarService {
   }
 
   static Future<SeminarModel> getSeminarById(String seminarId) async {
-    final response = await ApiClient.get(
-      "/studentGetSeminarById/$seminarId",
-    );
+    final response = await ApiClient.get("/studentGetSeminarById/$seminarId");
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch seminar");
@@ -34,13 +32,24 @@ class SeminarService {
   }
 
   static Future<void> enrollSeminar(String seminarId) async {
-  final response = await ApiClient.post('/studentEnrollSeminar', {
-    'seminarId': seminarId,
-  });
+    final response = await ApiClient.post('/studentEnrollSeminar', {
+      'seminarId': seminarId,
+    });
 
-  if (response.statusCode != 200 && response.statusCode != 201) {
-    final body = jsonDecode(response.body);
-    throw Exception(body['message'] ?? 'Gagal mendaftar seminar');
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['message'] ?? 'Gagal mendaftar seminar');
+    }
   }
-}
+
+  static Future<void> enrollToSeminar(String seminarId) async {
+    final response = await ApiClient.post('/studentEnrollSeminar', {
+      'seminar_id': seminarId,
+    });
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['message'] ?? 'Gagal mendaftar seminar');
+    }
+  }
 }

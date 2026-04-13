@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:umkm_academy/services/progress_service.dart';
 import '../services/enrollment_service.dart';
 
 class EnrollmentViewModel extends ChangeNotifier {
@@ -53,4 +54,41 @@ class EnrollmentViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  bool _isPassed = false;
+  String? _certificateUrl;
+  bool get isPassed => _isPassed;
+  String? get certificateUrl => _certificateUrl;
+
+  Future<void> fetchCourseStatus(String courseId) async {
+    try {
+      final status = await EnrollmentService.getCourseStatus(courseId);
+      _isPassed = status['isPassed'] ?? false;
+      _certificateUrl = status['certificateUrl'];
+      debugPrint("=== isPassed: $_isPassed, certUrl: $_certificateUrl ===");
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Failed to fetch course status: $e");
+    }
+  }
+
+  bool _isGenerating = false;
+  bool get isGenerating => _isGenerating;
+
+  Future<String?> generateCertificate(String courseId) async {
+  _isGenerating = true;
+  notifyListeners();
+  try {
+    final url = await EnrollmentService.requestCertificate(courseId);
+    _certificateUrl = url;
+    notifyListeners();
+    return url;
+  } catch (e) {
+    debugPrint("Certificate generation failed: $e");
+    rethrow; // ✅ let the caller see the real error
+  } finally {
+    _isGenerating = false;
+    notifyListeners();
+  }
+}
 }

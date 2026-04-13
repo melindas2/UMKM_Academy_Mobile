@@ -38,7 +38,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
     }
 
     final vm = Provider.of<SeminarViewModel>(context, listen: false);
-    final success = await vm.enrollSeminar(seminarId);
+    final success = await vm.enrollToSeminar(seminarId);
 
     if (!mounted) return;
 
@@ -214,7 +214,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
                 buttonText: isEnrolled
                     ? "Anda Sudah Terdaftar"
                     : "Daftar Seminar",
-                color: isEnrolled ? Colors.green : Colors.blue,
+                color: isEnrolled ? Colors.blueGrey : Colors.blue,
               ),
             ),
           );
