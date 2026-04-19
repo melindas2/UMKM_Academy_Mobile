@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/utils/date_time.dart';
 import 'package:umkm_academy/view_model/seminar_view_model.dart';
 import 'package:umkm_academy/views/seminar_detail.dart';
 import 'package:umkm_academy/widgets/course_list_card.dart';
@@ -26,9 +27,6 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
         backgroundColor: AppColors.primary,
         appBar: AppBar(
           backgroundColor: AppColors.primary,
-          shape: const Border(
-            bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-          ),
           // Toggle between Text and TextField
           title: _isSearching
               ? TextField(
@@ -84,7 +82,9 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
                     imageUrl: seminar.image,
                     text1: seminar.seminarName,
                     text2: seminar.locationCity,
-                    text3: seminar.seminarDate,
+                    text3: seminar.dateTime != null
+                        ? "${seminar.dateTime!.day} ${getMonthName(seminar.dateTime!.month)} ${seminar.dateTime!.year} • ${getFormattedTime(seminar.dateTime)} WIB"
+                        : "-",
                     onTap: () {
                       Navigator.push(
                         context,

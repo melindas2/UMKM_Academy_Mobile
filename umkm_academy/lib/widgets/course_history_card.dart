@@ -7,6 +7,7 @@ class CourseHistoryCard extends StatelessWidget {
   final String? text1;
   final String? text2;
   final String? text3;
+  final bool showDelete;
 
   const CourseHistoryCard({
     super.key,
@@ -16,6 +17,7 @@ class CourseHistoryCard extends StatelessWidget {
     this.text1,
     this.text2,
     this.text3,
+    this.showDelete = true,
   });
 
   @override
@@ -61,25 +63,29 @@ class CourseHistoryCard extends StatelessWidget {
           ),
 
           // Dot menu to delete course history
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, size: 20, color: Colors.grey),
-            padding: EdgeInsets.zero,
-            onSelected: (value) {
-              if (value == 'delete' && onDelete != null) onDelete!();
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                    SizedBox(width: 8),
-                    Text('Hapus Riwayat', style: TextStyle(color: Colors.red)),
-                  ],
+          if (showDelete)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert, size: 20, color: Colors.grey),
+              padding: EdgeInsets.zero,
+              onSelected: (value) {
+                if (value == 'delete' && onDelete != null) onDelete!();
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                      SizedBox(width: 8),
+                      Text(
+                        'Hapus Riwayat',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );

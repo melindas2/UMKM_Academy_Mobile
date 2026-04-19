@@ -63,6 +63,7 @@ class EnrollmentViewModel extends ChangeNotifier {
   Future<void> fetchCourseStatus(String courseId) async {
     try {
       final status = await EnrollmentService.getCourseStatus(courseId);
+      debugPrint("=== raw status response: $status ===");
       _isPassed = status['isPassed'] ?? false;
       _certificateUrl = status['certificateUrl'];
       debugPrint("=== isPassed: $_isPassed, certUrl: $_certificateUrl ===");
@@ -76,19 +77,21 @@ class EnrollmentViewModel extends ChangeNotifier {
   bool get isGenerating => _isGenerating;
 
   Future<String?> generateCertificate(String courseId) async {
-  _isGenerating = true;
-  notifyListeners();
-  try {
-    final url = await EnrollmentService.requestCertificate(courseId);
-    _certificateUrl = url;
+    _isGenerating = true;
     notifyListeners();
-    return url;
-  } catch (e) {
-    debugPrint("Certificate generation failed: $e");
-    rethrow; // ✅ let the caller see the real error
-  } finally {
-    _isGenerating = false;
-    notifyListeners();
+    try {
+      final url = await EnrollmentService.requestCertificate(courseId);
+      _certificateUrl = url;
+      notifyListeners();
+      return url;
+    } catch (e) {
+      debugPrint("Certificate generation failed: $e");
+      rethrow;
+    } finally {
+      _isGenerating = false;
+      notifyListeners();
+    }
   }
-}
+
+  
 }

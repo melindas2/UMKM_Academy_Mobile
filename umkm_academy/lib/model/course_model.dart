@@ -16,6 +16,10 @@ class CourseModel {
   final String? teacherProfilePicture;
   final bool? hasAssessment;
   final bool? isPass;
+  final String? prerequisiteName;
+  final String? prerequisiteCourseId;
+  final int? userScore;
+
 
   CourseModel({
     required this.id,
@@ -35,6 +39,9 @@ class CourseModel {
     this.teacherProfilePicture,
     this.hasAssessment,
     this.isPass,
+    this.prerequisiteName,
+    this.prerequisiteCourseId,
+    this.userScore,
   });
 
   factory CourseModel.fromJson(Map<String, dynamic> json) {
@@ -69,6 +76,8 @@ class CourseModel {
       teacherProfilePicture: json['teacher_profile_picture'] ?? '',
       hasAssessment: json['hasAssessment'] ?? false,
       isPass: parsedPass,
+      prerequisiteName: json['prerequisite_course_name'] ?? '',
+      prerequisiteCourseId: json['prerequisite_course_id'] ?? '',
     );
   }
 }

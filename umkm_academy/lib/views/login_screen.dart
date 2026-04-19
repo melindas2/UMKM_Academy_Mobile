@@ -4,6 +4,7 @@ import 'package:umkm_academy/app.dart';
 import 'package:umkm_academy/utils/login_validators.dart';
 import 'package:umkm_academy/view_model/login_view_model.dart';
 import 'package:umkm_academy/views/register_screen.dart';
+import 'package:umkm_academy/widgets/app_text_field.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 
@@ -63,45 +64,32 @@ class LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   children: [
                     // Email Textfield
-                    TextFormField(
+                    AppTextField(
                       controller: emailController,
+                      label: 'Email',
+                      hint: 'Masukkan email Anda',
+                      prefixIcon: Icons.mail_outline_rounded,
+                      keyboardType: TextInputType.emailAddress,
                       validator: Validators.validateEmail,
-                      decoration: InputDecoration(
-                        /* border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                        ), */
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                        fillColor: AppColors.background,
-                        labelText: 'Email',
-                      ),
                     ),
-                    // Password Textfield
-                    const SizedBox(height: 16.0),
-                    TextFormField(
+                    const SizedBox(height: 16),
+                    AppTextField(
                       controller: passwordController,
-                      validator: Validators.validatePassword,
+                      label: 'Password',
+                      hint: 'Masukkan password Anda',
+                      prefixIcon: Icons.lock_outline_rounded,
                       obscureText: _isPasswordObscured,
-                      decoration: InputDecoration(
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                          borderSide: BorderSide(color: AppColors.border),
+                      validator: Validators.validatePassword,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _isPasswordObscured
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          size: 18,
+                          color: Colors.grey,
                         ),
-                        labelText: 'Password',
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _isPasswordObscured
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () {
-                            // Update state to refresh UI
-                            setState(() {
-                              _isPasswordObscured = !_isPasswordObscured;
-                            });
-                          },
+                        onPressed: () => setState(
+                          () => _isPasswordObscured = !_isPasswordObscured,
                         ),
                       ),
                     ),

@@ -34,7 +34,6 @@ class CommentService {
     required String text,
   }) async {
     const storage = FlutterSecureStorage();
-    //final prefs = await SharedPreferences.getInstance();
     final userId = await storage.read(key: 'userId');
     print("DEBUG userId: $userId"); // ← add this
     //print("DEBUG all keys: ${prefs.getKeys()}");

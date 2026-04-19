@@ -14,7 +14,7 @@ class CourseListScreen extends StatefulWidget {
 }
 
 class _CourseListScreenState extends State<CourseListScreen> {
-  String selectedCategory = "semua";
+  String selectedCategory = "Semua";
 
   bool _isSearching = false;
   String _searchQuery = "";
@@ -27,9 +27,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
         backgroundColor: AppColors.primary,
         appBar: AppBar(
           backgroundColor: AppColors.primary,
-          shape: const Border(
-            bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-          ),
           // Toggle between Text and TextField
           title: _isSearching
               ? TextField(
@@ -75,7 +72,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
             }
 
             final categories = [
-              "semua",
+              "Semua",
               ...vm.courses.map((course) {
                 // 1. Normalize category to lowercase and trim spaces
                 String cat = course.category?.trim().toLowerCase() ?? "";
@@ -88,7 +85,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
               }).toSet(), // Now "Finance" and "finance" are merged!
             ];
 
-            final filteredCourses = selectedCategory == "semua"
+            final filteredCourses = selectedCategory == "Semua"
                 ? vm.courses
                 : vm.courses.where((course) {
                     final category =

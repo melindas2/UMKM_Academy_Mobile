@@ -31,6 +31,8 @@ class ProgressViewModel extends ChangeNotifier {
   }
 
   List<String> completedMaterialIds = [];
+  bool _isPassed = false;
+  String? _certificateUrl;
 
   // get completed material
   Future<void> fetchCompletedMaterials(String courseId) async {
@@ -48,14 +50,4 @@ class ProgressViewModel extends ChangeNotifier {
       debugPrint("Failed to fetch progress: $e");
     }
   }
-
-  bool _isPassed = false;
-  String? _certificateUrl;
-  bool _isGenerating = false;
-
-  bool get isCoursePassed => _isPassed;
-  String? get certificateUrl => _certificateUrl;
-  bool get isGenerating => _isGenerating;
-
-  
 }

@@ -12,13 +12,25 @@ class UserProfileViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
+  bool _isDisposed = false;
+
+@override
+void dispose() {
+  _isDisposed = true;
+  super.dispose();
+}
+
+void safeNotify() {
+  if (!_isDisposed) notifyListeners();
+}
+
   /// Fetch user profile
   Future<void> fetchUserProfile() async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      _user = await UserProfileService.getUserProfile(); 
+      _user = await UserProfileService.getUserProfile();
     } catch (e) {
       _error = e.toString();
     }
@@ -27,9 +39,70 @@ class UserProfileViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Optional: clear user (for logout)
   void clearUser() {
     _user = null;
     notifyListeners();
+  }
+
+  Future<bool> updateProfile({
+    String? name,
+    String? email,
+    String? photoUrl,
+    String? nib,
+    String? phone,
+  }) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final updatedUser = await UserProfileService.updateProfile(
+        name: name,
+        email: email,
+        photoUrl: photoUrl,
+        nib: nib,
+        phone: phone,
+      );
+
+      // Update local state
+      _user = UserProfileModel(
+        nib: _user?.nib ?? "",
+        name: updatedUser['name'],
+        email: updatedUser['email'],
+        phoneNumber: _user?.phoneNumber ?? "",
+        level: _user?.level,
+        profilePicture: updatedUser['photoUrl'],
+        totalPassed: _user?.totalPassed,
+      );
+
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _isLoading = true;
+    safeNotify();
+
+    try {
+      final success = await UserProfileService.updatePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      return success;
+    } catch (e) {
+      _error = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      safeNotify();
+    }
   }
 }

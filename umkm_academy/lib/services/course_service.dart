@@ -18,6 +18,22 @@ class CourseService {
     return coursesJson.map((json) => CourseModel.fromJson(json)).toList();
   }
 
+  static Future<List<CourseModel>> getUserScore() async {
+    final response = await ApiClient.get("/studentGetScore");
+
+    if (response.statusCode != 200) {
+      throw Exception("Failed to fetch course");
+      print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}");
+    }
+
+    final body = jsonDecode(response.body);
+
+    final List coursesJson = body["data"];
+
+    return coursesJson.map((json) => CourseModel.fromJson(json)).toList();
+  }
+
   /// Get Course By ID
   static Future<CourseModel> getCourseById(String courseId) async {
     final response = await ApiClient.get(

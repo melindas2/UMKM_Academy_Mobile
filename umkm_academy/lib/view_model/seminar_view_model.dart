@@ -17,7 +17,6 @@ class SeminarViewModel extends ChangeNotifier {
   bool _isEnrolling = false;
   bool get isEnrolling => _isEnrolling;
 
-
   Future<void> fetchSeminars() async {
     _isLoadingSeminar = true;
     notifyListeners();
@@ -47,13 +46,13 @@ class SeminarViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /* Future<bool> enrollSeminar(String seminarId) async {
+  Future<bool> enrollToSeminar(String seminarId) async {
     _isEnrolling = true;
     _error = null;
     notifyListeners();
 
     try {
-      await SeminarService.enrollSeminar(seminarId);
+      await SeminarService.enrollToSeminar(seminarId);
       // Update the local seminar object so UI reflects enrollment immediately
       _seminars = _seminars.map((s) {
         if (s.id == seminarId) {
@@ -70,7 +69,9 @@ class SeminarViewModel extends ChangeNotifier {
             institutionLogoUrl: s.institutionLogoUrl,
             teacherName: s.teacherName,
             teacherPhotoUrl: s.teacherPhotoUrl,
-            isEnrolled: true, // ← flip to true
+            isEnrolled: true,
+            isUpcoming: s.isUpcoming,
+            seminarId: s.seminarId
           );
         }
         return s;
@@ -85,28 +86,41 @@ class SeminarViewModel extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-  } */
+  } 
 
- bool _isEnrollingLoading = false;
+  bool _isEnrollingLoading = false;
   bool isEnrolled = false;
   String? _enrollError;
-String? get enrollError => _enrollError;
+  String? get enrollError => _enrollError;
 
- Future<bool> enrollToSeminar(String seminarId) async {
-    _isEnrollingLoading = true;
-    _enrollError = null; 
+  Future<void> getSeminarHistory() async {
+    _isLoadingSeminar = true;
     notifyListeners();
+
     try {
-      await SeminarService.enrollToSeminar(seminarId);
-      isEnrolled = true;
-      return true;
+      _seminars = await SeminarService.seminarEnrollmentHistory();
     } catch (e) {
-      _enrollError = e.toString().replaceAll("Exception: ", "");
-    _isEnrolling = false;
-      return false;
-    } finally {
-      _isEnrollingLoading = false;
-      notifyListeners();
+      _error = e.toString();
     }
+
+    _isLoadingSeminar = false;
+    notifyListeners();
   }
+
+  Future<bool> unenrollSeminar(String seminarId) async {
+  try {
+    print('Unenrolling seminarId: $seminarId');
+    await SeminarService.unenrollSeminar(seminarId);
+     print('Unenroll success');
+    _seminars.removeWhere((s) => s.seminarId == seminarId);
+    notifyListeners();
+
+    return true;
+  } catch (e) {
+    print('Unenroll error: $e');
+    _error = e.toString();
+    notifyListeners();
+    return false;
+  }
+}
 }

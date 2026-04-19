@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/views/course_list_screen.dart';
 import 'package:umkm_academy/views/home_screen.dart';
 import 'package:umkm_academy/views/profile_screen.dart';
@@ -19,7 +21,10 @@ class BottomNavBarState extends State<BottomNavBar> {
     HomeScreen(),
     CourseListScreen(),
     SeminarListScreen(),
-    ProfileScreen(),
+    ChangeNotifierProvider(
+    create: (_) => UserProfileViewModel()..fetchUserProfile(),
+    child: ProfileScreen(),
+  ),
   ];
   Widget buildSvgIcon(String path, Color color) {
     return SvgPicture.asset(path, width: 24, height: 24, color: color);

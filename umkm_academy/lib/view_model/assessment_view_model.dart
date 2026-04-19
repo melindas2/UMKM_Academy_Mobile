@@ -51,7 +51,7 @@ class AssessmentViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> submitAssessment(String courseId) async {
+  Future<void> submitAssessment(String courseId, String courseName) async {
     if (assessment == null) return;
     print("Submitting assessment: ${assessment!.id}");
     print("answers: $answers");
@@ -60,6 +60,7 @@ class AssessmentViewModel extends ChangeNotifier {
     try {
       final result = await AssessmentService.submitAssessment(
         courseId: courseId,
+        courseName: courseName,
         assessmentId: assessment!.id,
         answers: answers,
       );

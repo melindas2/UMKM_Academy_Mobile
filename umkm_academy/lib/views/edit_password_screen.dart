@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/utils/login_validators.dart';
+import 'package:umkm_academy/view_model/user_profile_view_model.dart';
+import 'package:umkm_academy/widgets/app_text_field.dart';
 
 class EditPasswordScreen extends StatefulWidget {
   const EditPasswordScreen({super.key});
@@ -8,15 +13,221 @@ class EditPasswordScreen extends StatefulWidget {
 }
 
 class _EditPasswordScreenState extends State<EditPasswordScreen> {
+  final _enterCurrentPasswordController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+  String _enterCurrentPassword = '';
+  String _newPassword = '';
+  String _confirmPassword = '';
+  
+  bool _isPasswordObscured = true;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() async {
+      final vm = context.read<UserProfileViewModel>();
+      if (vm.user == null) await vm.fetchUserProfile();
+
+      final user = vm.user;
+      if (user != null) {
+        setState(() {
+          _enterCurrentPassword = '';
+          _newPassword = '';
+          _confirmPassword = '';
+        });
+      }
+    });
+  }
+
+  String _getInitials(String name) {
+    final parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    } else if (parts.isNotEmpty && parts[0].isNotEmpty) {
+      return parts[0][0].toUpperCase();
+    }
+    return '?';
+  }
+
+  @override
+  void dispose() {
+    _enterCurrentPasswordController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: Text("Edit Password"),
+        title: const Text("Edit Profil"),
+        backgroundColor: AppColors.primary,
       ),
-      body: Center(
-        child: Text("Edit Password Screen"),
+      body: Consumer<UserProfileViewModel>(
+        builder: (context, vm, child) {
+          if (vm.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (vm.error != null) {
+            return Center(child: Text(vm.error!));
+          }
+
+          final user = vm.user;
+
+          // Build initials for avatar
+          final initials = user != null && user.name.isNotEmpty
+              ? user.name
+                    .trim()
+                    .split(' ')
+                    .map((e) => e[0])
+                    .take(2)
+                    .join()
+                    .toUpperCase()
+              : '?';
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  const SizedBox(height: 8),
+                  
+                  AppTextField(
+                    controller: _enterCurrentPasswordController,
+                    label: 'Kata Sandi Saat Ini',
+                    hint: 'Masukkan kata sandi saat ini',
+                    prefixIcon: Icons.lock_outline_rounded,
+                      obscureText: _isPasswordObscured,
+                      validator: Validators.validatePassword,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _isPasswordObscured
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          size: 18,
+                          color: Colors.grey,
+                        ),
+                        onPressed: () => setState(
+                          () => _isPasswordObscured = !_isPasswordObscured,
+                        ),
+                      ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  AppTextField(
+                    controller: _newPasswordController,
+                    label: 'Kata Sandi Baru',
+                    hint: 'Masukkan kata sandi baru',
+                    prefixIcon: Icons.lock_outline_rounded,
+                    obscureText: true,
+                    keyboardType: TextInputType.name,
+                    validator: (val) {
+                      if (val == null || val.isEmpty)
+                        return 'Kata sandi baru tidak boleh kosong';
+                      if (val.length < 6)
+                        return 'Kata sandi harus minimal 6 karakter';
+                      return null;
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  AppTextField(
+                    controller: _confirmPasswordController,
+                    label: 'Konfirmasi Kata Sandi',
+                    hint: 'Konfirmasi kata sandi baru',
+                    prefixIcon: Icons.lock_outline_rounded,
+                    obscureText: true,
+                    keyboardType: TextInputType.name,
+                    validator: (val) {
+                      if (val == null || val.isEmpty)
+                        return 'Konfirmasi kata sandi tidak boleh kosong';
+                      if (val != _newPasswordController.text)
+                        return 'Kata sandi tidak cocok';
+                      return null;
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Divider(height: 1, color: Color(0xFFE0E0E0)),
+                  ),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _handleSave,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.buttonColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'Simpan perubahan',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text(
+                        'Batal',
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
+  }
+
+  void _handleSave() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final vm = context.read<UserProfileViewModel>();
+
+    final success = await vm.updatePassword(
+      currentPassword: _enterCurrentPasswordController.text,
+      newPassword: _newPasswordController.text,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kata sandi berhasil diperbarui')),
+      );
+      Navigator.pop(context);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.error ?? 'Gagal update kata sandi')),
+      );
+    }
   }
 }
