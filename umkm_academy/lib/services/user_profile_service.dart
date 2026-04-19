@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:umkm_academy/model/user_profile_model.dart';
 import 'api_client.dart';
@@ -15,6 +16,7 @@ class UserProfileService {
     }
 
     final body = jsonDecode(response.body);
+    debugPrint('raw totalPassed from API: ${body["data"]["totalPassed"]} (${body["data"]["totalPassed"].runtimeType})');
 
     return UserProfileModel.fromJson(body["data"]);
   }
@@ -23,11 +25,15 @@ class UserProfileService {
     String? name,
     String? email,
     String? photoUrl,
+    String? nib,
+    String? phone,
   }) async {
     final response = await ApiClient.put('/studentUpdateProfile', {
       if (name != null) 'name': name,
       if (email != null) 'email': email,
       if (photoUrl != null) 'photoUrl': photoUrl,
+      if (nib != null) 'nib': nib,
+      if (phone != null) 'phone': phone,
     });
 
     if (response.statusCode != 200) {
@@ -37,7 +43,6 @@ class UserProfileService {
 
     final body = jsonDecode(response.body);
 
-    // update SharedPreferences with new values
     const storage = FlutterSecureStorage();
     if (name != null) {
       await storage.write(key: 'userName', value: body['user']['name']);
@@ -53,5 +58,22 @@ class UserProfileService {
     }
 
     return body['user'];
+  }
+
+  static Future<bool> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await ApiClient.put('/studentChangePassword', {
+      'old_password': currentPassword,
+      'new_password': newPassword,
+    });
+
+    if (response.statusCode != 200) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['message'] ?? 'Update password failed');
+    }
+
+    return true;
   }
 }

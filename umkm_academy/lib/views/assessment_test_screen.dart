@@ -4,7 +4,8 @@ import '../view_model/assessment_view_model.dart';
 
 class AssessmentTestScreen extends StatefulWidget {
   final String courseId;
-  const AssessmentTestScreen({super.key, required this.courseId});
+  final String courseName;
+  const AssessmentTestScreen({super.key, required this.courseId, required this.courseName});
 
   @override
   State<AssessmentTestScreen> createState() => _AssessmentTestScreenState();
@@ -63,6 +64,10 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
           Text(
             "Pertanyaan ${_vm.currentIndex + 1} dari ${_vm.questions.length}",
             style: const TextStyle(fontSize: 16),
+          ),
+          Text(
+            widget.courseName,
+            style: const TextStyle(fontSize: 14, color: Colors.black54),
           ),
           const SizedBox(height: 8),
           // progress bar
@@ -137,7 +142,7 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
                   onPressed: selectedAnswer == null
                       ? null // disable if no answer selected
                       : _vm.isLastQuestion
-                      ? () => _vm.submitAssessment(widget.courseId)
+                      ? () => _vm.submitAssessment(widget.courseId, widget.courseName)
                       : _vm.nextQuestion,
                   child: Text(
                     _vm.isLastQuestion ? "Kumpulkan" : "Selanjutnya",

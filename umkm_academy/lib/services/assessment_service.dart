@@ -17,10 +17,12 @@ class AssessmentService {
 
   static Future<Map<String, dynamic>> submitAssessment({
     required String courseId,
+    required String courseName,
     required String assessmentId,
     required Map<String, String> answers,
   }) async {
     final response = await ApiClient.post('/submitStudentAssessment', {
+      'course_name': courseName,
       'course_id': courseId,
       'assessment_id': assessmentId,
       'answers': answers,

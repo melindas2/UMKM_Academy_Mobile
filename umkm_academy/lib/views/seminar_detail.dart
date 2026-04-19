@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/utils/date_time.dart';
 import 'package:umkm_academy/view_model/seminar_view_model.dart';
 import 'package:umkm_academy/widgets/button.dart';
 
@@ -57,11 +58,9 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primary,
-      appBar: AppBar(title: const Text("Detail Seminar"),
-      backgroundColor: AppColors.primary,
-          shape: const Border(
-            bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-          ),
+      appBar: AppBar(
+        title: const Text("Detail Seminar"),
+        backgroundColor: AppColors.primary,
       ),
       body: Consumer<SeminarViewModel>(
         builder: (context, vm, child) {
@@ -121,7 +120,11 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
                       color: Colors.blue,
                     ),
                     const SizedBox(width: 8),
-                    Text("${seminar.seminarDate} | ${seminar.seminarTime}"),
+                    Text(
+                      seminar.dateTime != null
+                          ? "${seminar.dateTime!.day} ${getMonthName(seminar.dateTime!.month)} ${seminar.dateTime!.year} | ${getFormattedTime(seminar.dateTime)} WIB"
+                          : "-",
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),

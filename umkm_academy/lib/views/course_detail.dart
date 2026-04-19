@@ -95,17 +95,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       backgroundColor: AppColors.primary,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        shape: const Border(
+        /* shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-        ),
+        ), */
         title: const Text("Detail Pelajaran"),
-        actions: [
-          if (_enrollmentVm.isEnrolled)
-            IconButton(
-              icon: const Icon(Icons.exit_to_app),
-              onPressed: () => _showUnenrollDialog(context, widget.courseId),
-            ),
-        ],
       ),
       body: Consumer<CourseViewModel>(
         builder: (context, vm, child) {
@@ -265,9 +258,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                     child: Button(
                       color: AppColors.buttonColor,
                       width: double.infinity,
-                      onTap: isLocked
-                          ? null
-                          : () => _handleMulaiBelajar(context, course.id),
+                      onTap: () {
+    if (isLocked) {
+      _showPrerequisiteSheet(context, course);
+    } else {
+      _handleMulaiBelajar(context, course.id);
+    }
+  },
                       buttonText: isLocked
                           ? "Kelas Terkunci"
                           : (_enrollmentVm.isEnrolled
@@ -285,4 +282,53 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       ),
     );
   }
+
+  void _showPrerequisiteSheet(BuildContext context, dynamic course) {
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) => Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.lock_outline_rounded, size: 48, color: Colors.orange),
+          const SizedBox(height: 16),
+          const Text(
+            "Kelas Belum Terbuka",
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "Kamu harus menyelesaikan kelas ${course.prerequisiteName ?? 'prasyarat'} sebelum bisa mengambil kelas ini.",
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context); // Close sheet
+                // Navigate to the prerequisite course
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>ChangeNotifierProvider<CourseViewModel>(
+                      create: (_) => CourseViewModel(),
+                      child: CourseDetailScreen(courseId: course.prerequisiteCourseId),
+                    ),
+                  ),
+                );
+              },
+              child: const Text("Lihat Kelas Prasyarat"),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/view_model/course_view_model.dart';
+import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/views/edit_password_screen.dart';
 import 'package:umkm_academy/views/edit_profile_screeen.dart';
 import 'package:umkm_academy/views/login_screen.dart';
+import 'package:umkm_academy/views/rapor_nilai.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,174 +17,310 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  Future<void> logout(BuildContext context) async {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  String _getInitials(String name) {
+    final parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    } else if (parts.isNotEmpty && parts[0].isNotEmpty) {
+      return parts[0][0].toUpperCase();
+    }
+    return '?';
+  }
+
+  Future<void> _logout(BuildContext context) async {
     const storage = FlutterSecureStorage();
     await storage.delete(key: 'token');
-
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primary,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 50.0, left: 25.0, right: 25.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                InkWell(
-                  onTap: () {
-                    logout(context);
-                    // Handle "edit profil" tap
-                    /* Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => LoginScreen(),
-                      ),
-                    ); */
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    spacing: 7.0,
-                    children: [
-                      Icon(
-                        Icons.logout,
-                        size: 30.0,
-                        color: Colors.red,
-                        semanticLabel: 'Logout Button',
-                      ),
-                      Text(
-                        "Logout",
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.red,
+      body: Consumer<UserProfileViewModel>(
+        builder: (context, vm, child) {
+          final user = vm.user;
+
+          return SafeArea(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  // ── Header card ──────────────────────────────
+                  Container(
+                    width: double.infinity,
+                    color: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: Column(
+                      children: [
+                        // Avatar
+                        CircleAvatar(
+                          radius: 45,
+                          backgroundColor: AppColors.secondary,
+                          backgroundImage:
+                              (user?.profilePicture != null &&
+                                  user!.profilePicture!.isNotEmpty)
+                              ? NetworkImage(user.profilePicture!)
+                              : null,
+                          child:
+                              (user?.profilePicture == null ||
+                                  user!.profilePicture!.isEmpty)
+                              ? Text(
+                                  user != null ? _getInitials(user.name) : '?',
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF185FA5),
+                                  ),
+                                )
+                              : null,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 40.0),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: SizedBox(
-                    width: 120,
-                    height: 120,
-                    child: Image.network(
-                      "https://cdn.pixabay.com/photo/2021/12/12/20/00/play-6865967_1280.jpg",
-                      fit: BoxFit.cover,
+                        const SizedBox(height: 12),
+                        // Name
+                        vm.isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 120,
+                                child: LinearProgressIndicator(),
+                              )
+                            : Text(
+                                user?.name ?? '-',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                        const SizedBox(height: 6),
+                        // Level badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE6F1FB),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Level ${user?.level ?? '-'}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF185FA5),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  "Foxy Bara",
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-                ),
-                Text(
-                  "Level 1",
-                  style: TextStyle(fontWeight: FontWeight.w400, fontSize: 20),
-                ),
-                const SizedBox(height: 16),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        // Handle "edit profil" tap
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => EditProfileScreen(),
-                          ),
-                        );
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 7.0, right: 7.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Edit Profil",
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w300,
-                              ),
+
+                  const SizedBox(height: 12),
+
+                  // ── Menu items ───────────────────────────────
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      children: [
+                        _MenuCard(
+                          items: [
+                            _MenuItem(
+                              icon: Icons.person_outline_rounded,
+                              iconBg: const Color(0xFFE6F1FB),
+                              iconColor: const Color(0xFF185FA5),
+                              label: 'Edit Profil',
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChangeNotifierProvider(
+                                      create: (_) =>
+                                          UserProfileViewModel()
+                                            ..fetchUserProfile(),
+                                      child: const EditProfileScreen(),
+                                    ),
+                                  ),
+                                ).then((_) {
+                                  // Refresh profile when returning
+                                  context
+                                      .read<UserProfileViewModel>()
+                                      .fetchUserProfile();
+                                });
+                              },
                             ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 40.0,
-                              color: Colors.grey,
-                              weight: 2.0,
-                              semanticLabel: 'Edit Profile Icon',
+                            _MenuItem(
+                              icon: Icons.lock_outline_rounded,
+                              iconBg: const Color(0xFFEAF3DE),
+                              iconColor: const Color(0xFF3B6D11),
+                              label: 'Ubah Password',
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChangeNotifierProvider(
+                                      create: (_) =>
+                                          UserProfileViewModel()
+                                            ..fetchUserProfile(),
+                                      child: const EditPasswordScreen(),
+                                    ),
+                                  ),
+                                ).then((_) {
+                                  // Refresh profile when returning
+                                  context
+                                      .read<UserProfileViewModel>()
+                                      .fetchUserProfile();
+                                });
+                              },
+                            ),
+                            _MenuItem(
+                              icon: Icons.insert_drive_file_outlined,
+                              iconBg: const Color(0xFFFAEEDA),
+                              iconColor: const Color(0xFF854F0B),
+                              label: 'Rapor Nilai',
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChangeNotifierProvider(
+                                      create: (_) =>
+                                          CourseViewModel()..fetchUserScore(),
+                                      child: const RaporNilaiScreen(),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    Container(
-                      //Text("Ediit"),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Colors.grey, width: 2.0),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 25),
-                    InkWell(
-                      onTap: () {
-                        // Handle "Lihat semua" tap
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => EditPasswordScreen(),
-                          ),
-                        );
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 7.0, right: 7.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Ubah Password",
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w300,
-                              ),
-                            ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 40.0,
-                              color: Colors.grey,
-                              weight: 2.0,
-                              semanticLabel: 'Edit Profile Icon',
+
+                        const SizedBox(height: 12),
+
+                        // Logout card
+                        _MenuCard(
+                          items: [
+                            _MenuItem(
+                              icon: Icons.logout_rounded,
+                              iconBg: const Color(0xFFFCEBEB),
+                              iconColor: const Color(0xFFE24B4A),
+                              label: 'Logout',
+                              labelColor: const Color(0xFFE24B4A),
+                              showChevron: false,
+                              onTap: () => _logout(context),
                             ),
                           ],
                         ),
-                      ),
+
+                        const SizedBox(height: 24),
+                      ],
                     ),
-                    SizedBox(height: 10),
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Colors.grey, width: 2.0),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ── Reusable menu card ───────────────────────────────────────────
+class _MenuCard extends StatelessWidget {
+  final List<_MenuItem> items;
+  const _MenuCard({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE0E0E0), width: 0.5),
+      ),
+      child: Column(
+        children: items.asMap().entries.map((entry) {
+          final isLast = entry.key == items.length - 1;
+          return Column(
+            children: [
+              entry.value,
+              if (!isLast)
+                const Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: Color(0xFFE0E0E0),
+                ),
+            ],
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+class _MenuItem extends StatelessWidget {
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String label;
+  final Color? labelColor;
+  final bool showChevron;
+  final VoidCallback onTap;
+
+  const _MenuItem({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.label,
+    required this.onTap,
+    this.labelColor,
+    this.showChevron = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: iconColor),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: labelColor ?? const Color(0xFF1A1A1A),
+                ),
+              ),
+            ),
+            if (showChevron)
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 22,
+                color: Colors.grey,
+              ),
+          ],
+        ),
       ),
     );
   }

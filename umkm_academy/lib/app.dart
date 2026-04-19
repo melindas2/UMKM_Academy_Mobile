@@ -63,31 +63,6 @@ class _AuthWrapperState extends State<AuthWrapper> {
         isLoading = false;
       });
     }
-
-    /* try {
-    final response = await ApiClient.get('/umkm-academy/studentVerifyToken');
-
-    if (response.statusCode == 200) {
-      setState(() {
-        token = savedToken;
-        isLoading = false;
-      });
-    } else {
-      // Token expired or invalid
-      await prefs.remove('token');
-      setState(() {
-        token = null;
-        isLoading = false;
-      });
-    }
-  } catch (e) {
-    // Network error or backend unreachable
-    await prefs.remove('token');
-    setState(() {
-      token = null;
-      isLoading = false;
-    });
-  } */
   }
 
   @override

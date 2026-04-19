@@ -24,8 +24,10 @@ class UserProfileModel {
       email: json["email"] ?? "",
       phoneNumber: json["phone"] ?? "",
       level: json["level"] ?? 1,
-      profilePicture: json["profile_picture"] ?? "",
-      totalPassed: json["totalPassed"] ?? ""
+      profilePicture: json["photo_url"] ?? "",
+      totalPassed: json["totalPassed"] is int 
+        ? json["totalPassed"] 
+        : int.tryParse(json["totalPassed"].toString()) ?? 0,
     );
   }
 }

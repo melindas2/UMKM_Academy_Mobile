@@ -5,6 +5,7 @@ import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/utils/login_validators.dart';
 import 'package:umkm_academy/view_model/register_view_model.dart';
 import 'package:umkm_academy/views/login_screen.dart';
+import 'package:umkm_academy/widgets/app_text_field.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -66,9 +67,6 @@ class RegisterScreenState extends State<RegisterScreen> {
         appBar: AppBar(
           title: const Text("Registrasi"),
           backgroundColor: AppColors.primary,
-          shape: const Border(
-            bottom: BorderSide(color: AppColors.border2, width: 1),
-          ),
         ),
         body: SafeArea(
           child: Padding(
@@ -78,89 +76,63 @@ class RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 children: [
                   // NIB Textfield
-                  TextFormField(
+                  AppTextField(
                     controller: nibController,
-                    //validator: Validators.validateEmail,
-                    decoration: InputDecoration(
-                      fillColor: AppColors.background,
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                      labelText: 'Nomor Induk Berusaha (NIB)',
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\+?\d*')),
-                    ],
+                    label: 'Nomor Induk Berusaha (NIB)',
+                    hint: 'Masukkan NIB',
+                    prefixIcon: Icons.badge,
+                    keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 16.0),
                   // Name Textfield
-                  TextFormField(
+                  AppTextField(
                     controller: nameController,
-                    decoration: InputDecoration(
-                      fillColor: AppColors.background,
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                      labelText: 'Nama Lengkap',
-                    ),
+                    label: 'Nama Lengkap',
+                    hint: 'Masukkan nama lengkap',
+                    prefixIcon: Icons.person,
                   ),
                   const SizedBox(height: 16.0),
                   // phone number Textfield
-                  TextFormField(
+                  AppTextField(
                     controller: phoneNumberController,
-                    decoration: InputDecoration(
-                      fillColor: AppColors.background,
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                      labelText: 'Nomor Telepon',
-                    ),
+                    label: 'Nomor Telepon',
+                    hint: 'Masukkan nomor telepon',
+                    prefixIcon: Icons.phone,
+                    keyboardType: TextInputType.phone,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'^\+?\d*')),
                     ],
                   ),
                   const SizedBox(height: 16.0),
                   // Email Textfield
-                  TextFormField(
+                  AppTextField(
                     controller: emailController,
+                    label: 'Email',
+                    hint: 'Masukkan email',
+                    prefixIcon: Icons.email,
+                    keyboardType: TextInputType.emailAddress,
                     validator: Validators.validateEmail,
-                    decoration: InputDecoration(
-                      fillColor: AppColors.background,
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                      labelText: 'Email',
-                    ),
                   ),
                   // Password Textfield
                   const SizedBox(height: 16.0),
-                  TextFormField(
+                  AppTextField(
                     controller: passwordController,
-                    validator: Validators.validatePassword,
+                    label: 'Password',
+                    hint: 'Masukkan password',
+                    prefixIcon: Icons.lock,
                     obscureText: _isPasswordObscured,
-                    decoration: InputDecoration(
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0),),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _isPasswordObscured
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () {
-                            // Update state to refresh UI
-                            setState(() {
-                              _isPasswordObscured = !_isPasswordObscured;
-                            });
-                          },
-                        ),
-                      labelText: 'Password',
+                    validator: Validators.validatePassword,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isPasswordObscured
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isPasswordObscured = !_isPasswordObscured;
+                        });
+                      },
                     ),
                   ),
                   const SizedBox(height: 32.0),

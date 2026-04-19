@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 
 class SingleSelectChip extends StatelessWidget {
   final String name;
@@ -23,8 +24,8 @@ class SingleSelectChip extends StatelessWidget {
       ),
       selected: isSelected,
       onSelected: (_) => onSelected(),
-      selectedColor: Colors.black,
-      checkmarkColor: Colors.white,
+      selectedColor: AppColors.selected,
+      checkmarkColor: AppColors.primary,
     );
   }
 }

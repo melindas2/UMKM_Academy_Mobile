@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/model/course_model.dart';
+import 'package:umkm_academy/services/enrollment_service.dart';
 import '../services/course_service.dart';
 
 class CourseViewModel extends ChangeNotifier {
@@ -17,6 +18,20 @@ class CourseViewModel extends ChangeNotifier {
   CourseModel? get course => _course;
   bool get isLoading => _isLoading;
   String? get error => _error;
+
+  bool _isDisposed = false;
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
+  void safeNotify() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
+  }
 
   Future<void> fetchCourses() async {
     _isLoading = true;
@@ -47,11 +62,11 @@ class CourseViewModel extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
-  
+
   Future<void> fetchModuleByCourseId(String courseId) async {
     _isLoading = true;
     _error = null;
-    
+
     notifyListeners();
 
     try {
@@ -75,9 +90,35 @@ class CourseViewModel extends ChangeNotifier {
       _courses = results;
     } catch (e) {
       _error = e.toString();
-    } finally {
-      _isLoading = false;
+    }
+
+    _isLoading = false;
+    safeNotify();
+  }
+
+  Future<bool> unenrollCourse(String courseId) async {
+    try {
+      await EnrollmentService.unenrollCourse(courseId);
+
+      _courses.removeWhere((c) => c.id == courseId);
+
       notifyListeners();
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> fetchUserScore() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      _courses = await CourseService.getUserScore();
+    } catch (e) {
+      _error = e.toString();
     }
 
     _isLoading = false;

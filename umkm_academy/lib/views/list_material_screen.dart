@@ -58,7 +58,6 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
   Future<void> _generateNewCertificate() async {
     final enrollVm = Provider.of<EnrollmentViewModel>(context, listen: false);
 
-    // 🔥 SHOW LOADING FIRST
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -97,9 +96,6 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: Text("Daftar Materi"),
-        shape: const Border(
-          bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-        ),
       ),
       body: Consumer<CourseViewModel>(
         builder: (context, viewModel, child) {
@@ -128,24 +124,24 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                 const SizedBox(height: 12),
 
                 Consumer<EnrollmentViewModel>(
-                  builder: (context, enrollVm, _) {
-                    if (!enrollVm.isPassed) return const SizedBox.shrink();
+  builder: (context, enrollVm, _) {
+    final bool isEnabled = enrollVm.isPassed;
 
-                    final String? certUrl = enrollVm.certificateUrl;
-
-                    return Row(
-                      children: [
-                        Button(
-                          color: AppColors.buttonColor,
-                          onTap: enrollVm.isGenerating
-                              ? null
-                              : _generateNewCertificate,
-                          buttonText: "Ambil Sertifikat",
-                        ),
-                      ],
-                    );
-                  },
-                ),
+    return Row(
+      children: [
+        Button(
+          color: isEnabled ? AppColors.buttonColor : Colors.grey,
+          onTap: (!isEnabled || enrollVm.isGenerating)
+              ? null
+              : _generateNewCertificate,
+          buttonText: isEnabled
+              ? "Ambil Sertifikat"
+              : "Ambil sertifikat",
+        ),
+      ],
+    );
+  },
+),
                 const SizedBox(height: 20),
 
                 /// List Material
@@ -211,7 +207,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (_) =>
-                              AssessmentTestScreen(courseId: widget.courseId),
+                              AssessmentTestScreen(courseId: widget.courseId, courseName: viewModel.course?.name ?? "Unknown Course"),
                         ),
                       );
                     },
