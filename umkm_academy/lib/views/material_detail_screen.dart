@@ -336,9 +336,6 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: const Text("Detail Materi"),
-        shape: const Border(
-          bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-        ),
       ),
       // 1. Keep the outer ListView to handle rotation and scrolling
       body: SafeArea(
@@ -373,16 +370,14 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                       const SizedBox(height: 16.0),
                       SizedBox(
                         width: double.infinity,
-                        child: OutlinedButton.icon(
+                        child: ElevatedButton.icon(
                           onPressed: _openPDF,
                           icon: const Icon(Icons.picture_as_pdf),
                           label: const Text("Lihat PDF"),
-                          style: OutlinedButton.styleFrom(
+                          style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14.0),
-                            side: const BorderSide(
-                              color: AppColors.buttonColor,
-                            ),
-                            foregroundColor: Colors.black,
+                            backgroundColor: AppColors.buttonColor,
+                            foregroundColor: Colors.white, // icon & text color
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10.0),
                             ),
@@ -425,6 +420,14 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                                   borderRadius: BorderRadius.circular(10.0),
                                   borderSide: const BorderSide(
                                     color: Color(0xFFD0D0D0),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10.0),
+                                  borderSide: const BorderSide(
+                                    color: Color(
+                                      0xFFD0D0D0,
+                                    ), // or your app's primary color
                                   ),
                                 ),
                               ),
@@ -472,7 +475,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                             const SizedBox(height: 10.0),
                             const Divider(
                               color: Color(0xFFD0D0D0),
-                              thickness: 2,
+                              thickness: 1,
                             ),
                             const SizedBox(height: 10.0),
 
