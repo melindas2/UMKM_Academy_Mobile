@@ -78,6 +78,9 @@ class CourseModel {
       isPass: parsedPass,
       prerequisiteName: json['prerequisite_course_name'] ?? '',
       prerequisiteCourseId: json['prerequisite_course_id'] ?? '',
+      userScore: json['score'] is int
+          ? json['score']
+          : int.tryParse(json['score'].toString()),
     );
   }
 }
