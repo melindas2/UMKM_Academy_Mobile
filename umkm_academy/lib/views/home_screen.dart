@@ -9,8 +9,10 @@ import 'package:umkm_academy/utils/level_calculation.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
 import 'package:umkm_academy/view_model/seminar_view_model.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
+import 'package:umkm_academy/views/course_detail.dart';
 import 'package:umkm_academy/views/course_history_screen.dart';
 import 'package:umkm_academy/views/level_detail.dart';
+import 'package:umkm_academy/views/seminar_detail.dart';
 import 'package:umkm_academy/views/seminar_saya_screen.dart';
 import 'package:umkm_academy/widgets/course_skeleton.dart';
 import 'package:umkm_academy/widgets/seminar_skeleton.dart';
@@ -171,31 +173,34 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildLevelCard(UserProfileViewModel userVM) {
-  final int currentLevel = userVM.user?.level ?? 1;
-  final int totalPassed = userVM.user?.totalPassed ?? 0;
-  final String progressLabel = LevelUtils.getProgressLabel(currentLevel, totalPassed);
+    final int currentLevel = userVM.user?.level ?? 1;
+    final int totalPassed = userVM.user?.totalPassed ?? 0;
+    final String progressLabel = LevelUtils.getProgressLabel(
+      currentLevel,
+      totalPassed,
+    );
 
-  // Segment 1 value: progress between Lvl 1 → Lvl 2
-  final double segment1 = currentLevel == 1
-      ? (totalPassed / LevelUtils.passedForLevel2).clamp(0.0, 1.0)
-      : 1.0; // fully filled if already level 2 or 3
+    // Segment 1 value: progress between Lvl 1 → Lvl 2
+    final double segment1 = currentLevel == 1
+        ? (totalPassed / LevelUtils.passedForLevel2).clamp(0.0, 1.0)
+        : 1.0; // fully filled if already level 2 or 3
 
-  // Segment 2 value: progress between Lvl 2 → Lvl 3
-  final double segment2 = currentLevel == 2
-      ? ((totalPassed - LevelUtils.passedForLevel2) /
-              (LevelUtils.passedForLevel3 - LevelUtils.passedForLevel2))
-          .clamp(0.0, 1.0)
-      : currentLevel >= 3
-          ? 1.0  // fully filled if level 3
-          : 0.0; // empty if still level 1
+    // Segment 2 value: progress between Lvl 2 → Lvl 3
+    final double segment2 = currentLevel == 2
+        ? ((totalPassed - LevelUtils.passedForLevel2) /
+                  (LevelUtils.passedForLevel3 - LevelUtils.passedForLevel2))
+              .clamp(0.0, 1.0)
+        : currentLevel >= 3
+        ? 1.0 // fully filled if level 3
+        : 0.0; // empty if still level 1
 
-  return Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: AppColors.background,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.grey.shade300),
-      /* boxShadow: [
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
+        /* boxShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: 0.2),
           spreadRadius: 1,
@@ -203,114 +208,123 @@ class _HomeScreenState extends State<HomeScreen> {
           offset: const Offset(0, 2),
         ),
       ], */
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // ── Header row ───────────────────────────────
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "Level $currentLevel",
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Header row ───────────────────────────────
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Level $currentLevel",
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ChangeNotifierProvider(
-                      create: (_) =>
-                          UserProfileViewModel()..fetchUserProfile(),
-                      child: const LevelDetailScreen(),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ChangeNotifierProvider(
+                        create: (_) =>
+                            UserProfileViewModel()..fetchUserProfile(),
+                        child: const LevelDetailScreen(),
+                      ),
                     ),
+                  );
+                },
+                child: Text(
+                  "Lihat detail",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.buttonColor3,
+                    fontWeight: FontWeight.w600,
                   ),
-                );
-              },
-              child: Text(
-                "Lihat detail",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.buttonColor3,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
 
-        const SizedBox(height: 4),
+          const SizedBox(height: 4),
 
-        // ── Progress label ────────────────────────────
-        Text(
-          progressLabel,
-          style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-        ),
+          // ── Progress label ────────────────────────────
+          Text(
+            progressLabel,
+            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+          ),
 
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
-        // ── Segmented progress bar ────────────────────
-        Row(
-          children: [
-            // Level 1 icon
-            SvgPicture.asset('assets/icon/level_1.svg', width: 30),
+          // ── Segmented progress bar ────────────────────
+          Row(
+            children: [
+              // Level 1 icon
+              SvgPicture.asset('assets/icon/level_1.svg', width: 30),
 
-            // Segment 1: Lvl 1 → Lvl 2
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: LinearProgressIndicator(
-                  value: segment1,
-                  minHeight: 16,
-                  backgroundColor: AppColors.secondary,
-                  color: const Color(0xFF6EB5E5),
+              // Segment 1: Lvl 1 → Lvl 2
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: LinearProgressIndicator(
+                    value: segment1,
+                    minHeight: 16,
+                    backgroundColor: AppColors.secondary,
+                    color: const Color(0xFF6EB5E5),
+                  ),
                 ),
               ),
-            ),
 
-            // Level 2 icon
-            SvgPicture.asset('assets/icon/level_2.svg', width: 30),
+              // Level 2 icon
+              SvgPicture.asset('assets/icon/level_2.svg', width: 30),
 
-            // Segment 2: Lvl 2 → Lvl 3
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: LinearProgressIndicator(
-                  value: segment2,
-                  minHeight: 16,
-                  backgroundColor: AppColors.secondary,
-                  color: const Color(0xFF6EB5E5),
+              // Segment 2: Lvl 2 → Lvl 3
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: LinearProgressIndicator(
+                    value: segment2,
+                    minHeight: 16,
+                    backgroundColor: AppColors.secondary,
+                    color: const Color(0xFF6EB5E5),
+                  ),
                 ),
               ),
-            ),
 
-            // Level 3 icon
-            SvgPicture.asset('assets/icon/level_3.svg', width: 30),
-          ],
-        ),
+              // Level 3 icon
+              SvgPicture.asset('assets/icon/level_3.svg', width: 30),
+            ],
+          ),
 
-        const SizedBox(height: 6),
+          const SizedBox(height: 6),
 
-        // ── Level labels ──────────────────────────────
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text("Lvl 1", style: TextStyle(fontSize: 16, color: Colors.grey[600])),
-            Text("Lvl 2", style: TextStyle(fontSize: 16, color: Colors.grey[600])),
-            Text("Lvl 3", style: TextStyle(fontSize: 16, color: Colors.grey[600])),
-          ],
-        ),
+          // ── Level labels ──────────────────────────────
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Lvl 1",
+                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              ),
+              Text(
+                "Lvl 2",
+                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              ),
+              Text(
+                "Lvl 3",
+                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              ),
+            ],
+          ),
 
-        const SizedBox(height: 12),
-      ],
-    ),
-  );
-}
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
 
   Widget _buildSectionHeader(String title, {required VoidCallback onTap}) {
     return Row(
@@ -348,40 +362,51 @@ class _HomeScreenState extends State<HomeScreen> {
           final isOngoing = course.isPass != true;
 
           return Padding(
-            padding: const EdgeInsets.only(right: 12.0), // Space between cards
-            child: SizedBox(
-              width: 150,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Wrap the image in ClipRRect
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      12.0,
-                    ), // The radius value
-                    child: Image.network(
-                      course.image ?? '',
-                      height: 100, // Fixed height keeps the row neat
-                      width: 150,
-                      fit: BoxFit
-                          .cover, // Ensures the image fills the rounded box
+            padding: const EdgeInsets.only(right: 12.0),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ChangeNotifierProvider(
+                      create: (_) =>
+                          CourseViewModel()..fetchCourseById(course.id),
+                      child: CourseDetailScreen(courseId: course.id),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    course.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    isOngoing ? "Sedang berlangsung" : "Lulus",
-                    style: TextStyle(
-                      color: isOngoing ? Colors.orange : Colors.green,
-                      fontSize: 12,
+                );
+              },
+              child: SizedBox(
+                width: 150,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12.0),
+                      child: Image.network(
+                        course.image ?? '',
+                        height: 100,
+                        width: 150,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      course.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      isOngoing ? "Sedang berlangsung" : "Lulus",
+                      style: TextStyle(
+                        color: isOngoing ? Colors.orange : Colors.green,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -394,69 +419,87 @@ class _HomeScreenState extends State<HomeScreen> {
     final limitedSeminars = seminars.take(3).toList();
     return Column(
       children: limitedSeminars.map((seminar) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              // 📅 DATE BOX
-              Container(
-                width: 55,
-                height: 55,
-                decoration: BoxDecoration(
-                  color: AppColors.buttonColor3,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      seminar.dateTime != null
-                          ? seminar.dateTime!.day.toString()
-                          : "-",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      seminar.dateTime != null
-                          ? getMonthName(seminar.dateTime!.month)
-                          : "-",
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
-                    ),
-                  ],
+        return InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChangeNotifierProvider(
+                  create: (_) =>
+                      SeminarViewModel()..fetchSeminarById(seminar.seminarId),
+                  child: SeminarDetailScreen(seminarId: seminar.seminarId),
                 ),
               ),
-
-              const SizedBox(width: 12),
-
-              // 📄 DETAILS
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      seminar.seminarName ?? "-",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+            );
+          },
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey.shade300),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                // DATE BOX
+                Container(
+                  width: 55,
+                  height: 55,
+                  decoration: BoxDecoration(
+                    color: AppColors.buttonColor3,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        seminar.dateTime != null
+                            ? seminar.dateTime!.day.toString()
+                            : "-",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "${seminar.locationCity ?? ''} • ${getFormattedTime(seminar.dateTime)} WIB",
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
-                  ],
+                      Text(
+                        seminar.dateTime != null
+                            ? getMonthName(seminar.dateTime!.month)
+                            : "-",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+
+                const SizedBox(width: 12),
+
+                // DETAILS
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        seminar.seminarName ?? "-",
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "${seminar.locationCity ?? ''} • ${getFormattedTime(seminar.dateTime)} WIB",
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),

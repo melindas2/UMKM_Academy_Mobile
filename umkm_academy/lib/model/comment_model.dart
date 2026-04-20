@@ -4,9 +4,9 @@ class CommentModel {
   final String? commenterPhoto;
   final String comment;
   final DateTime timestamp;
-  final int replyCount;
+  int replyCount;
   final List<ReplyModel> replies;
-  final bool hasReplies; 
+  final bool hasReplies;
 
   CommentModel({
     required this.id,
@@ -26,13 +26,12 @@ class CommentModel {
       commenterPhoto: json['commenter_photo'],
       comment: json['comment'] ?? '',
       replyCount: json['total'] ?? json['replyCount'] ?? 0,
-      timestamp: json['timestamp'] != null 
-        ? DateTime.parse(json['timestamp']) 
-        : DateTime.now(),
+      timestamp: _parseTimestamp(json['timestamp']),
       hasReplies: json['has_replies'] ?? false,
       replies: (json['replies'] as List?)
-            ?.map((reply) => ReplyModel.fromJson(reply))
-            .toList() ?? [],
+              ?.map((reply) => ReplyModel.fromJson(reply))
+              .toList() ??
+          [],
     );
   }
 }
@@ -58,7 +57,28 @@ class ReplyModel {
       commenterName: json['commenter_name'] ?? 'Anonim',
       commenterPhoto: json['commenter_photo'],
       comment: json['comment'] ?? '',
-      timestamp: DateTime.parse(json['timestamp']),
+      timestamp: _parseTimestamp(json['timestamp']),
     );
+  }
+}
+
+DateTime _parseTimestamp(dynamic value) {
+  try {
+    // Case 1: already ISO string
+    if (value is String) {
+      return DateTime.parse(value);
+    }
+
+    // Case 2: Firestore Timestamp map
+    if (value is Map && value.containsKey('_seconds')) {
+      return DateTime.fromMillisecondsSinceEpoch(
+        (value['_seconds'] as int) * 1000,
+      );
+    }
+
+    // Case 3: null or unknown
+    return DateTime.now();
+  } catch (e) {
+    return DateTime.now();
   }
 }

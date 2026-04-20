@@ -97,6 +97,7 @@ class CommentViewModel extends ChangeNotifier {
   }
 
   Future<void> fetchMoreReplies(String parentCommentId) async {
+    print("Fetching more replies for: $parentCommentId");
     int index = _comments.indexWhere((c) => c.id == parentCommentId);
     if (index == -1) return;
 
@@ -106,13 +107,18 @@ class CommentViewModel extends ChangeNotifier {
     try {
       final result = await CommentService.fetchReplies(
         commentId: parentCommentId,
-        limit: 3,
+        limit: 2,
         offset: currentOffset,
       );
 
       final List<ReplyModel> newReplies = result['replies'];
+      final int total = result['total'];
 
       parent.replies.addAll(newReplies);
+
+      // 🔥 IMPORTANT: update total count
+      parent.replyCount = total;
+
       notifyListeners();
     } catch (e) {
       _error = e.toString();
