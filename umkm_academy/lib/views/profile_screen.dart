@@ -5,6 +5,7 @@ import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/views/edit_password_screen.dart';
+import 'package:umkm_academy/views/edit_penghasilan_screen.dart';
 import 'package:umkm_academy/views/edit_profile_screeen.dart';
 import 'package:umkm_academy/views/login_screen.dart';
 import 'package:umkm_academy/views/rapor_nilai.dart';
@@ -153,6 +154,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   context
                                       .read<UserProfileViewModel>()
                                       .fetchUserProfile();
+                                });
+                              },
+                            ),
+                            _MenuItem(
+                              icon: Icons.monetization_on_outlined,
+                              iconBg: const Color(0xFFE6F1FB),
+                              iconColor: const Color(0xFF185FA5),
+                              label: 'Edit Penghasilan',
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChangeNotifierProvider(
+                                      create: (_) =>
+                                          UserProfileViewModel()
+                                            ..fetchIncome(),
+                                      child: const EditPenghasilanScreen(),
+                                    ),
+                                  ),
+                                ).then((_) {
+                                  // Refresh profile when returning
+                                  context
+                                      .read<UserProfileViewModel>()
+                                      .fetchIncome();
                                 });
                               },
                             ),

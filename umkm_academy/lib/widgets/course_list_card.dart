@@ -50,7 +50,7 @@ class CourseListCard extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
                   ), 
                   const SizedBox(height: 7),
-                  Text(text2!, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                  Text(text2 ?? "", maxLines: 3, overflow: TextOverflow.ellipsis,),
                     const SizedBox(height: 7),
                   Text(text3?? "", maxLines: 2, overflow: TextOverflow.ellipsis,)
                 ],

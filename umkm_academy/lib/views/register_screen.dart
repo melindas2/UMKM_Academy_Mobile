@@ -18,6 +18,7 @@ class RegisterScreen extends StatefulWidget {
 class RegisterScreenState extends State<RegisterScreen> {
   TextEditingController nibController = TextEditingController();
   TextEditingController nameController = TextEditingController();
+  TextEditingController namaUsahaController = TextEditingController();
   TextEditingController phoneNumberController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
@@ -35,6 +36,7 @@ class RegisterScreenState extends State<RegisterScreen> {
     final success = await viewModel.register(
       nib: nibController.text,
       name: nameController.text,
+      namaUsaha: namaUsahaController.text,
       phoneNumber: phoneNumberController.text,
       email: emailController.text,
       password: passwordController.text,
@@ -92,6 +94,21 @@ class RegisterScreenState extends State<RegisterScreen> {
                     prefixIcon: Icons.person,
                   ),
                   const SizedBox(height: 16.0),
+                  AppTextField(
+                    controller: namaUsahaController,
+                    label: 'Nama Usaha',
+                    hint: 'Masukkan nama usaha',
+                    prefixIcon: Icons.store,
+                  ),
+                  const SizedBox(height: 5.0),
+                  Text(
+                    "Nama Usaha tidak dapat diganti, pastikan sudah benar",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontSize: 12,
+                    ),  
+                  ),
+                  const SizedBox(height: 10.0),
                   // phone number Textfield
                   AppTextField(
                     controller: phoneNumberController,

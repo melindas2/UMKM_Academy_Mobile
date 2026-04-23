@@ -354,6 +354,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildCourseRow(List<CourseModel> courses) {
+    if (courses.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Center(
+          child: Text(
+            "Riwayat belajar belum ada",
+            style: TextStyle(color: Colors.grey),
+          ),
+        ),
+      );
+    }
     final limitedCourses = courses.take(4).toList();
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -416,6 +427,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSeminarList(List<SeminarModel> seminars) {
+    if (seminars.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Center(
+          child: Text(
+            "Seminar belum ada",
+            style: TextStyle(color: Colors.grey),
+          ),
+        ),
+      );
+    }
     final limitedSeminars = seminars.take(3).toList();
     return Column(
       children: limitedSeminars.map((seminar) {

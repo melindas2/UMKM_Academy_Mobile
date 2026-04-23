@@ -21,7 +21,9 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
 
   PDFViewController? _pdfController;
   int _currentPage = 0;
-  final TransformationController _transformController = TransformationController();
+  int _totalPages = 0;
+  final TransformationController _transformController =
+      TransformationController();
 
   @override
   void initState() {
@@ -109,25 +111,46 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
       body: Stack(
         children: [
           // PDF with pinch-to-zoom
-          InteractiveViewer(
-            transformationController: _transformController,
-            minScale: 1.0,
-            maxScale: 4.0,
-            panEnabled: true,
-            child: PDFView(
-              filePath: localPath!,
-              enableSwipe: true,
-              swipeHorizontal: false,
-              autoSpacing: true,
-              pageFling: false,  // must be false when using InteractiveViewer
-              fitPolicy: FitPolicy.WIDTH,
-              onRender: (_) => widget.onLoaded(),
-              onViewCreated: (controller) {
-                setState(() => _pdfController = controller);
-              },
-              onPageChanged: (page, _) {
-                setState(() => _currentPage = page ?? 0);
-              },
+          PDFView(
+            filePath: localPath!,
+            enableSwipe: true,
+            swipeHorizontal: false, // vertical scroll
+            autoSpacing: true,
+            pageFling: true, // allow smooth scrolling
+            fitPolicy: FitPolicy.BOTH,
+            onRender: (pages) {
+              setState(() {
+                _totalPages = pages ?? 0;
+              });
+              widget.onLoaded();
+            },
+            onViewCreated: (controller) {
+              setState(() => _pdfController = controller);
+            },
+            onPageChanged: (page, _) {
+              setState(() => _currentPage = page ?? 0);
+            },
+          ),
+
+          Positioned(
+            bottom: 16,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  "Halaman ${_currentPage + 1} dari $_totalPages",
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ),
             ),
           ),
 

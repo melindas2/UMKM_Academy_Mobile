@@ -85,15 +85,20 @@ class _CourseListScreenState extends State<CourseListScreen> {
               }).toSet(), // Now "Finance" and "finance" are merged!
             ];
 
-            final filteredCourses = selectedCategory == "Semua"
-                ? vm.courses
-                : vm.courses.where((course) {
-                    final category =
-                        course.category?.trim().toLowerCase() ?? "non-kategori";
+            final filteredCourses = vm.courses.where((course) {
+              final category =
+                  course.category?.trim().toLowerCase() ?? "non-kategori";
 
-                    // Compare the lowercase versions
-                    return category == selectedCategory.toLowerCase();
-                  }).toList();
+              final matchesCategory = selectedCategory == "Semua"
+                  ? true
+                  : category == selectedCategory.toLowerCase();
+
+              final matchesSearch = _searchQuery.isEmpty
+                  ? true
+                  : course.name.toLowerCase().contains(_searchQuery);
+
+              return matchesCategory && matchesSearch;
+            }).toList();
 
             return Padding(
               padding: const EdgeInsets.only(left: 12, right: 12),
@@ -141,7 +146,8 @@ class _CourseListScreenState extends State<CourseListScreen> {
                         return CourseListCard(
                           imageUrl: course.image,
                           text1: course.name,
-                          text2: "Level: ${course.level ?? "Non-level"}",
+                          text2:
+                              "${course.institutionName ?? "Nama Instansi Tidak Tersedia"}",
                           text3: course.category ?? "Non-kategori",
                           onTap: () {
                             Navigator.push(

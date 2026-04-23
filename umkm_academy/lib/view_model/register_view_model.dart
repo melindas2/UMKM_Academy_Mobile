@@ -8,6 +8,7 @@ class RegisterViewModel extends ChangeNotifier {
   Future<bool> register({
     required String nib,
     required String name,
+    required String namaUsaha,
     required String email,
     required String phoneNumber,
     required String password,
@@ -20,6 +21,7 @@ class RegisterViewModel extends ChangeNotifier {
       await ApiClient.register(
         nib: nib,
         name: name,
+        namaUsaha: namaUsaha,
         email: email,
         phoneNumber: phoneNumber,
         password: password,

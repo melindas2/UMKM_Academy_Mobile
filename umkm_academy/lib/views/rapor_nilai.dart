@@ -26,7 +26,7 @@ class _RaporNilaiState extends State<RaporNilaiScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Rapor Nilai", style: TextStyle(color: Colors.black)),
+        title: const Text("Rapor Nilai", style:TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
         backgroundColor: AppColors.primary,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
