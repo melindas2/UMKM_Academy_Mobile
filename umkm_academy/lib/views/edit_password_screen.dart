@@ -65,7 +65,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Edit Profil"),
+        title: const Text("Edit Profil", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<UserProfileViewModel>(

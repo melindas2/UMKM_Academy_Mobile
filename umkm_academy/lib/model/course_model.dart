@@ -57,7 +57,7 @@ class CourseModel {
     return CourseModel(
       id: json['id'] ?? '',
       total: json['total'],
-      category: json["category"] ?? '',
+      category: json["category"] ?? 'Non-kategori',
       name: json['course_name'] ?? '',
       image: json['course_picture'] ?? '',
       description: json['description'] ?? '',

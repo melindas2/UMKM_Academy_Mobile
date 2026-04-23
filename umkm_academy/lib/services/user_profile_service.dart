@@ -16,7 +16,9 @@ class UserProfileService {
     }
 
     final body = jsonDecode(response.body);
-    debugPrint('raw totalPassed from API: ${body["data"]["totalPassed"]} (${body["data"]["totalPassed"].runtimeType})');
+    debugPrint(
+      'raw totalPassed from API: ${body["data"]["totalPassed"]} (${body["data"]["totalPassed"].runtimeType})',
+    );
 
     return UserProfileModel.fromJson(body["data"]);
   }
@@ -75,5 +77,25 @@ class UserProfileService {
     }
 
     return true;
+  }
+
+  static Future<List<IncomeModel>> getStudentIncome() async {
+    final response = await ApiClient.get("/studentGetIncome");
+    if (response.statusCode != 200) {
+      throw Exception("Failed to fetch income");
+    }
+    final body = jsonDecode(response.body);
+    final List data = body["data"];
+    return data.map((e) => IncomeModel.fromJson(e)).toList();
+  }
+
+  static Future<void> postStudentIncome(int income) async {
+    final response = await ApiClient.post("/studentPostIncome", {
+      "income": income,
+    });
+    if (response.statusCode != 200) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['error'] ?? 'Failed to post income');
+    }
   }
 }

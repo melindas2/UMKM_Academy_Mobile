@@ -87,6 +87,7 @@ class ApiClient {
   static Future<void> register({
     required String nib,
     required String name,
+    required String namaUsaha,
     required String email,
     required String phoneNumber,
     required String password,
@@ -97,6 +98,7 @@ class ApiClient {
       body: jsonEncode({
         'nib': nib,
         'name': name,
+        'nama_usaha': namaUsaha,
         'email': email,
         'password': password,
         'phone': phoneNumber,

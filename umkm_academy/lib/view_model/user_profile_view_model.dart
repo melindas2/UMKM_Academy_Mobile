@@ -105,4 +105,41 @@ void safeNotify() {
       safeNotify();
     }
   }
+
+  List<IncomeModel> _incomeHistory = [];
+  bool _isFetchingIncome = false;
+  bool _isPostingIncome = false;
+
+  List<IncomeModel> get incomeHistory => _incomeHistory;
+  bool get isFetchingIncome => _isFetchingIncome;
+  bool get isPostingIncome => _isPostingIncome;
+
+  Future<void> fetchIncome() async {
+    _isFetchingIncome = true;
+    safeNotify();
+    try {
+      _incomeHistory = await UserProfileService.getStudentIncome();
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isFetchingIncome = false;
+      safeNotify();
+    }
+  }
+
+  Future<bool> postIncome(int amount) async {
+    _isPostingIncome = true;
+    safeNotify();
+    try {
+      await UserProfileService.postStudentIncome(amount);
+      await fetchIncome(); // refresh history after posting
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      return false;
+    } finally {
+      _isPostingIncome = false;
+      safeNotify();
+    }
+  }
 }
