@@ -14,15 +14,15 @@ class UserProfileViewModel extends ChangeNotifier {
 
   bool _isDisposed = false;
 
-@override
-void dispose() {
-  _isDisposed = true;
-  super.dispose();
-}
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
 
-void safeNotify() {
-  if (!_isDisposed) notifyListeners();
-}
+  void safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
 
   /// Fetch user profile
   Future<void> fetchUserProfile() async {
@@ -50,6 +50,10 @@ void safeNotify() {
     String? photoUrl,
     String? nib,
     String? phone,
+    String? kecamatan_id,
+    String? kecamatan,
+    String? kelurahan_id,
+    String? kelurahan,
   }) async {
     _isLoading = true;
     notifyListeners();
@@ -61,6 +65,10 @@ void safeNotify() {
         photoUrl: photoUrl,
         nib: nib,
         phone: phone,
+        kecamatan_id: kecamatan_id,
+        kecamatan: kecamatan,
+        kelurahan_id: kelurahan_id,
+        kelurahan: kelurahan,
       );
 
       // Update local state
@@ -72,6 +80,12 @@ void safeNotify() {
         level: _user?.level,
         profilePicture: updatedUser['photoUrl'],
         totalPassed: _user?.totalPassed,
+        kecamatanId:
+            updatedUser['kecamatan_id']?.toString() ?? _user?.kecamatanId,
+        kelurahanId:
+            updatedUser['kelurahan_id']?.toString() ?? _user?.kelurahanId,
+        kecamatan: updatedUser['kecamatan'] ?? _user?.kecamatan,
+        kelurahan: updatedUser['kelurahan'] ?? _user?.kelurahan,
       );
 
       return true;

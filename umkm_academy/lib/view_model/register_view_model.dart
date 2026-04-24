@@ -12,7 +12,9 @@ class RegisterViewModel extends ChangeNotifier {
     required String email,
     required String phoneNumber,
     required String password,
+    required String kecamatanId,
     required String kecamatan,
+    required String kelurahanId,
     required String kelurahan,
   }) async {
     try {
@@ -27,6 +29,8 @@ class RegisterViewModel extends ChangeNotifier {
         email: email,
         phoneNumber: phoneNumber,
         password: password,
+        kecamatanId: kecamatanId,
+        kelurahanId: kelurahanId,
         kecamatan: kecamatan,
         kelurahan: kelurahan,
       );

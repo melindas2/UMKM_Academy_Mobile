@@ -43,7 +43,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                     });
                   },
                 )
-              : const Text("Daftar Pelajaran"),
+              : const Text("Daftar Pelajaran", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
           actions: [
             // Add search/close icon
             IconButton(

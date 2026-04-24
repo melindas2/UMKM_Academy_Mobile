@@ -74,7 +74,7 @@ class SeminarModel {
       teacherPhotoUrl: json['teacher_photo_url'] ?? '',
       isEnrolled: json['is_enrolled'] ?? false,
       isUpcoming: json['is_upcoming'] ?? false,
-      seminarId: json["seminar_id"] ?? '',
+      seminarId: json["seminar_id"] ?? json["id"] ?? '',
       dateTime: dt,
     );
   }
