@@ -43,7 +43,7 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
                     });
                   },
                 )
-              : const Text("Daftar Seminar"),
+              : const Text("Daftar Seminar", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
           actions: [
             // Add search/close icon
             IconButton(

@@ -9,8 +9,9 @@ class UserProfileModel {
   final int? totalPassed;
   final int? income;
   final String? kecamatan;
-  final String? desa;
-
+  final String? kelurahan;
+  String? kecamatanId;
+  String? kelurahanId;
 
   UserProfileModel({
     required this.nib,
@@ -22,8 +23,10 @@ class UserProfileModel {
     this.profilePicture,
     this.totalPassed,
     this.income,
+    this.kecamatanId,
+    this.kelurahanId,
     this.kecamatan,
-    this.desa,
+    this.kelurahan,
   });
 
   factory UserProfileModel.fromJson(Map<String, dynamic> json) {
@@ -31,18 +34,20 @@ class UserProfileModel {
       nib: json["nib"] ?? "",
       name: json["name"] ?? "User",
       namaUsaha: json["nama_usaha"] ?? "",
+      kecamatanId: json["kecamatan_id"]?.toString(),
+      kelurahanId: json["kelurahan_id"]?.toString(),
       kecamatan: json["kecamatan"] ?? "",
-      desa: json["desa"] ?? "",
+      kelurahan: json["kelurahan"] ?? "",
       email: json["email"] ?? "",
       phoneNumber: json["phone"] ?? "",
       level: json["level"] ?? 1,
       profilePicture: json["photo_url"] ?? "",
-      totalPassed: json["totalPassed"] is int 
-        ? json["totalPassed"] 
-        : int.tryParse(json["totalPassed"].toString()) ?? 0,
-      income: json["income"] is int 
-        ? json["income"] 
-        : int.tryParse(json["income"].toString()) ?? 0,
+      totalPassed: json["totalPassed"] is int
+          ? json["totalPassed"]
+          : int.tryParse(json["totalPassed"].toString()) ?? 0,
+      income: json["income"] is int
+          ? json["income"]
+          : int.tryParse(json["income"].toString()) ?? 0,
     );
   }
 }

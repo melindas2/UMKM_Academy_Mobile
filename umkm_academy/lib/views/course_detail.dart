@@ -33,36 +33,39 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   }
 
   void _handleMulaiBelajar(BuildContext context, String courseId) async {
-  if (!_enrollmentVm.isEnrolled) {
-    await _enrollmentVm.enroll(courseId);
-    debugPrint("=== after enroll: isEnrolled=${_enrollmentVm.isEnrolled}, error=${_enrollmentVm.error} ===");
-    if (_enrollmentVm.error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
-      return;
+    if (!_enrollmentVm.isEnrolled) {
+      await _enrollmentVm.enroll(courseId);
+      debugPrint(
+        "=== after enroll: isEnrolled=${_enrollmentVm.isEnrolled}, error=${_enrollmentVm.error} ===",
+      );
+      if (_enrollmentVm.error != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
+        return;
+      }
     }
+
+    if (!mounted) return; // ← add this
+
+    debugPrint("=== navigating with courseId: $courseId ===");
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(
+              value: Provider.of<CourseViewModel>(context, listen: false),
+            ),
+            ChangeNotifierProvider.value(
+              value: _enrollmentVm, // ✅ pass the local instance directly
+            ),
+          ],
+          child: ListMaterialScreen(courseId: courseId),
+        ),
+      ),
+    );
   }
-
-  if (!mounted) return; // ← add this
-
-  debugPrint("=== navigating with courseId: $courseId ===");
-  Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (_) => MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(
-          value: Provider.of<CourseViewModel>(context, listen: false),
-        ),
-        ChangeNotifierProvider.value(
-          value: _enrollmentVm, // ✅ pass the local instance directly
-        ),
-      ],
-      child: ListMaterialScreen(courseId: courseId),
-    ),
-  ),
-);
-}
 
   void _showUnenrollDialog(BuildContext context, String courseId) {
     showDialog(
@@ -98,7 +101,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         /* shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
         ), */
-        title: const Text("Detail Pelajaran"),
+        title: const Text(
+          "Detail Pelajaran",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
       ),
       body: Consumer<CourseViewModel>(
         builder: (context, vm, child) {
@@ -126,14 +132,31 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   child: SizedBox(
                     height: 200,
                     width: double.infinity,
-                    child: Image.network(course.image ?? "", fit: BoxFit.cover),
+                    child: course.image != null && course.image!.isNotEmpty
+                        ? Image.network(
+                            course.image!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Image.asset(
+                                  "assets/default_course.jpg",
+                                  fit: BoxFit.cover,
+                                ),
+                          )
+                        : Image.asset(
+                            "assets/default_course.jpg",
+                            fit: BoxFit.cover,
+                          ),
                   ),
                 ),
                 const SizedBox(height: 18.0),
 
                 Text(
                   course.name,
-                  style: TextStyle(color: AppColors.textMain ,fontSize: 25, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.textMain,
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
 
                 Text(
@@ -175,7 +198,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                                       as ImageProvider,
                           ),
                           Text(
-                            course.institutionName ?? "Nama Lembaga Tidak Tersedia",
+                            course.institutionName ??
+                                "Nama Lembaga Tidak Tersedia",
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.normal,
@@ -259,12 +283,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                       color: AppColors.buttonColor,
                       width: double.infinity,
                       onTap: () {
-    if (isLocked) {
-      _showPrerequisiteSheet(context, course);
-    } else {
-      _handleMulaiBelajar(context, course.id);
-    }
-  },
+                        if (isLocked) {
+                          _showPrerequisiteSheet(context, course);
+                        } else {
+                          _handleMulaiBelajar(context, course.id);
+                        }
+                      },
                       buttonText: isLocked
                           ? "Kelas Terkunci"
                           : (_enrollmentVm.isEnrolled
@@ -284,51 +308,57 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   }
 
   void _showPrerequisiteSheet(BuildContext context, dynamic course) {
-  showModalBottomSheet(
-    context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    builder: (context) => Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.lock_outline_rounded, size: 48, color: Colors.orange),
-          const SizedBox(height: 16),
-          const Text(
-            "Kelas Belum Terbuka",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "Kamu harus menyelesaikan kelas ${course.prerequisiteName ?? 'prasyarat'} sebelum bisa mengambil kelas ini.",
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, color: Colors.grey),
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context); // Close sheet
-                // Navigate to the prerequisite course
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>ChangeNotifierProvider<CourseViewModel>(
-                      create: (_) => CourseViewModel(),
-                      child: CourseDetailScreen(courseId: course.prerequisiteCourseId),
-                    ),
-                  ),
-                );
-              },
-              child: const Text("Lihat Kelas Prasyarat"),
-            ),
-          ),
-        ],
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-    ),
-  );
-}
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.lock_outline_rounded,
+              size: 48,
+              color: Colors.orange,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              "Kelas Belum Terbuka",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Kamu harus menyelesaikan kelas ${course.prerequisiteName ?? 'prasyarat'} sebelum bisa mengambil kelas ini.",
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context); // Close sheet
+                  // Navigate to the prerequisite course
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChangeNotifierProvider<CourseViewModel>(
+                        create: (_) => CourseViewModel(),
+                        child: CourseDetailScreen(
+                          courseId: course.prerequisiteCourseId,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text("Lihat Kelas Prasyarat"),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

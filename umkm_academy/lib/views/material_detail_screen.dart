@@ -335,7 +335,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       backgroundColor: AppColors.primary,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: const Text("Detail Materi"),
+        title: const Text("Detail Materi", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
       ),
       // 1. Keep the outer ListView to handle rotation and scrolling
       body: SafeArea(

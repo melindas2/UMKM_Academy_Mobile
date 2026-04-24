@@ -58,7 +58,9 @@ class RegisterScreenState extends State<RegisterScreen> {
       phoneNumber: phoneNumberController.text,
       email: emailController.text,
       password: passwordController.text,
+      kecamatanId: selectedDistrictId?.toString() ?? '',
       kecamatan: selectedDistrictName ?? '',
+      kelurahanId: selectedVillageId?.toString() ?? '',
       kelurahan: selectedVillageName ?? '',
     );
 
@@ -177,6 +179,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                         selectedVillageName == null ? 'Pilih kelurahan' : null,
                     onSelected: (region) {
                       setState(() {
+                        selectedVillageId = region?.id; 
                         selectedVillageName = region?.name;
                       });
                     },

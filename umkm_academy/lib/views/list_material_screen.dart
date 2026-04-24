@@ -95,7 +95,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
       backgroundColor: AppColors.primary,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: Text("Daftar Materi"),
+        title: Text("Daftar Materi", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
       ),
       body: Consumer<CourseViewModel>(
         builder: (context, viewModel, child) {
@@ -124,24 +124,26 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                 const SizedBox(height: 12),
 
                 Consumer<EnrollmentViewModel>(
-  builder: (context, enrollVm, _) {
-    final bool isEnabled = enrollVm.isPassed;
+                  builder: (context, enrollVm, _) {
+                    final bool isEnabled = enrollVm.isPassed;
 
-    return Row(
-      children: [
-        Button(
-          color: isEnabled ? AppColors.buttonColor : Colors.grey,
-          onTap: (!isEnabled || enrollVm.isGenerating)
-              ? null
-              : _generateNewCertificate,
-          buttonText: isEnabled
-              ? "Ambil Sertifikat"
-              : "Ambil sertifikat",
-        ),
-      ],
-    );
-  },
-),
+                    return Row(
+                      children: [
+                        Button(
+                          color: isEnabled
+                              ? AppColors.buttonColor
+                              : Colors.grey,
+                          onTap: (!isEnabled || enrollVm.isGenerating)
+                              ? null
+                              : _generateNewCertificate,
+                          buttonText: isEnabled
+                              ? "Ambil Sertifikat"
+                              : "Ambil sertifikat",
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 const SizedBox(height: 20),
 
                 /// List Material
@@ -206,8 +208,11 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              AssessmentTestScreen(courseId: widget.courseId, courseName: viewModel.course?.name ?? "Unknown Course"),
+                          builder: (_) => AssessmentTestScreen(
+                            courseId: widget.courseId,
+                            courseName:
+                                viewModel.course?.name ?? "Unknown Course",
+                          ),
                         ),
                       );
                     },

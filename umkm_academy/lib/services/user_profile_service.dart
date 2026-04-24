@@ -29,6 +29,10 @@ class UserProfileService {
     String? photoUrl,
     String? nib,
     String? phone,
+    String? kecamatan_id,
+    String? kecamatan,
+    String? kelurahan_id,
+    String? kelurahan,
   }) async {
     final response = await ApiClient.put('/studentUpdateProfile', {
       if (name != null) 'name': name,
@@ -36,6 +40,10 @@ class UserProfileService {
       if (photoUrl != null) 'photoUrl': photoUrl,
       if (nib != null) 'nib': nib,
       if (phone != null) 'phone': phone,
+      if (kecamatan_id != null) 'kecamatan_id': kecamatan_id,
+      if (kecamatan != null) 'kecamatan': kecamatan,
+      if (kelurahan_id != null) 'kelurahan_id': kelurahan_id, 
+      if (kelurahan != null) 'kelurahan': kelurahan,
     });
 
     if (response.statusCode != 200) {

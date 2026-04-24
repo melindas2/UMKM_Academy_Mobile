@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiClient {
   static const String baseUrl =
-      "http://10.35.188.28:3000/umkm-academy/student";
+      "http://192.168.101.4:3000/umkm-academy/student";
 
   static Future<Map<String, String>> _headers() async {
     const storage = FlutterSecureStorage();
@@ -91,6 +91,8 @@ class ApiClient {
     required String email,
     required String phoneNumber,
     required String password,
+    required String kecamatanId,
+    required String kelurahanId,
     required String kecamatan,
     required String kelurahan,
   }) async {
@@ -104,6 +106,8 @@ class ApiClient {
         'email': email,
         'password': password,
         'phone': phoneNumber,
+        'kecamatan_id': kecamatanId,
+        'kelurahan_id': kelurahanId,
         'kecamatan': kecamatan,
         'kelurahan': kelurahan,
       }),

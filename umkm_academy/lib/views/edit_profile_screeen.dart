@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/model/wilayah_model.dart';
+import 'package:umkm_academy/services/wilayah_service.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
+import 'package:umkm_academy/widgets/searchable_dropdown.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -17,6 +20,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _phoneController = TextEditingController();
   final _nibController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _districtController = TextEditingController();
+  final _villageController = TextEditingController();
+  List<Region> districts = [];
+  List<Region> villages = [];
+  List<Region> filteredVillages = [];
+
+  Region? selectedDistrict;
+  Region? selectedVillage;
   String _currentName = '';
   String _currentEmail = '';
   String _currentPhone = '';
@@ -26,25 +37,89 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
+
     Future.microtask(() async {
       final vm = context.read<UserProfileViewModel>();
-      if (vm.user == null) await vm.fetchUserProfile();
+
+      if (vm.user == null) {
+        await vm.fetchUserProfile();
+      }
+
+      final d = await WilayahService.loadDistricts();
+      final v = await WilayahService.loadVillages();
+
+      if (!mounted) return;
 
       final user = vm.user;
-      if (user != null && mounted) {
-        setState(() {
-          _currentName = user.name;
-          _currentEmail = user.email;
-          _currentPhone = user.phoneNumber;
-          _currentNib = user.nib;
-          _currentProfilePicture = user.profilePicture;
-        });
-        _nameController.text = user.name;
-        _emailController.text = user.email;
-        _phoneController.text = user.phoneNumber;
-        _nibController.text = user.nib;
-        _currentProfilePicture = user.profilePicture;
-      }
+
+      setState(() {
+  districts = d;
+  villages = v;
+
+  if (user != null) {
+    _nameController.text = user.name;
+    _emailController.text = user.email;
+    _phoneController.text = user.phoneNumber;
+    _nibController.text = user.nib;
+
+    // ADD THESE — sync the _current fields too
+    _currentName = user.name;
+    _currentEmail = user.email;
+    _currentPhone = user.phoneNumber;
+    _currentNib = user.nib;
+    _currentProfilePicture = user.profilePicture;
+
+    final districtId = int.tryParse(user.kecamatanId ?? '');
+    final villageId = int.tryParse(user.kelurahanId ?? '');
+
+    // DEBUG — add temporarily
+    debugPrint('districtId from user: $districtId');
+    debugPrint('all district IDs: ${d.map((x) => x.id).take(5).toList()}');
+
+    selectedDistrict = districts.firstWhere(
+      (d) => d.id == districtId,
+      orElse: () => Region(id: -1, name: '', parentId: -1),
+    );
+
+    if (selectedDistrict!.id == -1) {
+      selectedDistrict = null;
+    } else {
+      _districtController.text = selectedDistrict!.name;
+    }
+
+    if (selectedDistrict != null) {
+      filteredVillages = villages
+          .where((v) => v.parentId == selectedDistrict!.id)
+          .toList();
+
+      // DEBUG
+      debugPrint('filteredVillages count: ${filteredVillages.length}');
+    }
+
+    selectedVillage = filteredVillages.firstWhere(
+      (v) => v.id == villageId,
+      orElse: () => Region(id: -1, name: '', parentId: -1),
+    );
+
+    if (selectedVillage!.id == -1) {
+      selectedVillage = null;
+    } else {
+      _villageController.text = selectedVillage!.name;
+    }
+  }
+});
+    });
+  }
+
+  Future<void> loadRegionData() async {
+    final d = await WilayahService.loadDistricts();
+    final v = await WilayahService.loadVillages();
+
+    if (!mounted) return;
+
+    setState(() {
+      districts = d;
+      villages = v;
     });
   }
 
@@ -72,8 +147,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Edit Profil", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
-        
+        title: const Text(
+          "Edit Profil",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<UserProfileViewModel>(
@@ -169,6 +247,49 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                   const SizedBox(height: 28),
 
+                  SearchableDropdownField(
+                    label: "Kecamatan",
+                    hint: "Pilih kecamatan",
+                    prefixIcon: Icons.location_city,
+                    data: districts,
+                    controller: _districtController,
+                    onSelected: (region) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+
+    setState(() {
+      selectedDistrict = region;
+
+      selectedVillage = null;
+      _villageController.clear();
+
+      filteredVillages = villages
+          .where((v) => v.parentId == region?.id)
+          .toList();
+    });
+  });
+},
+                  ),
+                  const SizedBox(height: 16),
+
+                  SearchableDropdownField(
+                    label: "Kelurahan / Desa",
+                    hint: "Pilih kelurahan",
+                    prefixIcon: Icons.home,
+                    data: filteredVillages,
+                    controller: _villageController,
+                    enabled: selectedDistrict != null,
+                    onSelected: (region) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+
+    setState(() {
+      selectedVillage = region;
+    });
+  });
+},
+                  ),
+                  const SizedBox(height: 16),
                   AppTextField(
                     controller: _nameController,
                     label: 'Nama lengkap',
@@ -279,6 +400,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final vm = context.read<UserProfileViewModel>();
 
     final success = await vm.updateProfile(
+      kecamatan_id: selectedDistrict?.id.toString(),
+      kecamatan: selectedDistrict?.name,
+      kelurahan_id: selectedVillage?.id.toString(),
+      kelurahan: selectedVillage?.name,
       name: _nameController.text,
       email: _emailController.text,
       phone: _phoneController.text,
