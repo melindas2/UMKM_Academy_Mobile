@@ -8,6 +8,9 @@ class UserProfileModel {
   final String? profilePicture;
   final int? totalPassed;
   final int? income;
+  final String? kecamatan;
+  final String? desa;
+
 
   UserProfileModel({
     required this.nib,
@@ -19,6 +22,8 @@ class UserProfileModel {
     this.profilePicture,
     this.totalPassed,
     this.income,
+    this.kecamatan,
+    this.desa,
   });
 
   factory UserProfileModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +31,8 @@ class UserProfileModel {
       nib: json["nib"] ?? "",
       name: json["name"] ?? "User",
       namaUsaha: json["nama_usaha"] ?? "",
+      kecamatan: json["kecamatan"] ?? "",
+      desa: json["desa"] ?? "",
       email: json["email"] ?? "",
       phoneNumber: json["phone"] ?? "",
       level: json["level"] ?? 1,
