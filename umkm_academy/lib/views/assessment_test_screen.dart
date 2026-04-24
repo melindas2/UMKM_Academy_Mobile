@@ -62,13 +62,14 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Pertanyaan ${_vm.currentIndex + 1} dari ${_vm.questions.length}",
-            style: const TextStyle(fontSize: 16),
-          ),
-          Text(
             widget.courseName,
             style: const TextStyle(fontSize: 14, color: Colors.black54),
           ),
+          Text(
+            "Pertanyaan ${_vm.currentIndex + 1} dari ${_vm.questions.length}",
+            style: const TextStyle(fontSize: 16),
+          ),
+          
           const SizedBox(height: 8),
           // progress bar
           LinearProgressIndicator(

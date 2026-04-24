@@ -1,0 +1,777 @@
+[
+  {
+    "id": 3601010,
+    "regency_id": 3601,
+    "name": "SUMUR"
+  },
+  {
+    "id": 3601020,
+    "regency_id": 3601,
+    "name": "CIMANGGU"
+  },
+  {
+    "id": 3601030,
+    "regency_id": 3601,
+    "name": "CIBALIUNG"
+  },
+  {
+    "id": 3601031,
+    "regency_id": 3601,
+    "name": "CIBITUNG"
+  },
+  {
+    "id": 3601040,
+    "regency_id": 3601,
+    "name": "CIKEUSIK"
+  },
+  {
+    "id": 3601050,
+    "regency_id": 3601,
+    "name": "CIGEULIS"
+  },
+  {
+    "id": 3601060,
+    "regency_id": 3601,
+    "name": "PANIMBANG"
+  },
+  {
+    "id": 3601061,
+    "regency_id": 3601,
+    "name": "SOBANG"
+  },
+  {
+    "id": 3601070,
+    "regency_id": 3601,
+    "name": "MUNJUL"
+  },
+  {
+    "id": 3601071,
+    "regency_id": 3601,
+    "name": "ANGSANA"
+  },
+  {
+    "id": 3601072,
+    "regency_id": 3601,
+    "name": "SINDANGRESMI"
+  },
+  {
+    "id": 3601080,
+    "regency_id": 3601,
+    "name": "PICUNG"
+  },
+  {
+    "id": 3601090,
+    "regency_id": 3601,
+    "name": "BOJONG"
+  },
+  {
+    "id": 3601100,
+    "regency_id": 3601,
+    "name": "SAKETI"
+  },
+  {
+    "id": 3601101,
+    "regency_id": 3601,
+    "name": "CISATA"
+  },
+  {
+    "id": 3601110,
+    "regency_id": 3601,
+    "name": "PAGELARAN"
+  },
+  {
+    "id": 3601111,
+    "regency_id": 3601,
+    "name": "PATIA"
+  },
+  {
+    "id": 3601112,
+    "regency_id": 3601,
+    "name": "SUKARESMI"
+  },
+  {
+    "id": 3601120,
+    "regency_id": 3601,
+    "name": "LABUAN"
+  },
+  {
+    "id": 3601121,
+    "regency_id": 3601,
+    "name": "CARITA"
+  },
+  {
+    "id": 3601130,
+    "regency_id": 3601,
+    "name": "JIPUT"
+  },
+  {
+    "id": 3601131,
+    "regency_id": 3601,
+    "name": "CIKEDAL"
+  },
+  {
+    "id": 3601140,
+    "regency_id": 3601,
+    "name": "MENES"
+  },
+  {
+    "id": 3601141,
+    "regency_id": 3601,
+    "name": "PULOSARI"
+  },
+  {
+    "id": 3601150,
+    "regency_id": 3601,
+    "name": "MANDALAWANGI"
+  },
+  {
+    "id": 3601160,
+    "regency_id": 3601,
+    "name": "CIMANUK"
+  },
+  {
+    "id": 3601161,
+    "regency_id": 3601,
+    "name": "CIPEUCANG"
+  },
+  {
+    "id": 3601170,
+    "regency_id": 3601,
+    "name": "BANJAR"
+  },
+  {
+    "id": 3601171,
+    "regency_id": 3601,
+    "name": "KADUHEJO"
+  },
+  {
+    "id": 3601172,
+    "regency_id": 3601,
+    "name": "MEKARJAYA"
+  },
+  {
+    "id": 3601180,
+    "regency_id": 3601,
+    "name": "PANDEGLANG"
+  },
+  {
+    "id": 3601181,
+    "regency_id": 3601,
+    "name": "MAJASARI"
+  },
+  {
+    "id": 3601190,
+    "regency_id": 3601,
+    "name": "CADASARI"
+  },
+  {
+    "id": 3601191,
+    "regency_id": 3601,
+    "name": "KARANGTANJUNG"
+  },
+  {
+    "id": 3601192,
+    "regency_id": 3601,
+    "name": "KORONCONG"
+  },
+  {
+    "id": 3602010,
+    "regency_id": 3602,
+    "name": "MALINGPING"
+  },
+  {
+    "id": 3602011,
+    "regency_id": 3602,
+    "name": "WANASALAM"
+  },
+  {
+    "id": 3602020,
+    "regency_id": 3602,
+    "name": "PANGGARANGAN"
+  },
+  {
+    "id": 3602021,
+    "regency_id": 3602,
+    "name": "CIHARA"
+  },
+  {
+    "id": 3602030,
+    "regency_id": 3602,
+    "name": "BAYAH"
+  },
+  {
+    "id": 3602031,
+    "regency_id": 3602,
+    "name": "CILOGRANG"
+  },
+  {
+    "id": 3602040,
+    "regency_id": 3602,
+    "name": "CIBEBER"
+  },
+  {
+    "id": 3602050,
+    "regency_id": 3602,
+    "name": "CIJAKU"
+  },
+  {
+    "id": 3602051,
+    "regency_id": 3602,
+    "name": "CIGEMBLONG"
+  },
+  {
+    "id": 3602060,
+    "regency_id": 3602,
+    "name": "BANJARSARI"
+  },
+  {
+    "id": 3602070,
+    "regency_id": 3602,
+    "name": "CILELES"
+  },
+  {
+    "id": 3602080,
+    "regency_id": 3602,
+    "name": "GUNUNG KENCANA"
+  },
+  {
+    "id": 3602090,
+    "regency_id": 3602,
+    "name": "BOJONGMANIK"
+  },
+  {
+    "id": 3602091,
+    "regency_id": 3602,
+    "name": "CIRINTEN"
+  },
+  {
+    "id": 3602100,
+    "regency_id": 3602,
+    "name": "LEUWIDAMAR"
+  },
+  {
+    "id": 3602110,
+    "regency_id": 3602,
+    "name": "MUNCANG"
+  },
+  {
+    "id": 3602111,
+    "regency_id": 3602,
+    "name": "SOBANG"
+  },
+  {
+    "id": 3602120,
+    "regency_id": 3602,
+    "name": "CIPANAS"
+  },
+  {
+    "id": 3602121,
+    "regency_id": 3602,
+    "name": "LEBAKGEDONG"
+  },
+  {
+    "id": 3602130,
+    "regency_id": 3602,
+    "name": "SAJIRA"
+  },
+  {
+    "id": 3602140,
+    "regency_id": 3602,
+    "name": "CIMARGA"
+  },
+  {
+    "id": 3602150,
+    "regency_id": 3602,
+    "name": "CIKULUR"
+  },
+  {
+    "id": 3602160,
+    "regency_id": 3602,
+    "name": "WARUNGGUNUNG"
+  },
+  {
+    "id": 3602170,
+    "regency_id": 3602,
+    "name": "CIBADAK"
+  },
+  {
+    "id": 3602180,
+    "regency_id": 3602,
+    "name": "RANGKASBITUNG"
+  },
+  {
+    "id": 3602181,
+    "regency_id": 3602,
+    "name": "KALANGANYAR"
+  },
+  {
+    "id": 3602190,
+    "regency_id": 3602,
+    "name": "MAJA"
+  },
+  {
+    "id": 3602191,
+    "regency_id": 3602,
+    "name": "CURUGBITUNG"
+  },
+  {
+    "id": 3603010,
+    "regency_id": 3603,
+    "name": "CISOKA"
+  },
+  {
+    "id": 3603011,
+    "regency_id": 3603,
+    "name": "SOLEAR"
+  },
+  {
+    "id": 3603020,
+    "regency_id": 3603,
+    "name": "TIGARAKSA"
+  },
+  {
+    "id": 3603021,
+    "regency_id": 3603,
+    "name": "JAMBE"
+  },
+  {
+    "id": 3603030,
+    "regency_id": 3603,
+    "name": "CIKUPA"
+  },
+  {
+    "id": 3603040,
+    "regency_id": 3603,
+    "name": "PANONGAN"
+  },
+  {
+    "id": 3603050,
+    "regency_id": 3603,
+    "name": "CURUG"
+  },
+  {
+    "id": 3603051,
+    "regency_id": 3603,
+    "name": "KELAPA DUA"
+  },
+  {
+    "id": 3603060,
+    "regency_id": 3603,
+    "name": "LEGOK"
+  },
+  {
+    "id": 3603070,
+    "regency_id": 3603,
+    "name": "PAGEDANGAN"
+  },
+  {
+    "id": 3603081,
+    "regency_id": 3603,
+    "name": "CISAUK"
+  },
+  {
+    "id": 3603120,
+    "regency_id": 3603,
+    "name": "PASARKEMIS"
+  },
+  {
+    "id": 3603121,
+    "regency_id": 3603,
+    "name": "SINDANG JAYA"
+  },
+  {
+    "id": 3603130,
+    "regency_id": 3603,
+    "name": "BALARAJA"
+  },
+  {
+    "id": 3603131,
+    "regency_id": 3603,
+    "name": "JAYANTI"
+  },
+  {
+    "id": 3603132,
+    "regency_id": 3603,
+    "name": "SUKAMULYA"
+  },
+  {
+    "id": 3603140,
+    "regency_id": 3603,
+    "name": "KRESEK"
+  },
+  {
+    "id": 3603141,
+    "regency_id": 3603,
+    "name": "GUNUNG KALER"
+  },
+  {
+    "id": 3603150,
+    "regency_id": 3603,
+    "name": "KRONJO"
+  },
+  {
+    "id": 3603151,
+    "regency_id": 3603,
+    "name": "MEKAR BARU"
+  },
+  {
+    "id": 3603160,
+    "regency_id": 3603,
+    "name": "MAUK"
+  },
+  {
+    "id": 3603161,
+    "regency_id": 3603,
+    "name": "KEMIRI"
+  },
+  {
+    "id": 3603162,
+    "regency_id": 3603,
+    "name": "SUKADIRI"
+  },
+  {
+    "id": 3603170,
+    "regency_id": 3603,
+    "name": "RAJEG"
+  },
+  {
+    "id": 3603180,
+    "regency_id": 3603,
+    "name": "SEPATAN"
+  },
+  {
+    "id": 3603181,
+    "regency_id": 3603,
+    "name": "SEPATAN TIMUR"
+  },
+  {
+    "id": 3603190,
+    "regency_id": 3603,
+    "name": "PAKUHAJI"
+  },
+  {
+    "id": 3603200,
+    "regency_id": 3603,
+    "name": "TELUKNAGA"
+  },
+  {
+    "id": 3603210,
+    "regency_id": 3603,
+    "name": "KOSAMBI"
+  },
+  {
+    "id": 3604010,
+    "regency_id": 3604,
+    "name": "CINANGKA"
+  },
+  {
+    "id": 3604020,
+    "regency_id": 3604,
+    "name": "PADARINCANG"
+  },
+  {
+    "id": 3604030,
+    "regency_id": 3604,
+    "name": "CIOMAS"
+  },
+  {
+    "id": 3604040,
+    "regency_id": 3604,
+    "name": "PABUARAN"
+  },
+  {
+    "id": 3604041,
+    "regency_id": 3604,
+    "name": "GUNUNG SARI"
+  },
+  {
+    "id": 3604050,
+    "regency_id": 3604,
+    "name": "BAROS"
+  },
+  {
+    "id": 3604060,
+    "regency_id": 3604,
+    "name": "PETIR"
+  },
+  {
+    "id": 3604061,
+    "regency_id": 3604,
+    "name": "TUNJUNG TEJA"
+  },
+  {
+    "id": 3604080,
+    "regency_id": 3604,
+    "name": "CIKEUSAL"
+  },
+  {
+    "id": 3604090,
+    "regency_id": 3604,
+    "name": "PAMARAYAN"
+  },
+  {
+    "id": 3604091,
+    "regency_id": 3604,
+    "name": "BANDUNG"
+  },
+  {
+    "id": 3604100,
+    "regency_id": 3604,
+    "name": "JAWILAN"
+  },
+  {
+    "id": 3604110,
+    "regency_id": 3604,
+    "name": "KOPO"
+  },
+  {
+    "id": 3604120,
+    "regency_id": 3604,
+    "name": "CIKANDE"
+  },
+  {
+    "id": 3604121,
+    "regency_id": 3604,
+    "name": "KIBIN"
+  },
+  {
+    "id": 3604130,
+    "regency_id": 3604,
+    "name": "KRAGILAN"
+  },
+  {
+    "id": 3604180,
+    "regency_id": 3604,
+    "name": "WARINGINKURUNG"
+  },
+  {
+    "id": 3604190,
+    "regency_id": 3604,
+    "name": "MANCAK"
+  },
+  {
+    "id": 3604200,
+    "regency_id": 3604,
+    "name": "ANYAR"
+  },
+  {
+    "id": 3604210,
+    "regency_id": 3604,
+    "name": "BOJONEGARA"
+  },
+  {
+    "id": 3604211,
+    "regency_id": 3604,
+    "name": "PULO AMPEL"
+  },
+  {
+    "id": 3604220,
+    "regency_id": 3604,
+    "name": "KRAMATWATU"
+  },
+  {
+    "id": 3604240,
+    "regency_id": 3604,
+    "name": "CIRUAS"
+  },
+  {
+    "id": 3604250,
+    "regency_id": 3604,
+    "name": "PONTANG"
+  },
+  {
+    "id": 3604251,
+    "regency_id": 3604,
+    "name": "LEBAK WANGI"
+  },
+  {
+    "id": 3604260,
+    "regency_id": 3604,
+    "name": "CARENANG"
+  },
+  {
+    "id": 3604261,
+    "regency_id": 3604,
+    "name": "BINUANG"
+  },
+  {
+    "id": 3604270,
+    "regency_id": 3604,
+    "name": "TIRTAYASA"
+  },
+  {
+    "id": 3604271,
+    "regency_id": 3604,
+    "name": "TANARA"
+  },
+  {
+    "id": 3671010,
+    "regency_id": 3671,
+    "name": "CILEDUG"
+  },
+  {
+    "id": 3671011,
+    "regency_id": 3671,
+    "name": "LARANGAN"
+  },
+  {
+    "id": 3671012,
+    "regency_id": 3671,
+    "name": "KARANG TENGAH"
+  },
+  {
+    "id": 3671020,
+    "regency_id": 3671,
+    "name": "CIPONDOH"
+  },
+  {
+    "id": 3671021,
+    "regency_id": 3671,
+    "name": "PINANG"
+  },
+  {
+    "id": 3671030,
+    "regency_id": 3671,
+    "name": "TANGERANG"
+  },
+  {
+    "id": 3671031,
+    "regency_id": 3671,
+    "name": "KARAWACI"
+  },
+  {
+    "id": 3671040,
+    "regency_id": 3671,
+    "name": "JATI UWUNG"
+  },
+  {
+    "id": 3671041,
+    "regency_id": 3671,
+    "name": "CIBODAS"
+  },
+  {
+    "id": 3671042,
+    "regency_id": 3671,
+    "name": "PERIUK"
+  },
+  {
+    "id": 3671050,
+    "regency_id": 3671,
+    "name": "BATUCEPER"
+  },
+  {
+    "id": 3671051,
+    "regency_id": 3671,
+    "name": "NEGLASARI"
+  },
+  {
+    "id": 3671060,
+    "regency_id": 3671,
+    "name": "BENDA"
+  },
+  {
+    "id": 3672010,
+    "regency_id": 3672,
+    "name": "CIWANDAN"
+  },
+  {
+    "id": 3672011,
+    "regency_id": 3672,
+    "name": "CITANGKIL"
+  },
+  {
+    "id": 3672020,
+    "regency_id": 3672,
+    "name": "PULOMERAK"
+  },
+  {
+    "id": 3672021,
+    "regency_id": 3672,
+    "name": "PURWAKARTA"
+  },
+  {
+    "id": 3672022,
+    "regency_id": 3672,
+    "name": "GROGOL"
+  },
+  {
+    "id": 3672030,
+    "regency_id": 3672,
+    "name": "CILEGON"
+  },
+  {
+    "id": 3672031,
+    "regency_id": 3672,
+    "name": "JOMBANG"
+  },
+  {
+    "id": 3672040,
+    "regency_id": 3672,
+    "name": "CIBEBER"
+  },
+  {
+    "id": 3673010,
+    "regency_id": 3673,
+    "name": "CURUG"
+  },
+  {
+    "id": 3673020,
+    "regency_id": 3673,
+    "name": "WALANTAKA"
+  },
+  {
+    "id": 3673030,
+    "regency_id": 3673,
+    "name": "CIPOCOK JAYA"
+  },
+  {
+    "id": 3673040,
+    "regency_id": 3673,
+    "name": "SERANG"
+  },
+  {
+    "id": 3673050,
+    "regency_id": 3673,
+    "name": "TAKTAKAN"
+  },
+  {
+    "id": 3673060,
+    "regency_id": 3673,
+    "name": "KASEMEN"
+  },
+  {
+    "id": 3674010,
+    "regency_id": 3674,
+    "name": "SETU"
+  },
+  {
+    "id": 3674020,
+    "regency_id": 3674,
+    "name": "SERPONG"
+  },
+  {
+    "id": 3674030,
+    "regency_id": 3674,
+    "name": "PAMULANG"
+  },
+  {
+    "id": 3674040,
+    "regency_id": 3674,
+    "name": "CIPUTAT"
+  },
+  {
+    "id": 3674050,
+    "regency_id": 3674,
+    "name": "CIPUTAT TIMUR"
+  },
+  {
+    "id": 3674060,
+    "regency_id": 3674,
+    "name": "PONDOK AREN"
+  },
+  {
+    "id": 3674070,
+    "regency_id": 3674,
+    "name": "SERPONG UTARA"
+  }
+]

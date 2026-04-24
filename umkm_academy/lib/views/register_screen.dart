@@ -1,11 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/model/wilayah_model.dart';
+import 'package:umkm_academy/services/wilayah_service.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/utils/login_validators.dart';
 import 'package:umkm_academy/view_model/register_view_model.dart';
 import 'package:umkm_academy/views/login_screen.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
+import 'package:umkm_academy/widgets/searchable_dropdown.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -18,10 +23,23 @@ class RegisterScreen extends StatefulWidget {
 class RegisterScreenState extends State<RegisterScreen> {
   TextEditingController nibController = TextEditingController();
   TextEditingController nameController = TextEditingController();
+  TextEditingController districtController = TextEditingController();
+  TextEditingController villageController = TextEditingController();
   TextEditingController namaUsahaController = TextEditingController();
   TextEditingController phoneNumberController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
+
+  List<Region> districts = [];
+  List<Region> villages = [];
+  List<Region> filteredVillages = [];
+
+  int? selectedDistrictId;
+  String? selectedDistrictName;
+  int? selectedVillageId;
+  String? selectedVillageName;
+
+  //List<Map<String, dynamic>> filteredVillages = [];
 
   final _formKey = GlobalKey<FormState>();
 
@@ -40,6 +58,8 @@ class RegisterScreenState extends State<RegisterScreen> {
       phoneNumber: phoneNumberController.text,
       email: emailController.text,
       password: passwordController.text,
+      kecamatan: selectedDistrictName ?? '',
+      kelurahan: selectedVillageName ?? '',
     );
 
     if (!mounted) return;
@@ -60,8 +80,36 @@ class RegisterScreenState extends State<RegisterScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    loadRegionData();
+  }
+
+  Future<void> loadRegionData() async {
+    final d = await WilayahService.loadDistricts();
+    final v = await WilayahService.loadVillages();
+
+    setState(() {
+      districts = d;
+      villages = v;
+    });
+  }
+
+  bool _isPasswordObscured = true;
+
+  @override
   Widget build(BuildContext context) {
-    bool _isPasswordObscured = true;
+    void onDistrictChanged(int? districtId) {
+      setState(() {
+        selectedDistrictId = districtId;
+        selectedVillageId = null;
+
+        filteredVillages = villages
+            .where((v) => v.parentId == districtId)
+            .toList();
+      });
+    }
+
     return ChangeNotifierProvider(
       create: (_) => RegisterViewModel(),
       child: Scaffold(
@@ -86,6 +134,54 @@ class RegisterScreenState extends State<RegisterScreen> {
                     keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 16.0),
+                  SearchableDropdownField(
+                    label: "Kecamatan",
+                    hint: "Pilih kecamatan",
+                    prefixIcon: Icons.location_city,
+                    data: districts,
+                    controller: districtController,
+                    validator: (value) =>
+                        selectedDistrictId == null ? 'Pilih kecamatan' : null,
+                    onSelected: (region) {
+                      setState(() {
+                        if (region == null) {
+                          selectedDistrictId = null;
+                          selectedDistrictName = null;
+                          filteredVillages = [];
+                          return;
+                        }
+
+                        selectedDistrictId = region.id;
+                        selectedDistrictName = region.name;
+
+                        // reset kelurahan
+                        selectedVillageId = null;
+                        selectedVillageName = null;
+                        villageController.clear();
+
+                        filteredVillages = villages
+                            .where((v) => v.parentId == selectedDistrictId)
+                            .toList();
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16.0),
+                  SearchableDropdownField(
+                    label: "Kelurahan / Desa",
+                    hint: "Pilih kelurahan",
+                    prefixIcon: Icons.home,
+                    data: filteredVillages,
+                    controller: villageController,
+                    enabled: selectedDistrictId != null,
+                    validator: (value) =>
+                        selectedVillageName == null ? 'Pilih kelurahan' : null,
+                    onSelected: (region) {
+                      setState(() {
+                        selectedVillageName = region?.name;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16.0),
                   // Name Textfield
                   AppTextField(
                     controller: nameController,
@@ -103,10 +199,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 5.0),
                   Text(
                     "Nama Usaha tidak dapat diganti, pastikan sudah benar",
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontSize: 12,
-                    ),  
+                    style: TextStyle(color: Colors.red, fontSize: 12),
                   ),
                   const SizedBox(height: 10.0),
                   // phone number Textfield
