@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -37,6 +38,36 @@ class ApiClient {
       headers: await _headers(),
       body: jsonEncode(body),
     );
+  }
+
+  static Future<http.Response> multipart(
+    String endpoint, {
+    Map<String, String>? fields,
+    File? file,
+    String fileField = 'photo',
+  }) async {
+    const storage = FlutterSecureStorage();
+    final token = await storage.read(key: 'token');
+
+    final uri = Uri.parse('$baseUrl$endpoint');
+    final request = http.MultipartRequest('PUT', uri);
+
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    if (fields != null) {
+      request.fields.addAll(fields);
+    }
+
+    if (file != null) {
+      request.files.add(
+        await http.MultipartFile.fromPath(fileField, file.path),
+      );
+    }
+
+    final streamed = await request.send();
+    return await http.Response.fromStream(streamed);
   }
 
   static Future<http.Response> delete(String endpoint) async {
