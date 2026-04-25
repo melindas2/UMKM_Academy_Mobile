@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/model/wilayah_model.dart';
 import 'package:umkm_academy/services/wilayah_service.dart';
@@ -16,6 +18,7 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _nameController = TextEditingController();
+  final _usahaNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _nibController = TextEditingController();
@@ -33,6 +36,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String _currentPhone = '';
   String _currentNib = '';
   String? _currentProfilePicture;
+
+  File? _selectedImage;
 
   @override
   void initState() {
@@ -53,61 +58,79 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final user = vm.user;
 
       setState(() {
-  districts = d;
-  villages = v;
+        districts = d;
+        villages = v;
 
-  if (user != null) {
-    _nameController.text = user.name;
-    _emailController.text = user.email;
-    _phoneController.text = user.phoneNumber;
-    _nibController.text = user.nib;
+        if (user != null) {
+          _nameController.text = user.name;
+          _usahaNameController.text = user.namaUsaha ?? '';
+          _emailController.text = user.email;
+          _phoneController.text = user.phoneNumber;
+          _nibController.text = user.nib;
 
-    // ADD THESE — sync the _current fields too
-    _currentName = user.name;
-    _currentEmail = user.email;
-    _currentPhone = user.phoneNumber;
-    _currentNib = user.nib;
-    _currentProfilePicture = user.profilePicture;
+          // ADD THESE — sync the _current fields too
+          _currentName = user.name;
+          _currentEmail = user.email;
+          _currentPhone = user.phoneNumber;
+          _currentNib = user.nib;
+          _currentProfilePicture = user.profilePicture;
 
-    final districtId = int.tryParse(user.kecamatanId ?? '');
-    final villageId = int.tryParse(user.kelurahanId ?? '');
+          final districtId = int.tryParse(user.kecamatanId ?? '');
+          final villageId = int.tryParse(user.kelurahanId ?? '');
 
-    // DEBUG — add temporarily
-    debugPrint('districtId from user: $districtId');
-    debugPrint('all district IDs: ${d.map((x) => x.id).take(5).toList()}');
+          // DEBUG — add temporarily
+          debugPrint('districtId from user: $districtId');
+          debugPrint(
+            'all district IDs: ${d.map((x) => x.id).take(5).toList()}',
+          );
 
-    selectedDistrict = districts.firstWhere(
-      (d) => d.id == districtId,
-      orElse: () => Region(id: -1, name: '', parentId: -1),
-    );
+          selectedDistrict = districts.firstWhere(
+            (d) => d.id == districtId,
+            orElse: () => Region(id: -1, name: '', parentId: -1),
+          );
 
-    if (selectedDistrict!.id == -1) {
-      selectedDistrict = null;
-    } else {
-      _districtController.text = selectedDistrict!.name;
-    }
+          if (selectedDistrict!.id == -1) {
+            selectedDistrict = null;
+          } else {
+            _districtController.text = selectedDistrict!.name;
+          }
 
-    if (selectedDistrict != null) {
-      filteredVillages = villages
-          .where((v) => v.parentId == selectedDistrict!.id)
-          .toList();
+          if (selectedDistrict != null) {
+            filteredVillages = villages
+                .where((v) => v.parentId == selectedDistrict!.id)
+                .toList();
 
-      // DEBUG
-      debugPrint('filteredVillages count: ${filteredVillages.length}');
-    }
+            // DEBUG
+            debugPrint('filteredVillages count: ${filteredVillages.length}');
+          }
 
-    selectedVillage = filteredVillages.firstWhere(
-      (v) => v.id == villageId,
-      orElse: () => Region(id: -1, name: '', parentId: -1),
-    );
+          selectedVillage = filteredVillages.firstWhere(
+            (v) => v.id == villageId,
+            orElse: () => Region(id: -1, name: '', parentId: -1),
+          );
 
-    if (selectedVillage!.id == -1) {
-      selectedVillage = null;
-    } else {
-      _villageController.text = selectedVillage!.name;
-    }
+          if (selectedVillage!.id == -1) {
+            selectedVillage = null;
+          } else {
+            _villageController.text = selectedVillage!.name;
+          }
+        }
+      });
+    });
   }
-});
+
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+
+    final pickedFile = await picker.pickImage(
+      source: ImageSource.gallery, // or ImageSource.camera
+      imageQuality: 80,
+    );
+
+    if (pickedFile == null) return;
+
+    setState(() {
+      _selectedImage = File(pickedFile.path);
     });
   }
 
@@ -189,14 +212,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       CircleAvatar(
                         radius: 47,
                         backgroundColor: AppColors.secondary,
-                        backgroundImage:
-                            (_currentProfilePicture != null &&
-                                _currentProfilePicture!.isNotEmpty)
+                        backgroundImage: _selectedImage != null
+                            ? FileImage(_selectedImage!)
+                            : (_currentProfilePicture != null &&
+                                  _currentProfilePicture!.isNotEmpty)
                             ? NetworkImage(_currentProfilePicture!)
                             : null,
                         child:
-                            (_currentProfilePicture == null ||
-                                _currentProfilePicture!.isEmpty)
+                            (_selectedImage == null &&
+                                (_currentProfilePicture == null ||
+                                    _currentProfilePicture!.isEmpty))
                             ? Text(
                                 _getInitials(_currentName),
                                 style: const TextStyle(
@@ -211,9 +236,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         bottom: 0,
                         right: 0,
                         child: GestureDetector(
-                          onTap: () {
-                            // TODO: pick image
-                          },
+                          onTap: _pickImage,
                           child: Container(
                             width: 26,
                             height: 26,
@@ -254,21 +277,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     data: districts,
                     controller: _districtController,
                     onSelected: (region) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!mounted) return;
 
-    setState(() {
-      selectedDistrict = region;
+                        setState(() {
+                          selectedDistrict = region;
 
-      selectedVillage = null;
-      _villageController.clear();
+                          selectedVillage = null;
+                          _villageController.clear();
 
-      filteredVillages = villages
-          .where((v) => v.parentId == region?.id)
-          .toList();
-    });
-  });
-},
+                          filteredVillages = villages
+                              .where((v) => v.parentId == region?.id)
+                              .toList();
+                        });
+                      });
+                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -280,19 +303,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     controller: _villageController,
                     enabled: selectedDistrict != null,
                     onSelected: (region) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!mounted) return;
 
-    setState(() {
-      selectedVillage = region;
-    });
-  });
-},
+                        setState(() {
+                          selectedVillage = region;
+                        });
+                      });
+                    },
                   ),
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _nameController,
                     label: 'Nama lengkap',
+                    hint: _currentName.isNotEmpty
+                        ? _currentName
+                        : 'Masukkan nama Anda',
+                    prefixIcon: Icons.person_outline_rounded,
+                    keyboardType: TextInputType.name,
+                    validator: (val) => (val == null || val.isEmpty)
+                        ? 'Nama tidak boleh kosong'
+                        : null,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  AppTextField(
+                    controller: _usahaNameController,
+                    label: 'Nama Usaha',
                     hint: _currentName.isNotEmpty
                         ? _currentName
                         : 'Masukkan nama Anda',
@@ -405,10 +443,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       kelurahan_id: selectedVillage?.id.toString(),
       kelurahan: selectedVillage?.name,
       name: _nameController.text,
+      nameUsaha: _usahaNameController.text,
       email: _emailController.text,
       phone: _phoneController.text,
       nib: _nibController.text,
-      // you can add photo later
+      photoFile: _selectedImage,
     );
 
     if (!mounted) return;

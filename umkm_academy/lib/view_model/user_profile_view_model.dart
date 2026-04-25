@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import '../model/user_profile_model.dart';
 import '../services/user_profile_service.dart';
@@ -46,6 +48,7 @@ class UserProfileViewModel extends ChangeNotifier {
 
   Future<bool> updateProfile({
     String? name,
+    String? nameUsaha,
     String? email,
     String? photoUrl,
     String? nib,
@@ -54,31 +57,36 @@ class UserProfileViewModel extends ChangeNotifier {
     String? kecamatan,
     String? kelurahan_id,
     String? kelurahan,
+    File? photoFile,
   }) async {
     _isLoading = true;
+    _error = null;
     notifyListeners();
 
     try {
       final updatedUser = await UserProfileService.updateProfile(
         name: name,
+        nameUsaha: nameUsaha,
         email: email,
-        photoUrl: photoUrl,
+        //photoUrl: photoUrl,
         nib: nib,
         phone: phone,
         kecamatan_id: kecamatan_id,
         kecamatan: kecamatan,
         kelurahan_id: kelurahan_id,
         kelurahan: kelurahan,
+        photoFile: photoFile,
       );
 
       // Update local state
       _user = UserProfileModel(
         nib: _user?.nib ?? "",
         name: updatedUser['name'],
+        namaUsaha: updatedUser['nama_usaha'] ?? _user?.namaUsaha,
         email: updatedUser['email'],
         phoneNumber: _user?.phoneNumber ?? "",
         level: _user?.level,
-        profilePicture: updatedUser['photoUrl'],
+        profilePicture: updatedUser['photoUrl'] ?? _user?.profilePicture,
         totalPassed: _user?.totalPassed,
         kecamatanId:
             updatedUser['kecamatan_id']?.toString() ?? _user?.kecamatanId,

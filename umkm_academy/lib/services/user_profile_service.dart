@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:umkm_academy/model/user_profile_model.dart';
@@ -25,42 +26,48 @@ class UserProfileService {
 
   static Future<Map<String, dynamic>> updateProfile({
     String? name,
+    String? nameUsaha,
     String? email,
-    String? photoUrl,
     String? nib,
     String? phone,
     String? kecamatan_id,
     String? kecamatan,
     String? kelurahan_id,
     String? kelurahan,
+    File? photoFile,
   }) async {
-    final response = await ApiClient.put('/studentUpdateProfile', {
+    final fields = <String, String>{
       if (name != null) 'name': name,
+      if (nameUsaha != null) 'nama_usaha': nameUsaha,
       if (email != null) 'email': email,
-      if (photoUrl != null) 'photoUrl': photoUrl,
       if (nib != null) 'nib': nib,
       if (phone != null) 'phone': phone,
       if (kecamatan_id != null) 'kecamatan_id': kecamatan_id,
       if (kecamatan != null) 'kecamatan': kecamatan,
-      if (kelurahan_id != null) 'kelurahan_id': kelurahan_id, 
+      if (kelurahan_id != null) 'kelurahan_id': kelurahan_id,
       if (kelurahan != null) 'kelurahan': kelurahan,
-    });
+    };
 
+    final response = await ApiClient.multipart(
+      '/studentUpdateProfile',
+      fields: fields,
+      file: photoFile,
+    );
+    print('status: ${response.statusCode}');
+    print('body: ${response.body}');
     if (response.statusCode != 200) {
       final body = jsonDecode(response.body);
       throw Exception(body['message'] ?? 'Update failed');
     }
 
     final body = jsonDecode(response.body);
-
     const storage = FlutterSecureStorage();
-    if (name != null) {
+
+    if (name != null)
       await storage.write(key: 'userName', value: body['user']['name']);
-    }
-    if (email != null) {
+    if (email != null)
       await storage.write(key: 'userEmail', value: body['user']['email']);
-    }
-    if (photoUrl != null) {
+    if (photoFile != null) {
       await storage.write(
         key: 'photoUrl',
         value: body['user']['photoUrl'] ?? '',
