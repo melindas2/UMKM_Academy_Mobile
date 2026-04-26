@@ -21,10 +21,11 @@ class BottomNavBarState extends State<BottomNavBar> {
     HomeScreen(),
     CourseListScreen(),
     SeminarListScreen(),
-    ChangeNotifierProvider(
+    /* ChangeNotifierProvider(
     create: (_) => UserProfileViewModel()..fetchUserProfile(),
     child: ProfileScreen(),
-  ),
+  ), */
+  ProfileScreen(),
   ];
   Widget buildSvgIcon(String path, Color color) {
     return SvgPicture.asset(path, width: 24, height: 24, color: color);
@@ -33,7 +34,10 @@ class BottomNavBarState extends State<BottomNavBar> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: pages[_currentIndex],
+      body: IndexedStack(
+  index: _currentIndex,
+  children: pages,
+),
       bottomNavigationBar: Container(
         // 1. Add the top border
         decoration: BoxDecoration(
