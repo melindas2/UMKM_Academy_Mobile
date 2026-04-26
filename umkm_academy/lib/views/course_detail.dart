@@ -24,12 +24,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     _enrollmentVm = EnrollmentViewModel();
     // Check enrollment status when screen loads
     _enrollmentVm.checkEnrollment(widget.courseId);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    /* WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<CourseViewModel>(
         context,
         listen: false,
       ).fetchCourseById(widget.courseId);
-    });
+    }); */
   }
 
   void _handleMulaiBelajar(BuildContext context, String courseId) async {

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:provider/provider.dart';
+import 'package:umkm_academy/view_model/course_view_model.dart';
+import 'package:umkm_academy/view_model/seminar_view_model.dart';
+import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/views/login_screen.dart';
 import 'package:umkm_academy/widgets/bottom_navbar.dart';
 import 'package:umkm_academy/services/api_client.dart';
@@ -37,7 +41,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
   Future<void> checkLogin() async {
     await Future.delayed(const Duration(milliseconds: 100));
-    const storage = FlutterSecureStorage();      
+    const storage = FlutterSecureStorage();
     //final prefs = await SharedPreferences.getInstance();
     final savedToken = await storage.read(key: 'token');
 
@@ -57,7 +61,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         isLoading = false;
       });
     } else {
-      await storage.delete(key: 'token');    
+      await storage.delete(key: 'token');
       setState(() {
         token = null;
         isLoading = false;
@@ -72,7 +76,20 @@ class _AuthWrapperState extends State<AuthWrapper> {
     }
 
     if (token != null) {
-      return const BottomNavBar();
+      return MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => UserProfileViewModel()..fetchUserProfile(),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => CourseViewModel()..fetchCoursesHistory(),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => SeminarViewModel()..getSeminarHistory(),
+          ),
+        ],
+        child: const BottomNavBar(),
+      );
     } else {
       return const LoginScreen();
     }
