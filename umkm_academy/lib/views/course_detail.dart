@@ -32,21 +32,21 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     }); */
   }
 
-  void _handleMulaiBelajar(BuildContext context, String courseId) async {
+  void _handleMulaiBelajar(/* BuildContext context, */ String courseId) async {
     if (!_enrollmentVm.isEnrolled) {
       await _enrollmentVm.enroll(courseId);
+      if (!mounted) return;
       debugPrint(
         "=== after enroll: isEnrolled=${_enrollmentVm.isEnrolled}, error=${_enrollmentVm.error} ===",
       );
+      
       if (_enrollmentVm.error != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
+        ScaffoldMessenger.of(context,).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
         return;
       }
     }
 
-    if (!mounted) return; // ← add this
+    if (!mounted) return;
 
     debugPrint("=== navigating with courseId: $courseId ===");
     Navigator.push(
@@ -58,7 +58,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               value: Provider.of<CourseViewModel>(context, listen: false),
             ),
             ChangeNotifierProvider.value(
-              value: _enrollmentVm, // ✅ pass the local instance directly
+              value: _enrollmentVm, // pass the local instance directly
             ),
           ],
           child: ListMaterialScreen(courseId: courseId),
@@ -67,7 +67,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     );
   }
 
-  void _showUnenrollDialog(BuildContext context, String courseId) {
+  /* void _showUnenrollDialog(BuildContext context, String courseId) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -91,7 +91,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       ),
     );
   }
-
+ */
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -270,7 +270,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   //color: Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 10,
                       offset: const Offset(0, -5),
                     ),
@@ -286,7 +286,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         if (isLocked) {
                           _showPrerequisiteSheet(context, course);
                         } else {
-                          _handleMulaiBelajar(context, course.id);
+                          _handleMulaiBelajar(/* context, */ course.id);
                         }
                       },
                       buttonText: isLocked
@@ -345,7 +345,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => ChangeNotifierProvider<CourseViewModel>(
-                        create: (_) => CourseViewModel(),
+                        create: (_) => CourseViewModel()..fetchCourseById(course.prerequisiteCourseId),
                         child: CourseDetailScreen(
                           courseId: course.prerequisiteCourseId,
                         ),

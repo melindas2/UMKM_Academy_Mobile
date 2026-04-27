@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
-import 'package:umkm_academy/view_model/seminar_view_model.dart';
 import 'package:umkm_academy/views/course_detail.dart';
-import 'package:umkm_academy/views/seminar_detail.dart';
 import 'package:umkm_academy/widgets/course_history_card.dart';
 import 'package:umkm_academy/widgets/filter_tab.dart';
 
@@ -16,7 +14,7 @@ class CourseHistoryScreen extends StatefulWidget {
 }
 
 class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
-  List<bool> _selectedStatus = [true, false];
+  final List<bool> _selectedStatus = [true, false];
 
   void _handleTabChange(int index) {
     setState(() {
@@ -30,6 +28,7 @@ class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
   void initState() {
     super.initState();
     Future.microtask(() {
+      if (!mounted) return;
       Provider.of<CourseViewModel>(
         context,
         listen: false,
@@ -119,7 +118,14 @@ class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
                                 );
                               },
                               onDelete: () async {
-                                final confirm = await showDialog(
+                                final vm = Provider.of<CourseViewModel>(
+                                  context,
+                                  listen: false,
+                                );
+                                final messenger = ScaffoldMessenger.of(context);
+                                final navigator = Navigator.of(context);
+
+                                final confirm = await showDialog<bool>(
                                   context: context,
                                   builder: (_) => AlertDialog(
                                     title: const Text("Hapus Riwayat"),
@@ -128,13 +134,11 @@ class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
                                     ),
                                     actions: [
                                       TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(context, false),
+                                        onPressed: () => navigator.pop(false),
                                         child: const Text("Batal"),
                                       ),
                                       TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(context, true),
+                                        onPressed: () => navigator.pop(true),
                                         child: const Text(
                                           "Hapus",
                                           style: TextStyle(color: Colors.red),
@@ -144,26 +148,26 @@ class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
                                   ),
                                 );
 
-                                if (confirm == true) {
-                                  final success =
-                                      await Provider.of<CourseViewModel>(
-                                        context,
-                                        listen: false,
-                                      ).unenrollCourse(course.id);
+                                if (confirm != true) return;
 
-                                  if (success) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Riwayat kursus dihapus"),
-                                      ),
-                                    );
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Gagal menghapus"),
-                                      ),
-                                    );
-                                  }
+                                final success = await vm.unenrollCourse(
+                                  course.id,
+                                );
+
+                                if (!mounted) return;
+
+                                if (success) {
+                                  messenger.showSnackBar(
+                                    const SnackBar(
+                                      content: Text("Riwayat kursus dihapus"),
+                                    ),
+                                  );
+                                } else {
+                                  messenger.showSnackBar(
+                                    const SnackBar(
+                                      content: Text("Gagal menghapus"),
+                                    ),
+                                  );
                                 }
                               },
                             );

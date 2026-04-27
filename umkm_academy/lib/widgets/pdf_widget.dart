@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
@@ -41,18 +40,18 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
     try {
       final dir = await getTemporaryDirectory();
       final filePath = '${dir.path}/temp.pdf';
-      print("Downloading PDF from: ${widget.url}");
+      ///print("Downloading PDF from: ${widget.url}");
       await Dio().download(widget.url, filePath);
-      print("PDF downloaded to: $filePath");
-      final file = File(filePath);
-      print("File exists: ${file.existsSync()}");
-      print("File size: ${file.lengthSync()} bytes");
+      ///print("PDF downloaded to: $filePath");
+      ///final file = File(filePath);
+      /* print("File exists: ${file.existsSync()}");
+      print("File size: ${file.lengthSync()} bytes"); */
       setState(() {
         localPath = filePath;
         isLoading = false;
       });
     } catch (e) {
-      print("PDF download error: $e");
+      ///print("PDF download error: $e");
       setState(() {
         error = e.toString();
         isLoading = false;
@@ -62,7 +61,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
 
   void _zoomIn() {
     final current = _transformController.value.clone();
-    current.scale(1.25, 1.25);
+    current.scaleByDouble(1.25, 1.25, 1.0, 1.0);
     _transformController.value = current;
   }
 
@@ -71,7 +70,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
     // Prevent zooming out below 1x (original size)
     final double currentScale = current.getMaxScaleOnAxis();
     if (currentScale <= 1.0) return;
-    current.scale(0.8, 0.8);
+    current.scaleByDouble(0.8, 0.8, 1.0, 1.0);
     _transformController.value = current;
   }
 
@@ -143,7 +142,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.6),
+                  color: Colors.black.withValues(alpha:0.6),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(

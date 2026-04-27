@@ -41,7 +41,7 @@ class RaporNilaiCard extends StatelessWidget {
         ),
         CircleAvatar(
           backgroundColor: isPassed ? Colors.green : Colors.red,
-          child: Text("$score", style: const TextStyle(color: Colors.white)),
+          child: Text(score, style: const TextStyle(color: Colors.white)),
         ),
       ],
     ),

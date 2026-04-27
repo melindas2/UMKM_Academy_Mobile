@@ -28,8 +28,8 @@ class SeminarService {
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch seminar");
-      print("STATUS: ${response.statusCode}");
-      print("BODY: ${response.body}");
+      /* print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}"); */
     }
 
     final body = jsonDecode(response.body);
@@ -67,10 +67,10 @@ class SeminarService {
     final response = await ApiClient.delete(
       '/studentSeminarHistory/$seminarId',
     );
-    print(
+    /* print(
       'unenroll status: ${response.statusCode}',
     ); // ← what does it actually return?
-    print('unenroll body: ${response.body}');
+    print('unenroll body: ${response.body}'); */
     if (response.statusCode != 200) {
       final body = jsonDecode(response.body);
       throw Exception(body['message'] ?? 'Failed to unenroll');

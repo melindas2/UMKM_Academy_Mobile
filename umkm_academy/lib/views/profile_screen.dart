@@ -36,7 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _logout(BuildContext context) async {
     const storage = FlutterSecureStorage();
     await storage.delete(key: 'token');
-    if (!mounted) return;
+    if (!context.mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -142,19 +142,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => ChangeNotifierProvider(
-                                      create: (_) =>
-                                          UserProfileViewModel()
-                                            ..fetchUserProfile(),
-                                      child: const EditProfileScreen(),
-                                    ),
+                                    builder: (_) =>
+                                        ChangeNotifierProvider.value(
+                                          value: context
+                                              .read<UserProfileViewModel>(),
+                                          child: const EditProfileScreen(),
+                                        ),
                                   ),
-                                ).then((_) {
-                                  // Refresh profile when returning
-                                  context
-                                      .read<UserProfileViewModel>()
-                                      .fetchUserProfile();
-                                });
+                                );
                               },
                             ),
                             _MenuItem(
@@ -166,19 +161,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => ChangeNotifierProvider(
-                                      create: (_) =>
-                                          UserProfileViewModel()
-                                            ..fetchIncome(),
-                                      child: const EditPenghasilanScreen(),
-                                    ),
+                                    builder: (_) =>
+                                        ChangeNotifierProvider.value(
+                                          value: context
+                                              .read<UserProfileViewModel>(),
+                                          child: const EditPenghasilanScreen(),
+                                        ),
                                   ),
-                                ).then((_) {
-                                  // Refresh profile when returning
-                                  context
-                                      .read<UserProfileViewModel>()
-                                      .fetchIncome();
-                                });
+                                );
                               },
                             ),
                             _MenuItem(
@@ -188,6 +178,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               label: 'Ubah Password',
                               onTap: () {
                                 Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        ChangeNotifierProvider.value(
+                                          value: context
+                                              .read<UserProfileViewModel>(),
+                                          child: const EditPasswordScreen(),
+                                        ),
+                                  ),
+                                );
+                                /* Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => ChangeNotifierProvider(
@@ -202,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   context
                                       .read<UserProfileViewModel>()
                                       .fetchUserProfile();
-                                });
+                                }); */
                               },
                             ),
                             _MenuItem(

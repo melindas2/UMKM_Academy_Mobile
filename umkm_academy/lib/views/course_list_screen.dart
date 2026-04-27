@@ -147,7 +147,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                           imageUrl: course.image,
                           text1: course.name,
                           text2:
-                              "${course.institutionName ?? "Nama Instansi Tidak Tersedia"}",
+                              course.institutionName ?? "Nama Instansi Tidak Tersedia",
                           text3: course.category ?? "Non-kategori",
                           onTap: () {
                             Navigator.push(

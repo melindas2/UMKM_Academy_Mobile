@@ -16,8 +16,8 @@ class CommentService {
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch comments");
-      print("STATUS: ${response.statusCode}");
-      print("BODY: ${response.body}");
+      /* print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}"); */
     }
 
     final body = jsonDecode(response.body);
@@ -35,7 +35,7 @@ class CommentService {
   }) async {
     const storage = FlutterSecureStorage();
     final userId = await storage.read(key: 'userId');
-    print("DEBUG userId: $userId"); // ← add this
+    //print("DEBUG userId: $userId"); // ← add this
     //print("DEBUG all keys: ${prefs.getKeys()}");
     final response = await ApiClient.post("/studentPostComments", {
       'courseId': courseId,
@@ -46,8 +46,8 @@ class CommentService {
     });
 
     if (response.statusCode != 200) {
-      print("STATUS: ${response.statusCode}");
-      print("BODY: ${response.body}");
+      /* print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}"); */
       throw Exception("Failed to fetch comments");
     }
     final body = jsonDecode(response.body);
@@ -89,10 +89,10 @@ class CommentService {
       );
 
       if (response.statusCode != 200) {
-  print("STATUS: ${response.statusCode}");
-  print("BODY: ${response.body}");
-  throw Exception("Failed to load replies");
-}
+        /* print("STATUS: ${response.statusCode}");
+        print("BODY: ${response.body}"); */
+        throw Exception("Failed to load replies");
+      }
 
       final body = jsonDecode(response.body);
       final List data = body['data'];

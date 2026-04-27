@@ -53,9 +53,9 @@ class UserProfileViewModel extends ChangeNotifier {
     String? photoUrl,
     String? nib,
     String? phone,
-    String? kecamatan_id,
+    String? kecamatanId,
     String? kecamatan,
-    String? kelurahan_id,
+    String? kelurahanId,
     String? kelurahan,
     File? photoFile,
   }) async {
@@ -71,9 +71,9 @@ class UserProfileViewModel extends ChangeNotifier {
         //photoUrl: photoUrl,
         nib: nib,
         phone: phone,
-        kecamatan_id: kecamatan_id,
+        kecamatanId: kecamatanId,
         kecamatan: kecamatan,
-        kelurahan_id: kelurahan_id,
+        kelurahanId: kelurahanId,
         kelurahan: kelurahan,
         photoFile: photoFile,
       );

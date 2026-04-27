@@ -79,7 +79,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
       return MultiProvider(
         providers: [
           ChangeNotifierProvider(
-            create: (_) => UserProfileViewModel()..fetchUserProfile(),
+            create: (_) => UserProfileViewModel()/* ..fetchUserProfile(), */
           ),
           ChangeNotifierProvider(
             create: (_) => CourseViewModel()..fetchCoursesHistory(),

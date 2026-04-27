@@ -23,8 +23,8 @@ class CourseService {
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch course");
-      print("STATUS: ${response.statusCode}");
-      print("BODY: ${response.body}");
+      /* print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}"); */
     }
 
     final body = jsonDecode(response.body);
@@ -42,8 +42,8 @@ class CourseService {
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch course");
-      print("STATUS: ${response.statusCode}");
-      print("BODY: ${response.body}");
+      /* print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}"); */
     }
 
     final body = jsonDecode(response.body);

@@ -97,7 +97,7 @@ class CommentViewModel extends ChangeNotifier {
   }
 
   Future<void> fetchMoreReplies(String parentCommentId) async {
-    print("Fetching more replies for: $parentCommentId");
+    ///print("Fetching more replies for: $parentCommentId");
     int index = _comments.indexWhere((c) => c.id == parentCommentId);
     if (index == -1) return;
 

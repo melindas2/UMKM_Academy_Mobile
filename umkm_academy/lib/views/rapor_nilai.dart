@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
-import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 
 class RaporNilaiScreen extends StatefulWidget {
   const RaporNilaiScreen({super.key});
@@ -79,13 +78,13 @@ class _RaporNilaiState extends State<RaporNilaiScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
         border: Border.all(
-          color: isPassed ? Colors.green.withOpacity(0.3) : Colors.red.withOpacity(0.3),
+          color: isPassed ? Colors.green.withValues(alpha:0.3) : Colors.red.withValues(alpha:0.3),
           width: 1.5,
         ),
       ),

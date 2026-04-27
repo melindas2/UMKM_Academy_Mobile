@@ -88,7 +88,7 @@ class SeminarViewModel extends ChangeNotifier {
     }
   } 
 
-  bool _isEnrollingLoading = false;
+  //bool _isEnrollingLoading = false;
   bool isEnrolled = false;
   String? _enrollError;
   String? get enrollError => _enrollError;
@@ -109,15 +109,15 @@ class SeminarViewModel extends ChangeNotifier {
 
   Future<bool> unenrollSeminar(String seminarId) async {
   try {
-    print('Unenrolling seminarId: $seminarId');
+    //print('Unenrolling seminarId: $seminarId');
     await SeminarService.unenrollSeminar(seminarId);
-     print('Unenroll success');
+     //print('Unenroll success');
     _seminars.removeWhere((s) => s.seminarId == seminarId);
     notifyListeners();
 
     return true;
   } catch (e) {
-    print('Unenroll error: $e');
+    //print('Unenroll error: $e');
     _error = e.toString();
     notifyListeners();
     return false;

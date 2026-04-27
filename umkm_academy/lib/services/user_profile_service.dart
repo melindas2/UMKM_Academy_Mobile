@@ -12,8 +12,8 @@ class UserProfileService {
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch course");
-      print("STATUS: ${response.statusCode}");
-      print("BODY: ${response.body}");
+      /* print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}"); */
     }
 
     final body = jsonDecode(response.body);
@@ -30,9 +30,9 @@ class UserProfileService {
     String? email,
     String? nib,
     String? phone,
-    String? kecamatan_id,
+    String? kecamatanId,
     String? kecamatan,
-    String? kelurahan_id,
+    String? kelurahanId,
     String? kelurahan,
     File? photoFile,
   }) async {
@@ -42,9 +42,9 @@ class UserProfileService {
       if (email != null) 'email': email,
       if (nib != null) 'nib': nib,
       if (phone != null) 'phone': phone,
-      if (kecamatan_id != null) 'kecamatan_id': kecamatan_id,
+      if (kecamatanId != null) 'kecamatan_id': kecamatanId,
       if (kecamatan != null) 'kecamatan': kecamatan,
-      if (kelurahan_id != null) 'kelurahan_id': kelurahan_id,
+      if (kelurahanId != null) 'kelurahan_id': kelurahanId,
       if (kelurahan != null) 'kelurahan': kelurahan,
     };
 
@@ -53,8 +53,8 @@ class UserProfileService {
       fields: fields,
       file: photoFile,
     );
-    print('status: ${response.statusCode}');
-    print('body: ${response.body}');
+    /* print('status: ${response.statusCode}');
+    print('body: ${response.body}'); */
     if (response.statusCode != 200) {
       final body = jsonDecode(response.body);
       throw Exception(body['message'] ?? 'Update failed');
@@ -63,10 +63,12 @@ class UserProfileService {
     final body = jsonDecode(response.body);
     const storage = FlutterSecureStorage();
 
-    if (name != null)
+    if (name != null) {
       await storage.write(key: 'userName', value: body['user']['name']);
-    if (email != null)
+    }
+    if (email != null) {
       await storage.write(key: 'userEmail', value: body['user']['email']);
+    }
     if (photoFile != null) {
       await storage.write(
         key: 'photoUrl',
