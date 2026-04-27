@@ -23,8 +23,8 @@ class ProgressService {
     final response = await ApiClient.get(
       '/studentGetProgress/$courseId',
     );
-    print("getCompletedMaterials status: ${response.statusCode}");
-    print("getCompletedMaterials body: ${response.body}");
+    /* print("getCompletedMaterials status: ${response.statusCode}");
+    print("getCompletedMaterials body: ${response.body}"); */
     if (response.statusCode != 200) return [];
     final body = jsonDecode(response.body);
     final List data = body['data'];

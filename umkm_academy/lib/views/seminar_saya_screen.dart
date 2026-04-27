@@ -14,7 +14,7 @@ class SeminarSayaScreen extends StatefulWidget {
 }
 
 class _SeminarSayaScreenState extends State<SeminarSayaScreen> {
-  List<bool> _selectedStatus = [true, false];
+  final List<bool> _selectedStatus = [true, false];
 
   void _handleTabChange(int index) {
     setState(() {
@@ -28,6 +28,7 @@ class _SeminarSayaScreenState extends State<SeminarSayaScreen> {
   void initState() {
     super.initState();
     Future.microtask(() {
+      if (!mounted) return;
       Provider.of<SeminarViewModel>(context, listen: false).getSeminarHistory();
     });
   }
@@ -144,6 +145,8 @@ class _SeminarSayaScreenState extends State<SeminarSayaScreen> {
                                   final success = await vm.unenrollSeminar(
                                     seminar.seminarId,
                                   );
+
+                                  if (!context.mounted) return;
 
                                   if (success) {
                                     ScaffoldMessenger.of(context).showSnackBar(

@@ -53,8 +53,8 @@ class AssessmentViewModel extends ChangeNotifier {
 
   Future<void> submitAssessment(String courseId, String courseName) async {
     if (assessment == null) return;
-    print("Submitting assessment: ${assessment!.id}");
-    print("answers: $answers");
+    /* print("Submitting assessment: ${assessment!.id}");
+    print("answers: $answers"); */
     isLoading = true;
     notifyListeners();
     try {
@@ -64,12 +64,12 @@ class AssessmentViewModel extends ChangeNotifier {
         assessmentId: assessment!.id,
         answers: answers,
       );
-      print("Submit result: $result");
+      ///print("Submit result: $result");
       score = result['score'];
       pass = result['pass'];
       isSubmitted = true;
     } catch (e) {
-      print("Submit error: $e");
+      ///print("Submit error: $e");
       error = e.toString();
     } finally {
       isLoading = false;

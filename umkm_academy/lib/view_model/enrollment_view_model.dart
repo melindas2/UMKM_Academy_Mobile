@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:umkm_academy/services/progress_service.dart';
 import '../services/enrollment_service.dart';
 
 class EnrollmentViewModel extends ChangeNotifier {
@@ -35,15 +34,17 @@ class EnrollmentViewModel extends ChangeNotifier {
   }
 
   // unenroll from course
-  Future<void> unenroll(BuildContext context, String courseId) async {
+  /* Future<void> unenroll(BuildContext context, String courseId) async {
     isLoading = true;
     notifyListeners();
     try {
       await EnrollmentService.unenrollCourse(courseId);
       isEnrolled = false;
+      
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Berhasil keluar dari kursus")),
       );
+      
     } catch (e) {
       error = e.toString();
       ScaffoldMessenger.of(
@@ -53,7 +54,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
-  }
+  } */
 
   bool _isPassed = false;
   String? _certificateUrl;

@@ -44,6 +44,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
 
     Future.microtask(() async {
+      if (!mounted) return;
       final vm = context.read<UserProfileViewModel>();
 
       if (vm.user == null) {
@@ -186,7 +187,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (vm.error != null) {
             return Center(child: Text(vm.error!));
           }
-
+/* 
           final user = vm.user;
 
           // Build initials for avatar
@@ -198,7 +199,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     .take(2)
                     .join()
                     .toUpperCase()
-              : '?';
+              : '?'; */
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -352,8 +353,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     prefixIcon: Icons.mail_outline_rounded,
                     keyboardType: TextInputType.emailAddress,
                     validator: (val) {
-                      if (val == null || val.isEmpty)
+                      if (val == null || val.isEmpty) {
                         return 'Email tidak boleh kosong';
+                      }
                       if (!val.contains('@')) return 'Format email tidak valid';
                       return null;
                     },
@@ -438,9 +440,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final vm = context.read<UserProfileViewModel>();
 
     final success = await vm.updateProfile(
-      kecamatan_id: selectedDistrict?.id.toString(),
+      kecamatanId: selectedDistrict?.id.toString(),
       kecamatan: selectedDistrict?.name,
-      kelurahan_id: selectedVillage?.id.toString(),
+      kelurahanId: selectedVillage?.id.toString(),
       kelurahan: selectedVillage?.name,
       name: _nameController.text,
       nameUsaha: _usahaNameController.text,

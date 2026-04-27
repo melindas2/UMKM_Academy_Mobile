@@ -45,10 +45,12 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
     if (!mounted) return;
 
     if (success) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Berhasil mendaftar seminar!")),
       );
     } else {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(vm.error ?? "Gagal mendaftar seminar.")),
       );
@@ -60,7 +62,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Detail Seminar"),
+        title: const Text("Detail Seminar", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<SeminarViewModel>(
@@ -80,7 +82,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
             return const Center(child: Text("Seminar tidak ditemukan"));
           }
 
-          final bool isEnrolled = seminar.isEnrolled ?? false;
+          //final bool isEnrolled = seminar.isEnrolled ?? false;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -199,7 +201,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, -5),
                 ),

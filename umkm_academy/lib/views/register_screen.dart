@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -44,12 +42,12 @@ class RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
   Future<void> _handleRegister(RegisterViewModel viewModel) async {
-    print('HANDLE REGISTER CALLED');
+    ///print('HANDLE REGISTER CALLED');
     if (!_formKey.currentState!.validate()) {
-      print('Form validation failed');
+      ///print('Form validation failed');
       return;
     }
-    print('CALLING API...');
+    ////print('CALLING API...');
 
     final success = await viewModel.register(
       nib: nibController.text,
@@ -101,7 +99,7 @@ class RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    void onDistrictChanged(int? districtId) {
+    /* void onDistrictChanged(int? districtId) {
       setState(() {
         selectedDistrictId = districtId;
         selectedVillageId = null;
@@ -110,7 +108,7 @@ class RegisterScreenState extends State<RegisterScreen> {
             .where((v) => v.parentId == districtId)
             .toList();
       });
-    }
+    } */
 
     return ChangeNotifierProvider(
       create: (_) => RegisterViewModel(),
@@ -121,176 +119,191 @@ class RegisterScreenState extends State<RegisterScreen> {
           backgroundColor: AppColors.primary,
         ),
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  // NIB Textfield
-                  AppTextField(
-                    controller: nibController,
-                    label: 'Nomor Induk Berusaha (NIB)',
-                    hint: 'Masukkan NIB',
-                    prefixIcon: Icons.badge,
-                    keyboardType: TextInputType.number,
-                  ),
-                  const SizedBox(height: 16.0),
-                  SearchableDropdownField(
-                    label: "Kecamatan",
-                    hint: "Pilih kecamatan",
-                    prefixIcon: Icons.location_city,
-                    data: districts,
-                    controller: districtController,
-                    validator: (value) =>
-                        selectedDistrictId == null ? 'Pilih kecamatan' : null,
-                    onSelected: (region) {
-                      setState(() {
-                        if (region == null) {
-                          selectedDistrictId = null;
-                          selectedDistrictName = null;
-                          filteredVillages = [];
-                          return;
-                        }
-
-                        selectedDistrictId = region.id;
-                        selectedDistrictName = region.name;
-
-                        // reset kelurahan
-                        selectedVillageId = null;
-                        selectedVillageName = null;
-                        villageController.clear();
-
-                        filteredVillages = villages
-                            .where((v) => v.parentId == selectedDistrictId)
-                            .toList();
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 16.0),
-                  SearchableDropdownField(
-                    label: "Kelurahan / Desa",
-                    hint: "Pilih kelurahan",
-                    prefixIcon: Icons.home,
-                    data: filteredVillages,
-                    controller: villageController,
-                    enabled: selectedDistrictId != null,
-                    validator: (value) =>
-                        selectedVillageName == null ? 'Pilih kelurahan' : null,
-                    onSelected: (region) {
-                      setState(() {
-                        selectedVillageId = region?.id; 
-                        selectedVillageName = region?.name;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 16.0),
-                  // Name Textfield
-                  AppTextField(
-                    controller: nameController,
-                    label: 'Nama Lengkap',
-                    hint: 'Masukkan nama lengkap',
-                    prefixIcon: Icons.person,
-                  ),
-                  const SizedBox(height: 16.0),
-                  AppTextField(
-                    controller: namaUsahaController,
-                    label: 'Nama Usaha',
-                    hint: 'Masukkan nama usaha',
-                    prefixIcon: Icons.store,
-                  ),
-                  const SizedBox(height: 5.0),
-                  Text(
-                    "Nama Usaha tidak dapat diganti, pastikan sudah benar",
-                    style: TextStyle(color: Colors.red, fontSize: 12),
-                  ),
-                  const SizedBox(height: 10.0),
-                  // phone number Textfield
-                  AppTextField(
-                    controller: phoneNumberController,
-                    label: 'Nomor Telepon',
-                    hint: 'Masukkan nomor telepon',
-                    prefixIcon: Icons.phone,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\+?\d*')),
-                    ],
-                  ),
-                  const SizedBox(height: 16.0),
-                  // Email Textfield
-                  AppTextField(
-                    controller: emailController,
-                    label: 'Email',
-                    hint: 'Masukkan email',
-                    prefixIcon: Icons.email,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: Validators.validateEmail,
-                  ),
-                  // Password Textfield
-                  const SizedBox(height: 16.0),
-                  AppTextField(
-                    controller: passwordController,
-                    label: 'Password',
-                    hint: 'Masukkan password',
-                    prefixIcon: Icons.lock,
-                    obscureText: _isPasswordObscured,
-                    validator: Validators.validatePassword,
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _isPasswordObscured
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _isPasswordObscured = !_isPasswordObscured;
-                        });
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 32.0),
-                  // register Button
-                  Consumer<RegisterViewModel>(
-                    builder: (context, viewModel, child) {
-                      return SizedBox(
-                        width: double.infinity,
-                        child: SubmitButton(
-                          color: AppColors.buttonColor,
-                          onTap: () {
-                            _handleRegister(viewModel);
-                          },
-                          buttonText: viewModel.isLoading
-                              ? 'Loading...'
-                              : 'Registrasi',
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        // NIB Textfield
+                        AppTextField(
+                          controller: nibController,
+                          label: 'Nomor Induk Berusaha (NIB)',
+                          hint: 'Masukkan NIB',
+                          prefixIcon: Icons.badge,
+                          keyboardType: TextInputType.number,
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 32.0),
-                  Row(
-                    spacing: 5,
-                    children: [
-                      Text("Sudah punya akun?"),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => LoginScreen(),
+                        const SizedBox(height: 16.0),
+                        SearchableDropdownField(
+                          label: "Kecamatan",
+                          hint: "Pilih kecamatan",
+                          prefixIcon: Icons.location_city,
+                          data: districts,
+                          controller: districtController,
+                          validator: (value) => selectedDistrictId == null
+                              ? 'Pilih kecamatan'
+                              : null,
+                          onSelected: (region) {
+                            setState(() {
+                              if (region == null) {
+                                selectedDistrictId = null;
+                                selectedDistrictName = null;
+                                filteredVillages = [];
+                                return;
+                              }
+
+                              selectedDistrictId = region.id;
+                              selectedDistrictName = region.name;
+
+                              // reset kelurahan
+                              selectedVillageId = null;
+                              selectedVillageName = null;
+                              villageController.clear();
+
+                              filteredVillages = villages
+                                  .where(
+                                    (v) => v.parentId == selectedDistrictId,
+                                  )
+                                  .toList();
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16.0),
+                        SearchableDropdownField(
+                          label: "Kelurahan / Desa",
+                          hint: "Pilih kelurahan",
+                          prefixIcon: Icons.home,
+                          data: filteredVillages,
+                          controller: villageController,
+                          enabled: selectedDistrictId != null,
+                          validator: (value) => selectedVillageName == null
+                              ? 'Pilih kelurahan'
+                              : null,
+                          onSelected: (region) {
+                            setState(() {
+                              selectedVillageId = region?.id;
+                              selectedVillageName = region?.name;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16.0),
+                        // Name Textfield
+                        AppTextField(
+                          controller: nameController,
+                          label: 'Nama Lengkap',
+                          hint: 'Masukkan nama lengkap',
+                          prefixIcon: Icons.person,
+                        ),
+                        const SizedBox(height: 16.0),
+                        AppTextField(
+                          controller: namaUsahaController,
+                          label: 'Nama Usaha',
+                          hint: 'Masukkan nama usaha',
+                          prefixIcon: Icons.store,
+                        ),
+                        const SizedBox(height: 5.0),
+                        Text(
+                          "Nama Usaha tidak dapat diganti, pastikan sudah benar",
+                          style: TextStyle(color: Colors.red, fontSize: 12),
+                        ),
+                        const SizedBox(height: 10.0),
+                        // phone number Textfield
+                        AppTextField(
+                          controller: phoneNumberController,
+                          label: 'Nomor Telepon',
+                          hint: 'Masukkan nomor telepon',
+                          prefixIcon: Icons.phone,
+                          keyboardType: TextInputType.phone,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'^\+?\d*'),
                             ),
-                          );
-                        },
-                        child: const Text(
-                          'Masuk di sini',
-                          style: TextStyle(
-                            color: AppColors.buttonColor,
-                            decoration: TextDecoration.underline,
+                          ],
+                        ),
+                        const SizedBox(height: 16.0),
+                        // Email Textfield
+                        AppTextField(
+                          controller: emailController,
+                          label: 'Email',
+                          hint: 'Masukkan email',
+                          prefixIcon: Icons.email,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: Validators.validateEmail,
+                        ),
+                        // Password Textfield
+                        const SizedBox(height: 16.0),
+                        AppTextField(
+                          controller: passwordController,
+                          label: 'Password',
+                          hint: 'Masukkan password',
+                          prefixIcon: Icons.lock,
+                          obscureText: _isPasswordObscured,
+                          validator: Validators.validatePassword,
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _isPasswordObscured
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _isPasswordObscured = !_isPasswordObscured;
+                              });
+                            },
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 32.0),
+                        // register Button
+                        Consumer<RegisterViewModel>(
+                          builder: (context, viewModel, child) {
+                            return SizedBox(
+                              width: double.infinity,
+                              child: SubmitButton(
+                                color: AppColors.buttonColor,
+                                onTap: () {
+                                  _handleRegister(viewModel);
+                                },
+                                buttonText: viewModel.isLoading
+                                    ? 'Loading...'
+                                    : 'Registrasi',
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 32.0),
+                        Row(
+                          spacing: 5,
+                          children: [
+                            Text("Sudah punya akun?"),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => LoginScreen(),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Masuk di sini',
+                                style: TextStyle(
+                                  color: AppColors.buttonColor,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ),

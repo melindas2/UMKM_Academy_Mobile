@@ -46,13 +46,13 @@ class CourseModel {
 
   factory CourseModel.fromJson(Map<String, dynamic> json) {
     bool? parsedPass;
-    if (json['pass'] is bool) {
-      parsedPass = json['pass'];
-    } else if (json['pass'] != null) {
+    if (json['pass_tatus'] is bool) {
+      parsedPass = json['pass_status'];
+    } else if (json['pass_status'] != null) {
       // Handles if backend accidentally sends "true" or 1
       parsedPass =
-          json['pass'].toString().toLowerCase() == 'true' ||
-          json['pass'].toString() == '1';
+          json['pass_status'].toString().toLowerCase() == 'true' ||
+          json['pass_status'].toString() == '1';
     }
     return CourseModel(
       id: json['id'] ?? '',

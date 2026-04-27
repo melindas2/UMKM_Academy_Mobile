@@ -18,9 +18,9 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
   final _confirmPasswordController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
-  String _enterCurrentPassword = '';
+  /* String _enterCurrentPassword = '';
   String _newPassword = '';
-  String _confirmPassword = '';
+  String _confirmPassword = ''; */
   
   bool _isPasswordObscured = true;
 
@@ -28,21 +28,22 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
   void initState() {
     super.initState();
     Future.microtask(() async {
+      if (!mounted) return;
       final vm = context.read<UserProfileViewModel>();
       if (vm.user == null) await vm.fetchUserProfile();
 
       final user = vm.user;
       if (user != null) {
         setState(() {
-          _enterCurrentPassword = '';
+          /* _enterCurrentPassword = '';
           _newPassword = '';
-          _confirmPassword = '';
+          _confirmPassword = ''; */
         });
       }
     });
   }
 
-  String _getInitials(String name) {
+  /* String _getInitials(String name) {
     final parts = name.trim().split(' ');
     if (parts.length >= 2) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
@@ -50,7 +51,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
       return parts[0][0].toUpperCase();
     }
     return '?';
-  }
+  } */
 
   @override
   void dispose() {
@@ -78,7 +79,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
             return Center(child: Text(vm.error!));
           }
 
-          final user = vm.user;
+          /* final user = vm.user;
 
           // Build initials for avatar
           final initials = user != null && user.name.isNotEmpty
@@ -89,7 +90,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     .take(2)
                     .join()
                     .toUpperCase()
-              : '?';
+              : '?'; */
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -130,10 +131,12 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     obscureText: true,
                     keyboardType: TextInputType.name,
                     validator: (val) {
-                      if (val == null || val.isEmpty)
+                      if (val == null || val.isEmpty) {
                         return 'Kata sandi baru tidak boleh kosong';
-                      if (val.length < 6)
+                      }
+                      if (val.length < 6) {
                         return 'Kata sandi harus minimal 6 karakter';
+                      }
                       return null;
                     },
                   ),
@@ -148,10 +151,12 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     obscureText: true,
                     keyboardType: TextInputType.name,
                     validator: (val) {
-                      if (val == null || val.isEmpty)
+                      if (val == null || val.isEmpty) {
                         return 'Konfirmasi kata sandi tidak boleh kosong';
-                      if (val != _newPasswordController.text)
+                      }
+                      if (val != _newPasswordController.text) {
                         return 'Kata sandi tidak cocok';
+                      }
                       return null;
                     },
                   ),
@@ -212,6 +217,9 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
 
     final vm = context.read<UserProfileViewModel>();
 
+    final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+
     final success = await vm.updatePassword(
       currentPassword: _enterCurrentPasswordController.text,
       newPassword: _newPasswordController.text,
@@ -220,12 +228,13 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
     if (!mounted) return;
 
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(content: Text('Kata sandi berhasil diperbarui')),
       );
       Navigator.pop(context);
+      navigator.pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(content: Text(vm.error ?? 'Gagal update kata sandi')),
       );
     }

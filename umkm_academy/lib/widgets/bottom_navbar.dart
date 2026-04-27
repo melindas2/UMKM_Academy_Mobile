@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
-import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/views/course_list_screen.dart';
 import 'package:umkm_academy/views/home_screen.dart';
 import 'package:umkm_academy/views/profile_screen.dart';

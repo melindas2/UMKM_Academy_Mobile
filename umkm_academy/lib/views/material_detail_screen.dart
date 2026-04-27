@@ -65,8 +65,9 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   }
 
   void _trackProgress() {
-    if (_videoController == null || !_videoController!.value.isInitialized)
+    if (_videoController == null || !_videoController!.value.isInitialized) {
       return;
+    }
 
     final position = _videoController!.value.position;
     final duration = _videoController!.value.duration;
@@ -128,7 +129,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     });
   }
 
-  void _handlePostComment() async {
+  /* void _handlePostComment() async {
     if (_commentController.text.trim().isEmpty) return;
 
     await _commentVm.postComment(
@@ -146,7 +147,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(_commentVm.error!)));
     }
-  }
+  } */
 
   void _showReplySheet(BuildContext context, String parentId) {
     final TextEditingController replyController = TextEditingController();
@@ -187,7 +188,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                   text: replyController.text,
                 );
 
-                if (mounted) Navigator.pop(context); // Close sheet
+                if (context.mounted) Navigator.pop(context); // Close sheet
               },
               child: const Text("Kirim Balasan"),
             ),
@@ -448,6 +449,8 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                                           materialId: widget.material.id,
                                           text: _commentController.text,
                                         );
+
+                                        if (!context.mounted) return;
 
                                         if (_commentVm.error == null) {
                                           _commentController.clear();
