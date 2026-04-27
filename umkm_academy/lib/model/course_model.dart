@@ -20,7 +20,6 @@ class CourseModel {
   final String? prerequisiteCourseId;
   final int? userScore;
 
-
   CourseModel({
     required this.id,
     this.total,
@@ -46,13 +45,14 @@ class CourseModel {
 
   factory CourseModel.fromJson(Map<String, dynamic> json) {
     bool? parsedPass;
-    if (json['pass_tatus'] is bool) {
-      parsedPass = json['pass_status'];
-    } else if (json['pass_status'] != null) {
-      // Handles if backend accidentally sends "true" or 1
+    final passValue =
+        json['pass_status'] ?? json['pass']; // check both, for safety
+    if (passValue is bool) {
+      parsedPass = passValue;
+    } else if (passValue != null) {
       parsedPass =
-          json['pass_status'].toString().toLowerCase() == 'true' ||
-          json['pass_status'].toString() == '1';
+          passValue.toString().toLowerCase() == 'true' ||
+          passValue.toString() == '1';
     }
     return CourseModel(
       id: json['id'] ?? '',

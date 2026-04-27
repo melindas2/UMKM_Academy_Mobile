@@ -27,9 +27,9 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: const Text("Ujian Kelulusan", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
-        shape: const Border(
+        /* shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-        ),
+        ), */
       ),
       body: ListenableBuilder(
         listenable: _vm,
