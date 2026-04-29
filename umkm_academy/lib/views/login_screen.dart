@@ -52,87 +52,100 @@ class LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 100.0),
-              SvgPicture.asset('assets/umkm_academy_logo.svg', width: 236),
-              const SizedBox(height: 100.0),
-              Form(
-                key: _formKey,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Padding(
+                padding: EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    // Email Textfield
-                    AppTextField(
-                      controller: emailController,
-                      label: 'Email',
-                      hint: 'Masukkan email Anda',
-                      prefixIcon: Icons.mail_outline_rounded,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: Validators.validateEmail,
+                    const SizedBox(height: 100.0),
+                    SvgPicture.asset(
+                      'assets/umkm_academy_logo.svg',
+                      width: 236,
                     ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      controller: passwordController,
-                      label: 'Password',
-                      hint: 'Masukkan password Anda',
-                      prefixIcon: Icons.lock_outline_rounded,
-                      obscureText: _isPasswordObscured,
-                      validator: Validators.validatePassword,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _isPasswordObscured
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                          size: 18,
-                          color: Colors.grey,
-                        ),
-                        onPressed: () => setState(
-                          () => _isPasswordObscured = !_isPasswordObscured,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 32.0),
-                    // Tombol Registrasi
-                    SizedBox(
-                      width: double.infinity,
-                      child: SubmitButton(
-                        onTap: () {
-                          _submit(viewModel);
-                        },
-                        buttonText: 'Masuk',
-                        color: AppColors.buttonColor,
-                      ),
-                    ),
-                    const SizedBox(height: 32.0),
-                    Row(
-                      spacing: 5,
-                      children: [
-                        Text("Belum punya akun?"),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => RegisterScreen(),
+                    const SizedBox(height: 100.0),
+                    Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          // Email Textfield
+                          AppTextField(
+                            controller: emailController,
+                            label: 'Email',
+                            hint: 'Masukkan email Anda',
+                            prefixIcon: Icons.mail_outline_rounded,
+                            keyboardType: TextInputType.emailAddress,
+                            validator: Validators.validateEmail,
+                          ),
+                          const SizedBox(height: 16),
+                          AppTextField(
+                            controller: passwordController,
+                            label: 'Password',
+                            hint: 'Masukkan password Anda',
+                            prefixIcon: Icons.lock_outline_rounded,
+                            obscureText: _isPasswordObscured,
+                            validator: Validators.validatePassword,
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _isPasswordObscured
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                size: 18,
+                                color: Colors.grey,
                               ),
-                            );
-                          },
-                          child: const Text(
-                            'Registrasi di sini',
-                            style: TextStyle(
-                              color: AppColors.buttonColor,
-                              decoration: TextDecoration.underline,
+                              onPressed: () => setState(
+                                () =>
+                                    _isPasswordObscured = !_isPasswordObscured,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 32.0),
+                          // Tombol Registrasi
+                          SizedBox(
+                            width: double.infinity,
+                            child: SubmitButton(
+                              onTap: () {
+                                _submit(viewModel);
+                              },
+                              buttonText: 'Masuk',
+                              color: AppColors.buttonColor,
+                            ),
+                          ),
+                          const SizedBox(height: 32.0),
+                          Row(
+                            spacing: 5,
+                            children: [
+                              Text("Belum punya akun?"),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => RegisterScreen(),
+                                    ),
+                                  );
+                                },
+                                child: const Text(
+                                  'Registrasi di sini',
+                                  style: TextStyle(
+                                    color: AppColors.buttonColor,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

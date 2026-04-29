@@ -8,8 +8,10 @@ class UserProfileModel {
   final String? profilePicture;
   final int? totalPassed;
   final int? income;
+  final String? kotaKabupaten;
   final String? kecamatan;
   final String? kelurahan;
+  String? kotaKabupatenId;
   String? kecamatanId;
   String? kelurahanId;
 
@@ -23,6 +25,8 @@ class UserProfileModel {
     this.profilePicture,
     this.totalPassed,
     this.income,
+    this.kotaKabupatenId,
+    this.kotaKabupaten,
     this.kecamatanId,
     this.kelurahanId,
     this.kecamatan,
@@ -34,6 +38,8 @@ class UserProfileModel {
       nib: json["nib"] ?? "",
       name: json["name"] ?? "User",
       namaUsaha: json["nama_usaha"] ?? "",
+      kotaKabupatenId: json["kota_kabupaten_id"]?.toString(),
+      kotaKabupaten: json["kota_kabupaten"] ?? "",
       kecamatanId: json["kecamatan_id"]?.toString(),
       kelurahanId: json["kelurahan_id"]?.toString(),
       kecamatan: json["kecamatan"] ?? "",

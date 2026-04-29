@@ -5,8 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiClient {
   static const String baseUrl =
-      "http://192.168.101.4:3000/umkm-academy/student";
       //"https://umkm-academy-be.vercel.app/umkm-academy/student";
+      "http://10.147.224.28:3000/umkm-academy/student";
 
   static Future<Map<String, String>> _headers() async {
     const storage = FlutterSecureStorage();
@@ -123,6 +123,8 @@ class ApiClient {
     required String email,
     required String phoneNumber,
     required String password,
+    required String kotaKabupatenId,
+    required String kotaKabupaten,
     required String kecamatanId,
     required String kelurahanId,
     required String kecamatan,
@@ -138,6 +140,8 @@ class ApiClient {
         'email': email,
         'password': password,
         'phone': phoneNumber,
+        'kota_kabupaten_id': kotaKabupatenId,
+        'kota_kabupaten': kotaKabupaten,
         'kecamatan_id': kecamatanId,
         'kelurahan_id': kelurahanId,
         'kecamatan': kecamatan,
@@ -148,6 +152,7 @@ class ApiClient {
     if (response.statusCode != 201) {
       final body = jsonDecode(response.body);
       throw Exception(body['message'] ?? 'Registration failed');
+      print('REGISTER ERROR: ${response.body}');
     }
   }
 }

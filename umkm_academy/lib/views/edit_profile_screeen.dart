@@ -25,12 +25,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _districtController = TextEditingController();
   final _villageController = TextEditingController();
-  List<Region> districts = [];
-  List<Region> villages = [];
-  List<Region> filteredVillages = [];
+  final _regencyController = TextEditingController();
+  List<Regency> regencies = [];
+  List<Regency> districts = [];
+  List<Regency> filteredDistricts = [];
+  List<Regency> villages = [];
+  List<Regency> filteredVillages = [];
+  bool _kotaTouched = false;
 
-  Region? selectedDistrict;
-  Region? selectedVillage;
+  Regency? selectedRegency;
+  Regency? selectedDistrict;
+  Regency? selectedVillage;
   String _currentName = '';
   String _currentEmail = '';
   String _currentPhone = '';
@@ -50,7 +55,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (vm.user == null) {
         await vm.fetchUserProfile();
       }
-
+      final r = await WilayahService.loadRegencies();
       final d = await WilayahService.loadDistricts();
       final v = await WilayahService.loadVillages();
 
@@ -59,6 +64,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final user = vm.user;
 
       setState(() {
+        regencies = r;
         districts = d;
         villages = v;
 
@@ -68,48 +74,53 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           _emailController.text = user.email;
           _phoneController.text = user.phoneNumber;
           _nibController.text = user.nib;
-
-          // ADD THESE — sync the _current fields too
           _currentName = user.name;
           _currentEmail = user.email;
           _currentPhone = user.phoneNumber;
           _currentNib = user.nib;
           _currentProfilePicture = user.profilePicture;
 
+          final regencyId = int.tryParse(user.kotaKabupatenId ?? '');
           final districtId = int.tryParse(user.kecamatanId ?? '');
           final villageId = int.tryParse(user.kelurahanId ?? '');
 
-          // DEBUG — add temporarily
-          debugPrint('districtId from user: $districtId');
-          debugPrint(
-            'all district IDs: ${d.map((x) => x.id).take(5).toList()}',
-          );
+          debugPrint('kotaKabupatenId from user: ${user.kotaKabupatenId}');
+          debugPrint('regencyId parsed: $regencyId');
+          debugPrint('all regency IDs: ${r.map((x) => x.id).take(5).toList()}');
 
-          selectedDistrict = districts.firstWhere(
+          // 1. Find regency first
+          selectedRegency = regencies.firstWhere(
+            (r) => r.id == regencyId,
+            orElse: () => Regency(id: -1, name: '', parentId: -1),
+          );
+          if (selectedRegency!.id == -1) {
+            selectedRegency = null;
+          } else {
+            _regencyController.text = selectedRegency!.name;
+            filteredDistricts = districts
+                .where((d) => d.parentId == selectedRegency!.id)
+                .toList();
+          }
+
+          // 2. Then find district
+          selectedDistrict = filteredDistricts.firstWhere(
             (d) => d.id == districtId,
-            orElse: () => Region(id: -1, name: '', parentId: -1),
+            orElse: () => Regency(id: -1, name: '', parentId: -1),
           );
-
           if (selectedDistrict!.id == -1) {
             selectedDistrict = null;
           } else {
             _districtController.text = selectedDistrict!.name;
-          }
-
-          if (selectedDistrict != null) {
             filteredVillages = villages
                 .where((v) => v.parentId == selectedDistrict!.id)
                 .toList();
-
-            // DEBUG
-            debugPrint('filteredVillages count: ${filteredVillages.length}');
           }
 
+          // 3. Then find village
           selectedVillage = filteredVillages.firstWhere(
             (v) => v.id == villageId,
-            orElse: () => Region(id: -1, name: '', parentId: -1),
+            orElse: () => Regency(id: -1, name: '', parentId: -1),
           );
-
           if (selectedVillage!.id == -1) {
             selectedVillage = null;
           } else {
@@ -136,12 +147,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> loadRegionData() async {
+    final r = await WilayahService.loadRegencies();
     final d = await WilayahService.loadDistricts();
     final v = await WilayahService.loadVillages();
 
     if (!mounted) return;
 
     setState(() {
+      regencies = r;
       districts = d;
       villages = v;
     });
@@ -187,7 +200,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (vm.error != null) {
             return Center(child: Text(vm.error!));
           }
-/* 
+          /* 
           final user = vm.user;
 
           // Build initials for avatar
@@ -272,25 +285,59 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: 28),
 
                   SearchableDropdownField(
+                    label: "Kota/Kabupaten",
+                    hint: "Pilih kota/kabupaten",
+                    prefixIcon: Icons.location_city,
+                    data: regencies,
+                    controller: _regencyController,
+                    validator: (val) {
+                      if (_kotaTouched && selectedRegency == null) {
+                        return 'Pilih kota/kabupaten';
+                      }
+                      return null;
+                    },
+                    onSelected: (regency) {
+                      setState(() {
+                        _kotaTouched = true;
+                        selectedRegency = regency;
+                        selectedDistrict = null;
+                        selectedVillage = null;
+                        _districtController.clear();
+                        _villageController.clear();
+                        filteredDistricts = regency == null
+                            ? []
+                            : districts
+                                  .where((d) => d.parentId == regency.id)
+                                  .toList();
+                        filteredVillages = [];
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  SearchableDropdownField(
                     label: "Kecamatan",
                     hint: "Pilih kecamatan",
                     prefixIcon: Icons.location_city,
-                    data: districts,
+                    data: filteredDistricts, // ← was "districts"
                     controller: _districtController,
+                    enabled: _kotaTouched && selectedRegency != null,
+                    validator: (val) {
+                      if (_kotaTouched && selectedDistrict == null) {
+                        return 'Pilih kecamatan';
+                      }
+                      return null;
+                    },
                     onSelected: (region) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!mounted) return;
-
-                        setState(() {
-                          selectedDistrict = region;
-
-                          selectedVillage = null;
-                          _villageController.clear();
-
-                          filteredVillages = villages
-                              .where((v) => v.parentId == region?.id)
-                              .toList();
-                        });
+                      setState(() {
+                        selectedDistrict = region;
+                        selectedVillage = null;
+                        _villageController.clear();
+                        filteredVillages = region == null
+                            ? []
+                            : villages
+                                  .where((v) => v.parentId == region.id)
+                                  .toList();
                       });
                     },
                   ),
@@ -302,7 +349,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     prefixIcon: Icons.home,
                     data: filteredVillages,
                     controller: _villageController,
-                    enabled: selectedDistrict != null,
+                    enabled: _kotaTouched && selectedDistrict != null,
+                    validator: (val) {
+                      if (_kotaTouched && selectedVillage == null) {
+                        return 'Pilih kelurahan';
+                      }
+                      return null;
+                    },
                     onSelected: (region) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (!mounted) return;
@@ -440,6 +493,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final vm = context.read<UserProfileViewModel>();
 
     final success = await vm.updateProfile(
+      kotaKabupatenId: selectedRegency?.id.toString(),
+      kotaKabupaten: selectedRegency?.name,
       kecamatanId: selectedDistrict?.id.toString(),
       kecamatan: selectedDistrict?.name,
       kelurahanId: selectedVillage?.id.toString(),
