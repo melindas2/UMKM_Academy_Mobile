@@ -53,6 +53,8 @@ class UserProfileViewModel extends ChangeNotifier {
     String? photoUrl,
     String? nib,
     String? phone,
+    String? kotaKabupatenId,
+    String? kotaKabupaten,
     String? kecamatanId,
     String? kecamatan,
     String? kelurahanId,
@@ -71,6 +73,8 @@ class UserProfileViewModel extends ChangeNotifier {
         //photoUrl: photoUrl,
         nib: nib,
         phone: phone,
+        kotaKabupatenId: kotaKabupatenId,
+        kotaKabupaten: kotaKabupaten,
         kecamatanId: kecamatanId,
         kecamatan: kecamatan,
         kelurahanId: kelurahanId,
@@ -88,6 +92,8 @@ class UserProfileViewModel extends ChangeNotifier {
         level: _user?.level,
         profilePicture: updatedUser['photoUrl'] ?? _user?.profilePicture,
         totalPassed: _user?.totalPassed,
+        kotaKabupatenId: updatedUser['kota_kabupaten_id']?.toString() ?? _user?.kotaKabupatenId,
+        kotaKabupaten: updatedUser['kota_kabupaten'] ?? _user?.kotaKabupaten,
         kecamatanId:
             updatedUser['kecamatan_id']?.toString() ?? _user?.kecamatanId,
         kelurahanId:

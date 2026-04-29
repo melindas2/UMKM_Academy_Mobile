@@ -9,6 +9,7 @@ class UserProfileService {
   /// Get user profile
   static Future<UserProfileModel> getUserProfile() async {
     final response = await ApiClient.get("/studentGetProfile");
+    debugPrint('PROFILE RAW BODY: ${response.body}');
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch course");
@@ -30,6 +31,8 @@ class UserProfileService {
     String? email,
     String? nib,
     String? phone,
+    String? kotaKabupatenId,
+    String? kotaKabupaten,
     String? kecamatanId,
     String? kecamatan,
     String? kelurahanId,
@@ -46,6 +49,8 @@ class UserProfileService {
       if (kecamatan != null) 'kecamatan': kecamatan,
       if (kelurahanId != null) 'kelurahan_id': kelurahanId,
       if (kelurahan != null) 'kelurahan': kelurahan,
+      if (kotaKabupatenId != null) 'kota_kabupaten_id': kotaKabupatenId,
+      if (kotaKabupaten != null) 'kota_kabupaten': kotaKabupaten,
     };
 
     final response = await ApiClient.multipart(

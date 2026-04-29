@@ -21,6 +21,7 @@ class RegisterScreen extends StatefulWidget {
 class RegisterScreenState extends State<RegisterScreen> {
   TextEditingController nibController = TextEditingController();
   TextEditingController nameController = TextEditingController();
+  TextEditingController regencyController = TextEditingController();
   TextEditingController districtController = TextEditingController();
   TextEditingController villageController = TextEditingController();
   TextEditingController namaUsahaController = TextEditingController();
@@ -28,10 +29,14 @@ class RegisterScreenState extends State<RegisterScreen> {
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
 
-  List<Region> districts = [];
-  List<Region> villages = [];
-  List<Region> filteredVillages = [];
+  List<Regency> regencies = [];
+  List<Regency> districts = [];
+  List<Regency> filteredDistricts = [];
+  List<Regency> villages = [];
+  List<Regency> filteredVillages = [];
 
+  int? selectedRegencyId;
+  String? selectedRegencyName;
   int? selectedDistrictId;
   String? selectedDistrictName;
   int? selectedVillageId;
@@ -56,6 +61,8 @@ class RegisterScreenState extends State<RegisterScreen> {
       phoneNumber: phoneNumberController.text,
       email: emailController.text,
       password: passwordController.text,
+      kotaKabupatenId: selectedRegencyId?.toString() ?? '',
+      kotaKabupaten: selectedRegencyName ?? '',
       kecamatanId: selectedDistrictId?.toString() ?? '',
       kecamatan: selectedDistrictName ?? '',
       kelurahanId: selectedVillageId?.toString() ?? '',
@@ -86,10 +93,14 @@ class RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> loadRegionData() async {
+    final r = await WilayahService.loadRegencies();
     final d = await WilayahService.loadDistricts();
     final v = await WilayahService.loadVillages();
 
+    debugPrint('regencies count: ${r.length}'); // ADD THIS
+
     setState(() {
+      regencies = r;
       districts = d;
       villages = v;
     });
@@ -119,14 +130,15 @@ class RegisterScreenState extends State<RegisterScreen> {
           backgroundColor: AppColors.primary,
         ),
         body: SafeArea(
-          child: Center(
+          child: Align(
+            alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 500),
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 10.0),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -141,11 +153,47 @@ class RegisterScreenState extends State<RegisterScreen> {
                         ),
                         const SizedBox(height: 16.0),
                         SearchableDropdownField(
+                          label: "Kota/Kabupaten",
+                          hint: "Pilih kota/kabupaten",
+                          prefixIcon: Icons.location_city,
+                          data: regencies,
+                          controller: regencyController,
+                          validator: (value) => selectedRegencyId == null
+                              ? 'Pilih kota/kabupaten'
+                              : null,
+                          onSelected: (regency) {
+                            setState(() {
+                              if (regency == null) {
+                                selectedRegencyId = null;
+                                selectedRegencyName = null;
+                                filteredVillages = [];
+                                return;
+                              }
+
+                              selectedRegencyId = regency.id;
+                              selectedRegencyName = regency.name;
+
+                              // reset kecamatan
+                              selectedDistrictId = null;
+                              selectedDistrictName = null;
+                              districtController.clear();
+
+                              filteredDistricts = districts
+                                  .where(
+                                    (v) => v.parentId == selectedRegencyId,
+                                  )
+                                  .toList();
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16.0),
+                        SearchableDropdownField(
                           label: "Kecamatan",
                           hint: "Pilih kecamatan",
                           prefixIcon: Icons.location_city,
-                          data: districts,
+                          data: filteredDistricts,
                           controller: districtController,
+                          enabled: selectedRegencyId != null,
                           validator: (value) => selectedDistrictId == null
                               ? 'Pilih kecamatan'
                               : null,
@@ -207,11 +255,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                           hint: 'Masukkan nama usaha',
                           prefixIcon: Icons.store,
                         ),
-                        const SizedBox(height: 5.0),
+                        /* const SizedBox(height: 5.0),
                         Text(
                           "Nama Usaha tidak dapat diganti, pastikan sudah benar",
                           style: TextStyle(color: Colors.red, fontSize: 12),
-                        ),
+                        ), */
                         const SizedBox(height: 10.0),
                         // phone number Textfield
                         AppTextField(
