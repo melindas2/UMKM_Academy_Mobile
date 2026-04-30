@@ -48,7 +48,7 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Lupa Password"),
+        title: const Text("Lupa Password", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         backgroundColor: AppColors.primary,
       ),
       body: SafeArea(

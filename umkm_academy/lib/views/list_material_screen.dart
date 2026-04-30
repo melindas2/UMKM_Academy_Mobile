@@ -95,7 +95,10 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
       backgroundColor: AppColors.primary,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: Text("Daftar Materi", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
+        title: Text(
+          "Daftar Materi",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
       ),
       body: Consumer<CourseViewModel>(
         builder: (context, viewModel, child) {
@@ -133,9 +136,21 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                           color: isEnabled
                               ? AppColors.buttonColor
                               : Colors.grey,
-                          onTap: (!isEnabled || enrollVm.isGenerating)
+                          onTap: enrollVm.isGenerating
                               ? null
-                              : _generateNewCertificate,
+                              : () {
+                                  if (enrollVm.isPassed) {
+                                    _generateNewCertificate();
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          "Perlu lulus ujian kelulusan",
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
                           buttonText: isEnabled
                               ? "Ambil Sertifikat"
                               : "Ambil sertifikat",
@@ -231,7 +246,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha:0.15),
+                              color: Colors.white.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Icon(

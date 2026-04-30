@@ -92,7 +92,9 @@ class UserProfileViewModel extends ChangeNotifier {
         level: _user?.level,
         profilePicture: updatedUser['photoUrl'] ?? _user?.profilePicture,
         totalPassed: _user?.totalPassed,
-        kotaKabupatenId: updatedUser['kota_kabupaten_id']?.toString() ?? _user?.kotaKabupatenId,
+        kotaKabupatenId:
+            updatedUser['kota_kabupaten_id']?.toString() ??
+            _user?.kotaKabupatenId,
         kotaKabupaten: updatedUser['kota_kabupaten'] ?? _user?.kotaKabupaten,
         kecamatanId:
             updatedUser['kecamatan_id']?.toString() ?? _user?.kecamatanId,
@@ -117,16 +119,23 @@ class UserProfileViewModel extends ChangeNotifier {
     required String newPassword,
   }) async {
     _isLoading = true;
+    _error = null;
     safeNotify();
 
     try {
-      final success = await UserProfileService.updatePassword(
+      final result = await UserProfileService.updatePassword(
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
-      return success;
+
+      if (result['success'] == true) {
+        return true;
+      } else {
+        _error = result['message'] ?? 'Gagal update password';
+        return false;
+      }
     } catch (e) {
-      _error = e.toString();
+      _error = 'Terjadi kesalahan jaringan';
       return false;
     } finally {
       _isLoading = false;
