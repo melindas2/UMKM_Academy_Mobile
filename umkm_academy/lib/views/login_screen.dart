@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:umkm_academy/app.dart';
-import 'package:umkm_academy/utils/login_validators.dart';
+import 'package:umkm_academy/utils/validators.dart';
 import 'package:umkm_academy/view_model/login_view_model.dart';
 import 'package:umkm_academy/views/forgot_password_screen.dart';
 import 'package:umkm_academy/views/register_screen.dart';
