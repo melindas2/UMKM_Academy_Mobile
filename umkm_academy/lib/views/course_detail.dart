@@ -36,9 +36,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     if (!_enrollmentVm.isEnrolled) {
       await _enrollmentVm.enroll(courseId);
       if (!mounted) return;
-      debugPrint(
+      /* debugPrint(
         "=== after enroll: isEnrolled=${_enrollmentVm.isEnrolled}, error=${_enrollmentVm.error} ===",
-      );
+      ); */
       
       if (_enrollmentVm.error != null) {
         ScaffoldMessenger.of(context,).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
@@ -48,7 +48,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
     if (!mounted) return;
 
-    debugPrint("=== navigating with courseId: $courseId ===");
+    /* debugPrint("=== navigating with courseId: $courseId ===");
+    */
     Navigator.push(
       context,
       MaterialPageRoute(

@@ -26,7 +26,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
     super.initState();
 
     _progressVm = ProgressViewModel();
-    debugPrint("calling fetchCompletedMaterials for: ${widget.courseId}");
+    //debugPrint("calling fetchCompletedMaterials for: ${widget.courseId}");
     _progressVm.fetchCompletedMaterials(widget.courseId);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -52,7 +52,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
         );
       }
     }
-    debugPrint("Opening PDF: $url");
+    //debugPrint("Opening PDF: $url");
   }
 
   Future<void> _generateNewCertificate() async {
@@ -156,7 +156,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                     return AccordionWidget(
                       title: module.name,
                       children: module.materials.map((material) {
-                        debugPrint("material.id: ${material.id}");
+                        //debugPrint("material.id: ${material.id}");
                         return AccordionItem(
                           title: material.name,
 

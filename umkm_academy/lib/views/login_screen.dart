@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:umkm_academy/app.dart';
 import 'package:umkm_academy/utils/login_validators.dart';
 import 'package:umkm_academy/view_model/login_view_model.dart';
+import 'package:umkm_academy/views/forgot_password_screen.dart';
 import 'package:umkm_academy/views/register_screen.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
@@ -102,6 +103,29 @@ class LoginScreenState extends State<LoginScreen> {
                                     _isPasswordObscured = !_isPasswordObscured,
                               ),
                             ),
+                          ),
+                          const SizedBox(height: 7),
+                          Row(
+                            spacing: 5,
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => ForgotPasswordScreen(),
+                                    ),
+                                  );
+                                },
+                                child: const Text(
+                                  'Lupa Password?',
+                                  style: TextStyle(
+                                    color: AppColors.buttonColor,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 32.0),
                           // Tombol Registrasi

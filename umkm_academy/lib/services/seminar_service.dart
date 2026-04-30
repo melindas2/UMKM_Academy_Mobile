@@ -20,10 +20,10 @@ class SeminarService {
   }
 
   static Future<SeminarModel> getSeminarById(String seminarId) async {
-    debugPrint('getSeminarById called with: "$seminarId"'); // ADD THIS
+    //debugPrint('getSeminarById called with: "$seminarId"'); // ADD THIS
     final response = await ApiClient.get("/studentGetSeminarById/$seminarId");
-    debugPrint('STATUS: ${response.statusCode}');
-  debugPrint('BODY: ${response.body}');
+    //debugPrint('STATUS: ${response.statusCode}');
+    //debugPrint('BODY: ${response.body}');
 
 
     if (response.statusCode != 200) {

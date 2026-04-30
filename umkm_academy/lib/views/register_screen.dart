@@ -47,12 +47,7 @@ class RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
   Future<void> _handleRegister(RegisterViewModel viewModel) async {
-    ///print('HANDLE REGISTER CALLED');
-    if (!_formKey.currentState!.validate()) {
-      ///print('Form validation failed');
-      return;
-    }
-    ////print('CALLING API...');
+    if (!_formKey.currentState!.validate()) return;
 
     final success = await viewModel.register(
       nib: nibController.text,
@@ -74,14 +69,24 @@ class RegisterScreenState extends State<RegisterScreen> {
     if (success) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Registration successful')));
+      ).showSnackBar(const SnackBar(content: Text('Registrasi berhasil!')));
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
     } else {
+      // Build a readable message from field errors + general error
+      final vm = viewModel;
+      final fieldMsg = vm.fieldErrors.entries
+          .map((e) => '• ${e.value}')
+          .join('\n');
+      final fullMsg = [
+        if (fieldMsg.isNotEmpty) fieldMsg,
+        if (vm.errorMessage != null) vm.errorMessage!,
+      ].join('\n');
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(viewModel.errorMessage ?? 'Error')),
+        SnackBar(content: Text(fullMsg), duration: const Duration(seconds: 4)),
       );
     }
   }
@@ -97,7 +102,7 @@ class RegisterScreenState extends State<RegisterScreen> {
     final d = await WilayahService.loadDistricts();
     final v = await WilayahService.loadVillages();
 
-    debugPrint('regencies count: ${r.length}'); // ADD THIS
+    //debugPrint('regencies count: ${r.length}'); // ADD THIS
 
     setState(() {
       regencies = r;
@@ -138,7 +143,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 10.0),
+                  padding: const EdgeInsets.only(
+                    left: 16.0,
+                    right: 16.0,
+                    top: 10.0,
+                  ),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -150,6 +159,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                           hint: 'Masukkan NIB',
                           prefixIcon: Icons.badge,
                           keyboardType: TextInputType.number,
+                          validator: Validators.validateNib,
                         ),
                         const SizedBox(height: 16.0),
                         SearchableDropdownField(
@@ -179,9 +189,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                               districtController.clear();
 
                               filteredDistricts = districts
-                                  .where(
-                                    (v) => v.parentId == selectedRegencyId,
-                                  )
+                                  .where((v) => v.parentId == selectedRegencyId)
                                   .toList();
                             });
                           },
@@ -247,12 +255,18 @@ class RegisterScreenState extends State<RegisterScreen> {
                           label: 'Nama Lengkap',
                           hint: 'Masukkan nama lengkap',
                           prefixIcon: Icons.person,
+                          validator: (value) => Validators.validateRequired(
+                            value,
+                            'Nama Lengkap',
+                          ),
                         ),
                         const SizedBox(height: 16.0),
                         AppTextField(
                           controller: namaUsahaController,
                           label: 'Nama Usaha',
                           hint: 'Masukkan nama usaha',
+                          validator: (value) =>
+                              Validators.validateRequired(value, 'Nama Usaha'),
                           prefixIcon: Icons.store,
                         ),
                         /* const SizedBox(height: 5.0),
@@ -265,9 +279,10 @@ class RegisterScreenState extends State<RegisterScreen> {
                         AppTextField(
                           controller: phoneNumberController,
                           label: 'Nomor Telepon',
-                          hint: 'Masukkan nomor telepon',
+                          hint: '08xx..',
                           prefixIcon: Icons.phone,
                           keyboardType: TextInputType.phone,
+                          validator: Validators.validatePhone,
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(
                               RegExp(r'^\+?\d*'),

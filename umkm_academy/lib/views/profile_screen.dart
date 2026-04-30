@@ -53,142 +53,151 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final user = vm.user;
 
           return SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // ── Header card ──────────────────────────────
-                  Container(
-                    width: double.infinity,
-                    color: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 28),
-                    child: Column(
-                      children: [
-                        // Avatar
-                        CircleAvatar(
-                          radius: 45,
-                          backgroundColor: AppColors.secondary,
-                          backgroundImage:
-                              (user?.profilePicture != null &&
-                                  user!.profilePicture!.isNotEmpty)
-                              ? NetworkImage(user.profilePicture!)
-                              : null,
-                          child:
-                              (user?.profilePicture == null ||
-                                  user!.profilePicture!.isEmpty)
-                              ? Text(
-                                  user != null ? _getInitials(user.name) : '?',
-                                  style: const TextStyle(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF185FA5),
-                                  ),
+            child: RefreshIndicator(
+              // ← wrap here
+              onRefresh: () async {
+                await vm.fetchUserProfile(); // ← reload profile data
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    // ── Header card ──────────────────────────────
+                    Container(
+                      width: double.infinity,
+                      color: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: Column(
+                        children: [
+                          // Avatar
+                          CircleAvatar(
+                            radius: 45,
+                            backgroundColor: AppColors.secondary,
+                            backgroundImage:
+                                (user?.profilePicture != null &&
+                                    user!.profilePicture!.isNotEmpty)
+                                ? NetworkImage(user.profilePicture!)
+                                : null,
+                            child:
+                                (user?.profilePicture == null ||
+                                    user!.profilePicture!.isEmpty)
+                                ? Text(
+                                    user != null
+                                        ? _getInitials(user.name)
+                                        : '?',
+                                    style: const TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF185FA5),
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: 12),
+                          // Name
+                          vm.isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 120,
+                                  child: LinearProgressIndicator(),
                                 )
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-                        // Name
-                        vm.isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 120,
-                                child: LinearProgressIndicator(),
-                              )
-                            : Text(
-                                user?.name ?? '-',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
+                              : Text(
+                                  user?.name ?? '-',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
+                          const SizedBox(height: 6),
+                          // Level badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE6F1FB),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'Level ${user?.level ?? '-'}',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF185FA5),
                               ),
-                        const SizedBox(height: 6),
-                        // Level badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE6F1FB),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            'Level ${user?.level ?? '-'}',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF185FA5),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
-                  // ── Menu items ───────────────────────────────
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      children: [
-                        _MenuCard(
-                          items: [
-                            _MenuItem(
-                              icon: Icons.person_outline_rounded,
-                              iconBg: const Color(0xFFE6F1FB),
-                              iconColor: const Color(0xFF185FA5),
-                              label: 'Edit Profil',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        ChangeNotifierProvider.value(
-                                          value: context
-                                              .read<UserProfileViewModel>(),
-                                          child: const EditProfileScreen(),
-                                        ),
-                                  ),
-                                );
-                              },
-                            ),
-                            _MenuItem(
-                              icon: Icons.monetization_on_outlined,
-                              iconBg: const Color(0xFFE6F1FB),
-                              iconColor: const Color(0xFF185FA5),
-                              label: 'Edit Penghasilan',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        ChangeNotifierProvider.value(
-                                          value: context
-                                              .read<UserProfileViewModel>(),
-                                          child: const EditPenghasilanScreen(),
-                                        ),
-                                  ),
-                                );
-                              },
-                            ),
-                            _MenuItem(
-                              icon: Icons.lock_outline_rounded,
-                              iconBg: const Color(0xFFEAF3DE),
-                              iconColor: const Color(0xFF3B6D11),
-                              label: 'Ubah Password',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        ChangeNotifierProvider.value(
-                                          value: context
-                                              .read<UserProfileViewModel>(),
-                                          child: const EditPasswordScreen(),
-                                        ),
-                                  ),
-                                );
-                                /* Navigator.push(
+                    // ── Menu items ───────────────────────────────
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        children: [
+                          _MenuCard(
+                            items: [
+                              _MenuItem(
+                                icon: Icons.person_outline_rounded,
+                                iconBg: const Color(0xFFE6F1FB),
+                                iconColor: const Color(0xFF185FA5),
+                                label: 'Edit Profil',
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          ChangeNotifierProvider.value(
+                                            value: context
+                                                .read<UserProfileViewModel>(),
+                                            child: const EditProfileScreen(),
+                                          ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              _MenuItem(
+                                icon: Icons.monetization_on_outlined,
+                                iconBg: const Color(0xFFE6F1FB),
+                                iconColor: const Color(0xFF185FA5),
+                                label: 'Edit Penghasilan',
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          ChangeNotifierProvider.value(
+                                            value: context
+                                                .read<UserProfileViewModel>(),
+                                            child:
+                                                const EditPenghasilanScreen(),
+                                          ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              _MenuItem(
+                                icon: Icons.lock_outline_rounded,
+                                iconBg: const Color(0xFFEAF3DE),
+                                iconColor: const Color(0xFF3B6D11),
+                                label: 'Ubah Password',
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          ChangeNotifierProvider.value(
+                                            value: context
+                                                .read<UserProfileViewModel>(),
+                                            child: const EditPasswordScreen(),
+                                          ),
+                                    ),
+                                  );
+                                  /* Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => ChangeNotifierProvider(
@@ -204,51 +213,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       .read<UserProfileViewModel>()
                                       .fetchUserProfile();
                                 }); */
-                              },
-                            ),
-                            _MenuItem(
-                              icon: Icons.insert_drive_file_outlined,
-                              iconBg: const Color(0xFFFAEEDA),
-                              iconColor: const Color(0xFF854F0B),
-                              label: 'Rapor Nilai',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => ChangeNotifierProvider(
-                                      create: (_) =>
-                                          CourseViewModel()..fetchUserScore(),
-                                      child: const RaporNilaiScreen(),
+                                },
+                              ),
+                              _MenuItem(
+                                icon: Icons.insert_drive_file_outlined,
+                                iconBg: const Color(0xFFFAEEDA),
+                                iconColor: const Color(0xFF854F0B),
+                                label: 'Rapor Nilai',
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ChangeNotifierProvider(
+                                        create: (_) =>
+                                            CourseViewModel()..fetchUserScore(),
+                                        child: const RaporNilaiScreen(),
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
 
-                        const SizedBox(height: 12),
+                          const SizedBox(height: 12),
 
-                        // Logout card
-                        _MenuCard(
-                          items: [
-                            _MenuItem(
-                              icon: Icons.logout_rounded,
-                              iconBg: const Color(0xFFFCEBEB),
-                              iconColor: const Color(0xFFE24B4A),
-                              label: 'Logout',
-                              labelColor: const Color(0xFFE24B4A),
-                              showChevron: false,
-                              onTap: () => _logout(context),
-                            ),
-                          ],
-                        ),
+                          // Logout card
+                          _MenuCard(
+                            items: [
+                              _MenuItem(
+                                icon: Icons.logout_rounded,
+                                iconBg: const Color(0xFFFCEBEB),
+                                iconColor: const Color(0xFFE24B4A),
+                                label: 'Logout',
+                                labelColor: const Color(0xFFE24B4A),
+                                showChevron: false,
+                                onTap: () => _logout(context),
+                              ),
+                            ],
+                          ),
 
-                        const SizedBox(height: 24),
-                      ],
+                          const SizedBox(height: 24),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );

@@ -71,7 +71,7 @@ class CommentService {
 
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
-      debugPrint("Service Error: $e");
+      //debugPrint("Service Error: $e");
       return false;
     }
   }
@@ -102,7 +102,7 @@ class CommentService {
         "total": body['total'] ?? 0,
       };
     } catch (e) {
-      debugPrint("Service Error: $e");
+      //debugPrint("Service Error: $e");
       rethrow;
     }
   }

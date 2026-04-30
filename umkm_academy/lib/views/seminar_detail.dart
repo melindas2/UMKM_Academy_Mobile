@@ -18,7 +18,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
   @override
   void initState() {
     super.initState();
-    debugPrint('SeminarDetailScreen seminarId: "${widget.seminarId}"'); 
+    //debugPrint('SeminarDetailScreen seminarId: "${widget.seminarId}"'); 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<SeminarViewModel>(
         context,

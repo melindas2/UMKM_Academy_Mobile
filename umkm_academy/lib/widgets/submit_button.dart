@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 class SubmitButton extends StatelessWidget {
   final VoidCallback? onTap;
   final String buttonText;
-  final Color? color; 
+  final Color? color;
+  final bool isLoading; 
 
   const SubmitButton({
     super.key, 
     this.onTap, 
     required this.buttonText,  
     this.color = Colors.blueAccent,
+    this.isLoading = false,
   });
 
   @override
@@ -27,7 +29,7 @@ class SubmitButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
       ),
-      onPressed: onTap,
+      onPressed: isLoading ? null : onTap,
       child: Text(
         buttonText,
         style: const TextStyle(
