@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:umkm_academy/model/wilayah_model.dart';
 import 'package:umkm_academy/services/wilayah_service.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
-import 'package:umkm_academy/utils/login_validators.dart';
+import 'package:umkm_academy/utils/validators.dart';
 import 'package:umkm_academy/view_model/register_view_model.dart';
 import 'package:umkm_academy/views/login_screen.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
