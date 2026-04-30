@@ -14,8 +14,6 @@ class SeminarListScreen extends StatefulWidget {
 }
 
 class _SeminarListScreenState extends State<SeminarListScreen> {
-  String selectedCategory = "All";
-
   bool _isSearching = false;
   String _searchQuery = "";
 
@@ -27,12 +25,11 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
         backgroundColor: AppColors.primary,
         appBar: AppBar(
           backgroundColor: AppColors.primary,
-          // Toggle between Text and TextField
           title: _isSearching
               ? TextField(
                   autofocus: true,
                   decoration: const InputDecoration(
-                    hintText: "Cari nama pelajaran...",
+                    hintText: "Cari nama seminar...",
                     border: InputBorder.none,
                     hintStyle: TextStyle(color: Colors.black38),
                   ),
@@ -43,15 +40,17 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
                     });
                   },
                 )
-              : const Text("Daftar Seminar", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
+              : const Text(
+                  "List Seminar",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
           actions: [
-            // Add search/close icon
             IconButton(
               icon: Icon(_isSearching ? Icons.close : Icons.search),
               onPressed: () {
                 setState(() {
                   _isSearching = !_isSearching;
-                  if (!_isSearching) _searchQuery = ""; // Reset search on close
+                  if (!_isSearching) _searchQuery = "";
                 });
               },
             ),
@@ -71,13 +70,29 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
               return const Center(child: Text("Tidak ada seminar"));
             }
 
+            final filteredSeminars = vm.seminars.where((seminar) {
+              if (_searchQuery.isEmpty) return true;
+              return (seminar.seminarName ?? '')
+                  .toLowerCase()
+                  .contains(_searchQuery);
+            }).toList();
+
+            if (filteredSeminars.isEmpty) {
+              return const Center(
+                child: Text(
+                  "Seminar tidak ditemukan",
+                  style: TextStyle(color: Colors.grey),
+                ),
+              );
+            }
+
             return Padding(
               padding: const EdgeInsets.only(left: 12, right: 12, top: 12),
               child: ListView.separated(
-                itemCount: vm.seminars.length,
+                itemCount: filteredSeminars.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
-                  final seminar = vm.seminars[index];
+                  final seminar = filteredSeminars[index];
                   return CourseListCard(
                     imageUrl: seminar.image,
                     text1: seminar.seminarName,

@@ -57,7 +57,7 @@ class EnrollmentService {
       }
       return null;
     } catch (e) {
-      debugPrint("Error fetching enrollment: $e");
+      //debugPrint("Error fetching enrollment: $e");
       return null;
     }
   }
@@ -74,8 +74,8 @@ class EnrollmentService {
     final response = await ApiClient.post('/requestCertificate', {
       'course_id': courseId,
     });
-    debugPrint("requestCertificate status: ${response.statusCode}");
-    debugPrint("requestCertificate body: ${response.body}"); // ✅ see real error
+    /* debugPrint("requestCertificate status: ${response.statusCode}");
+    debugPrint("requestCertificate body: ${response.body}"); */
     if (response.statusCode == 200) {
       final body = jsonDecode(response.body);
       return body['url'];

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:umkm_academy/model/wilayah_model.dart';
 import 'package:umkm_academy/services/wilayah_service.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
+import 'package:umkm_academy/utils/login_validators.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
 import 'package:umkm_academy/widgets/searchable_dropdown.dart';
@@ -26,16 +27,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _districtController = TextEditingController();
   final _villageController = TextEditingController();
   final _regencyController = TextEditingController();
+
   List<Regency> regencies = [];
   List<Regency> districts = [];
   List<Regency> filteredDistricts = [];
   List<Regency> villages = [];
   List<Regency> filteredVillages = [];
+
   bool _kotaTouched = false;
 
   Regency? selectedRegency;
   Regency? selectedDistrict;
   Regency? selectedVillage;
+
   String _currentName = '';
   String _currentEmail = '';
   String _currentPhone = '';
@@ -55,6 +59,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (vm.user == null) {
         await vm.fetchUserProfile();
       }
+
       final r = await WilayahService.loadRegencies();
       final d = await WilayahService.loadDistricts();
       final v = await WilayahService.loadVillages();
@@ -84,11 +89,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           final districtId = int.tryParse(user.kecamatanId ?? '');
           final villageId = int.tryParse(user.kelurahanId ?? '');
 
-          debugPrint('kotaKabupatenId from user: ${user.kotaKabupatenId}');
-          debugPrint('regencyId parsed: $regencyId');
-          debugPrint('all regency IDs: ${r.map((x) => x.id).take(5).toList()}');
-
-          // 1. Find regency first
+          // 1. Find regency
           selectedRegency = regencies.firstWhere(
             (r) => r.id == regencyId,
             orElse: () => Regency(id: -1, name: '', parentId: -1),
@@ -102,7 +103,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 .toList();
           }
 
-          // 2. Then find district
+          // 2. Find district
           selectedDistrict = filteredDistricts.firstWhere(
             (d) => d.id == districtId,
             orElse: () => Regency(id: -1, name: '', parentId: -1),
@@ -116,7 +117,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 .toList();
           }
 
-          // 3. Then find village
+          // 3. Find village
           selectedVillage = filteredVillages.firstWhere(
             (v) => v.id == villageId,
             orElse: () => Regency(id: -1, name: '', parentId: -1),
@@ -131,32 +132,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
   }
 
-  Future<void> _pickImage() async {
-    final picker = ImagePicker();
-
-    final pickedFile = await picker.pickImage(
-      source: ImageSource.gallery, // or ImageSource.camera
-      imageQuality: 80,
-    );
-
-    if (pickedFile == null) return;
-
-    setState(() {
-      _selectedImage = File(pickedFile.path);
-    });
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usahaNameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _nibController.dispose();
+    _districtController.dispose();
+    _villageController.dispose();
+    _regencyController.dispose();
+    super.dispose();
   }
 
-  Future<void> loadRegionData() async {
-    final r = await WilayahService.loadRegencies();
-    final d = await WilayahService.loadDistricts();
-    final v = await WilayahService.loadVillages();
-
-    if (!mounted) return;
-
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
+    if (pickedFile == null) return;
     setState(() {
-      regencies = r;
-      districts = d;
-      villages = v;
+      _selectedImage = File(pickedFile.path);
     });
   }
 
@@ -170,13 +167,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return '?';
   }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _nibController.dispose();
-    super.dispose();
+  void _handleSave() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final vm = context.read<UserProfileViewModel>();
+
+    final success = await vm.updateProfile(
+      kotaKabupatenId: selectedRegency?.id.toString(),
+      kotaKabupaten: selectedRegency?.name,
+      kecamatanId: selectedDistrict?.id.toString(),
+      kecamatan: selectedDistrict?.name,
+      kelurahanId: selectedVillage?.id.toString(),
+      kelurahan: selectedVillage?.name,
+      name: _nameController.text,
+      nameUsaha: _usahaNameController.text,
+      email: _emailController.text,
+      phone: _phoneController.text,
+      nib: _nibController.text,
+      photoFile: _selectedImage,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profil berhasil diperbarui')),
+      );
+      Navigator.pop(context);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.error ?? 'Gagal update profil')),
+      );
+    }
   }
 
   @override
@@ -188,7 +210,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           "Edit Profil",
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
-
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<UserProfileViewModel>(
@@ -200,24 +221,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (vm.error != null) {
             return Center(child: Text(vm.error!));
           }
-          /* 
-          final user = vm.user;
-
-          // Build initials for avatar
-          final initials = user != null && user.name.isNotEmpty
-              ? user.name
-                    .trim()
-                    .split(' ')
-                    .map((e) => e[0])
-                    .take(2)
-                    .join()
-                    .toUpperCase()
-              : '?'; */
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Form(
               key: _formKey,
+              autovalidateMode: AutovalidateMode.disabled, // ← only validate on save tap
               child: Column(
                 children: [
                   // Avatar section
@@ -229,11 +238,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         backgroundImage: _selectedImage != null
                             ? FileImage(_selectedImage!)
                             : (_currentProfilePicture != null &&
-                                  _currentProfilePicture!.isNotEmpty)
-                            ? NetworkImage(_currentProfilePicture!)
-                            : null,
-                        child:
-                            (_selectedImage == null &&
+                                    _currentProfilePicture!.isNotEmpty)
+                                ? NetworkImage(_currentProfilePicture!)
+                                : null,
+                        child: (_selectedImage == null &&
                                 (_currentProfilePicture == null ||
                                     _currentProfilePicture!.isEmpty))
                             ? Text(
@@ -281,9 +289,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       color: Color(0xFF185FA5),
                     ),
                   ),
-
                   const SizedBox(height: 28),
 
+                  // Kota/Kabupaten
                   SearchableDropdownField(
                     label: "Kota/Kabupaten",
                     hint: "Pilih kota/kabupaten",
@@ -307,19 +315,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         filteredDistricts = regency == null
                             ? []
                             : districts
-                                  .where((d) => d.parentId == regency.id)
-                                  .toList();
+                                .where((d) => d.parentId == regency.id)
+                                .toList();
                         filteredVillages = [];
                       });
                     },
                   ),
                   const SizedBox(height: 16),
 
+                  // Kecamatan
                   SearchableDropdownField(
                     label: "Kecamatan",
                     hint: "Pilih kecamatan",
                     prefixIcon: Icons.location_city,
-                    data: filteredDistricts, // ← was "districts"
+                    data: filteredDistricts,
                     controller: _districtController,
                     enabled: _kotaTouched && selectedRegency != null,
                     validator: (val) {
@@ -336,13 +345,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         filteredVillages = region == null
                             ? []
                             : villages
-                                  .where((v) => v.parentId == region.id)
-                                  .toList();
+                                .where((v) => v.parentId == region.id)
+                                .toList();
                       });
                     },
                   ),
                   const SizedBox(height: 16),
 
+                  // Kelurahan
                   SearchableDropdownField(
                     label: "Kelurahan / Desa",
                     hint: "Pilih kelurahan",
@@ -359,7 +369,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     onSelected: (region) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (!mounted) return;
-
                         setState(() {
                           selectedVillage = region;
                         });
@@ -367,6 +376,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
+
+                  // Nama Lengkap
                   AppTextField(
                     controller: _nameController,
                     label: 'Nama lengkap',
@@ -375,28 +386,40 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         : 'Masukkan nama Anda',
                     prefixIcon: Icons.person_outline_rounded,
                     keyboardType: TextInputType.name,
-                    validator: (val) => (val == null || val.isEmpty)
-                        ? 'Nama tidak boleh kosong'
-                        : null,
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Nama tidak boleh kosong';
+                      }
+                      if (val.trim().length < 3) {
+                        return 'Nama minimal 3 karakter';
+                      }
+                      return null;
+                    },
                   ),
-
                   const SizedBox(height: 16),
 
+                  // Nama Usaha
                   AppTextField(
                     controller: _usahaNameController,
                     label: 'Nama Usaha',
                     hint: _currentName.isNotEmpty
                         ? _currentName
-                        : 'Masukkan nama Anda',
-                    prefixIcon: Icons.person_outline_rounded,
+                        : 'Masukkan nama usaha',
+                    prefixIcon: Icons.store_outlined,
                     keyboardType: TextInputType.name,
-                    validator: (val) => (val == null || val.isEmpty)
-                        ? 'Nama tidak boleh kosong'
-                        : null,
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Nama usaha tidak boleh kosong';
+                      }
+                      if (val.trim().length < 3) {
+                        return 'Nama usaha minimal 3 karakter';
+                      }
+                      return null;
+                    },
                   ),
-
                   const SizedBox(height: 16),
 
+                  // Email
                   AppTextField(
                     controller: _emailController,
                     label: 'Email',
@@ -405,17 +428,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         : 'Masukkan email Anda',
                     prefixIcon: Icons.mail_outline_rounded,
                     keyboardType: TextInputType.emailAddress,
-                    validator: (val) {
-                      if (val == null || val.isEmpty) {
-                        return 'Email tidak boleh kosong';
-                      }
-                      if (!val.contains('@')) return 'Format email tidak valid';
-                      return null;
-                    },
+                    validator: Validators.validateEmail,
                   ),
-
                   const SizedBox(height: 16),
 
+                  // Nomor Telepon
                   AppTextField(
                     controller: _phoneController,
                     label: 'Nomor telepon',
@@ -424,10 +441,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         : 'Masukkan nomor telepon',
                     prefixIcon: Icons.phone_outlined,
                     keyboardType: TextInputType.number,
+                    validator: Validators.validatePhone,
                   ),
-
                   const SizedBox(height: 16),
 
+                  // NIB
                   AppTextField(
                     controller: _nibController,
                     label: 'Nomor Induk Berusaha (NIB)',
@@ -436,6 +454,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         : 'Masukkan NIB Anda',
                     prefixIcon: Icons.badge_outlined,
                     keyboardType: TextInputType.number,
+                    validator: Validators.validateNib,
                   ),
 
                   const Padding(
@@ -443,6 +462,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Divider(height: 1, color: Color(0xFFE0E0E0)),
                   ),
 
+                  // Save button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -465,9 +485,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 8),
 
+                  // Cancel button
                   SizedBox(
                     width: double.infinity,
                     child: TextButton(
@@ -485,39 +505,5 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         },
       ),
     );
-  }
-
-  void _handleSave() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    final vm = context.read<UserProfileViewModel>();
-
-    final success = await vm.updateProfile(
-      kotaKabupatenId: selectedRegency?.id.toString(),
-      kotaKabupaten: selectedRegency?.name,
-      kecamatanId: selectedDistrict?.id.toString(),
-      kecamatan: selectedDistrict?.name,
-      kelurahanId: selectedVillage?.id.toString(),
-      kelurahan: selectedVillage?.name,
-      name: _nameController.text,
-      nameUsaha: _usahaNameController.text,
-      email: _emailController.text,
-      phone: _phoneController.text,
-      nib: _nibController.text,
-      photoFile: _selectedImage,
-    );
-
-    if (!mounted) return;
-
-    if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil berhasil diperbarui')),
-      );
-      Navigator.pop(context);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.error ?? 'Gagal update profil')),
-      );
-    }
   }
 }

@@ -56,7 +56,7 @@ class CommentViewModel extends ChangeNotifier {
       }
     } catch (e) {
       _error = e.toString();
-      debugPrint("Error: $e");
+      //debugPrint("Error: $e");
     } finally {
       _isPosting = false;
       notifyListeners();

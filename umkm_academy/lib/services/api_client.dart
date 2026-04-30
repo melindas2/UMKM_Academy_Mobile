@@ -116,43 +116,41 @@ class ApiClient {
   }
 
   // Register method
-  static Future<void> register({
-    required String nib,
-    required String name,
-    required String namaUsaha,
-    required String email,
-    required String phoneNumber,
-    required String password,
-    required String kotaKabupatenId,
-    required String kotaKabupaten,
-    required String kecamatanId,
-    required String kelurahanId,
-    required String kecamatan,
-    required String kelurahan,
-  }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/studentRegister'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'nib': nib,
-        'name': name,
-        'nama_usaha': namaUsaha,
-        'email': email,
-        'password': password,
-        'phone': phoneNumber,
-        'kota_kabupaten_id': kotaKabupatenId,
-        'kota_kabupaten': kotaKabupaten,
-        'kecamatan_id': kecamatanId,
-        'kelurahan_id': kelurahanId,
-        'kecamatan': kecamatan,
-        'kelurahan': kelurahan,
-      }),
-    );
+  // api_client.dart
 
-    if (response.statusCode != 201) {
-      final body = jsonDecode(response.body);
-      throw Exception(body['message'] ?? 'Registration failed');
-      print('REGISTER ERROR: ${response.body}');
-    }
-  }
+static Future<http.Response> register({
+  required String nib,
+  required String name,
+  required String namaUsaha,
+  required String email,
+  required String phoneNumber,
+  required String password,
+  required String kotaKabupatenId,
+  required String kotaKabupaten,
+  required String kecamatanId,
+  required String kelurahanId,
+  required String kecamatan,
+  required String kelurahan,
+}) async {
+  final response = await http.post(
+    Uri.parse('$baseUrl/studentRegister'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({
+      'nib': nib,
+      'name': name,
+      'nama_usaha': namaUsaha,
+      'email': email,
+      'password': password,
+      'phone': phoneNumber,
+      'kota_kabupaten_id': kotaKabupatenId,
+      'kota_kabupaten': kotaKabupaten,
+      'kecamatan_id': kecamatanId,
+      'kelurahan_id': kelurahanId,
+      'kecamatan': kecamatan,
+      'kelurahan': kelurahan,
+    }),
+  );
+
+  return response; // ← just return it, let ViewModel handle errors
+}
 }

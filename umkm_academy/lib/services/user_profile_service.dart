@@ -9,7 +9,7 @@ class UserProfileService {
   /// Get user profile
   static Future<UserProfileModel> getUserProfile() async {
     final response = await ApiClient.get("/studentGetProfile");
-    debugPrint('PROFILE RAW BODY: ${response.body}');
+    //debugPrint('PROFILE RAW BODY: ${response.body}');
 
     if (response.statusCode != 200) {
       throw Exception("Failed to fetch course");
@@ -18,9 +18,9 @@ class UserProfileService {
     }
 
     final body = jsonDecode(response.body);
-    debugPrint(
+    /* debugPrint(
       'raw totalPassed from API: ${body["data"]["totalPassed"]} (${body["data"]["totalPassed"].runtimeType})',
-    );
+    ); */
 
     return UserProfileModel.fromJson(body["data"]);
   }
