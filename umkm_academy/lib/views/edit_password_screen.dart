@@ -21,8 +21,10 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
   /* String _enterCurrentPassword = '';
   String _newPassword = '';
   String _confirmPassword = ''; */
-  
+
   bool _isPasswordObscured = true;
+  bool _isNewPasswordObscured = true;
+  bool _isConfirmPasswordObscured = true;
 
   @override
   void initState() {
@@ -66,7 +68,10 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Edit Profil", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
+        title: const Text(
+          "Edit Profil",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<UserProfileViewModel>(
@@ -75,23 +80,6 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (vm.error != null) {
-            return Center(child: Text(vm.error!));
-          }
-
-          /* final user = vm.user;
-
-          // Build initials for avatar
-          final initials = user != null && user.name.isNotEmpty
-              ? user.name
-                    .trim()
-                    .split(' ')
-                    .map((e) => e[0])
-                    .take(2)
-                    .join()
-                    .toUpperCase()
-              : '?'; */
-
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Form(
@@ -99,26 +87,26 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
               child: Column(
                 children: [
                   const SizedBox(height: 8),
-                  
+
                   AppTextField(
                     controller: _enterCurrentPasswordController,
                     label: 'Kata Sandi Saat Ini',
                     hint: 'Masukkan kata sandi saat ini',
                     prefixIcon: Icons.lock_outline_rounded,
-                      obscureText: _isPasswordObscured,
-                      validator: Validators.validatePassword,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _isPasswordObscured
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                          size: 18,
-                          color: Colors.grey,
-                        ),
-                        onPressed: () => setState(
-                          () => _isPasswordObscured = !_isPasswordObscured,
-                        ),
+                    obscureText: _isPasswordObscured,
+                    validator: Validators.validatePassword,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isPasswordObscured
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        size: 18,
+                        color: Colors.grey,
                       ),
+                      onPressed: () => setState(
+                        () => _isPasswordObscured = !_isPasswordObscured,
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: 16),
@@ -128,7 +116,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     label: 'Kata Sandi Baru',
                     hint: 'Masukkan kata sandi baru',
                     prefixIcon: Icons.lock_outline_rounded,
-                    obscureText: true,
+                    obscureText: _isNewPasswordObscured,
                     keyboardType: TextInputType.name,
                     validator: (val) {
                       if (val == null || val.isEmpty) {
@@ -139,6 +127,18 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                       }
                       return null;
                     },
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isNewPasswordObscured
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        size: 18,
+                        color: Colors.grey,
+                      ),
+                      onPressed: () => setState(
+                        () => _isNewPasswordObscured = !_isNewPasswordObscured,
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: 16),
@@ -148,7 +148,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     label: 'Konfirmasi Kata Sandi',
                     hint: 'Konfirmasi kata sandi baru',
                     prefixIcon: Icons.lock_outline_rounded,
-                    obscureText: true,
+                    obscureText: _isConfirmPasswordObscured,
                     keyboardType: TextInputType.name,
                     validator: (val) {
                       if (val == null || val.isEmpty) {
@@ -159,6 +159,18 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                       }
                       return null;
                     },
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isConfirmPasswordObscured
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        size: 18,
+                        color: Colors.grey,
+                      ),
+                      onPressed: () => setState(
+                        () => _isConfirmPasswordObscured = !_isConfirmPasswordObscured,
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: 16),
@@ -218,7 +230,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
     final vm = context.read<UserProfileViewModel>();
 
     final messenger = ScaffoldMessenger.of(context);
-  final navigator = Navigator.of(context);
+    final navigator = Navigator.of(context);
 
     final success = await vm.updatePassword(
       currentPassword: _enterCurrentPasswordController.text,

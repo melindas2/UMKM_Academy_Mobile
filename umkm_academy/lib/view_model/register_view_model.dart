@@ -1,3 +1,6 @@
+// register_view_model.dart
+
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/services/api_client.dart';
 
@@ -20,12 +23,13 @@ class RegisterViewModel extends ChangeNotifier {
     required String kelurahanId,
     required String kelurahan,
   }) async {
-    try {
-      isLoading = true;
-      errorMessage = null;
-      notifyListeners();
+    isLoading = true;
+    errorMessage = null;
+    fieldErrors = {};
+    notifyListeners();
 
-      await ApiClient.register(
+    try {
+      final response = await ApiClient.register(
         nib: nib,
         name: name,
         namaUsaha: namaUsaha,
@@ -40,13 +44,35 @@ class RegisterViewModel extends ChangeNotifier {
         kelurahan: kelurahan,
       );
 
+      final body = jsonDecode(response.body);
+
+      if (response.statusCode == 201) {
+        isLoading = false;
+        notifyListeners();
+        return true;
+      }
+
+      // Zod field-level errors
+      if (response.statusCode == 400 && body['errors'] != null) {
+        final errors = body['errors'] as List;
+        for (final e in errors) {
+          final field = (e['path'] as List).isNotEmpty
+              ? e['path'][0].toString()
+              : 'general';
+          fieldErrors[field] = e['message'];
+        }
+      }
+
+      // General message e.g. "Email already registered"
+      errorMessage = body['message'] ?? 'Registrasi gagal';
+
       isLoading = false;
       notifyListeners();
-      return true;
+      return false;
+
     } catch (e) {
       isLoading = false;
-      errorMessage = e.toString();
-      //print('REGISTER ERROR: $e');
+      errorMessage = 'Terjadi kesalahan. Coba lagi.';
       notifyListeners();
       return false;
     }

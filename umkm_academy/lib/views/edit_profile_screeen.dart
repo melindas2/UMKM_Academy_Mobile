@@ -152,6 +152,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       imageQuality: 80,
     );
     if (pickedFile == null) return;
+    final path = pickedFile.path.toLowerCase();
+    if (!path.endsWith('.jpg') &&
+        !path.endsWith('.jpeg') &&
+        !path.endsWith('.png')) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Format gambar harus JPG atau PNG')),
+      );
+      return;
+    }
     setState(() {
       _selectedImage = File(pickedFile.path);
     });
@@ -191,12 +201,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil berhasil diperbarui')),
+        SnackBar(content: Text(vm.error ?? 'Berhasil diperbarui')),
       );
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.error ?? 'Gagal update profil')),
+        SnackBar(content: Text(vm.error ?? 'Gagal update password')),
       );
     }
   }
@@ -218,15 +228,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (vm.error != null) {
-            return Center(child: Text(vm.error!));
-          }
-
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Form(
               key: _formKey,
-              autovalidateMode: AutovalidateMode.disabled, // ← only validate on save tap
+              autovalidateMode:
+                  AutovalidateMode.disabled, // ← only validate on save tap
               child: Column(
                 children: [
                   // Avatar section
@@ -238,10 +245,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         backgroundImage: _selectedImage != null
                             ? FileImage(_selectedImage!)
                             : (_currentProfilePicture != null &&
-                                    _currentProfilePicture!.isNotEmpty)
-                                ? NetworkImage(_currentProfilePicture!)
-                                : null,
-                        child: (_selectedImage == null &&
+                                  _currentProfilePicture!.isNotEmpty)
+                            ? NetworkImage(_currentProfilePicture!)
+                            : null,
+                        child:
+                            (_selectedImage == null &&
                                 (_currentProfilePicture == null ||
                                     _currentProfilePicture!.isEmpty))
                             ? Text(
@@ -315,8 +323,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         filteredDistricts = regency == null
                             ? []
                             : districts
-                                .where((d) => d.parentId == regency.id)
-                                .toList();
+                                  .where((d) => d.parentId == regency.id)
+                                  .toList();
                         filteredVillages = [];
                       });
                     },
@@ -345,8 +353,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         filteredVillages = region == null
                             ? []
                             : villages
-                                .where((v) => v.parentId == region.id)
-                                .toList();
+                                  .where((v) => v.parentId == region.id)
+                                  .toList();
                       });
                     },
                   ),

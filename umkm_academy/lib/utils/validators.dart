@@ -2,7 +2,7 @@
 class Validators {
   static String? validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Email is required';
+      return 'Email is perlu diisi';
     }
     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
       return 'Format email tidak valid';
@@ -12,7 +12,7 @@ class Validators {
 
   static String? validatePassword(String? value) {
     if (value == null || value.length < 8) {
-      return 'Password must be at least 8 characters';
+      return 'Password harus minimal 8 characters';
     }
     return null;
   }
@@ -26,14 +26,14 @@ class Validators {
 
   static String? validateName(String? value) {
     if (value == null || value.trim().length < 3) {
-      return 'Name must be at least 3 characters';
+      return 'Name harus minimal 3 characters';
     }
     return null;
   }
 
   static String? validatePhone(String? value) {
     if (value == null || value.length < 8) {
-      return 'Nomot handphone minimal 8 digit';
+      return 'Nomor handphone minimal 8 digit';
     }
     return null;
   }

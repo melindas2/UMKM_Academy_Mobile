@@ -17,7 +17,7 @@ class LevelDetailScreen extends StatelessWidget {
       backgroundColor: AppColors.primary,
       //backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text("Detail Level"),
+        title: const Text("Detail Level", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         backgroundColor: AppColors.primary,
       ),
       body: SingleChildScrollView(

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:umkm_academy/model/user_profile_model.dart';
 import 'api_client.dart';
@@ -84,7 +83,7 @@ class UserProfileService {
     return body['user'];
   }
 
-  static Future<bool> updatePassword({
+  static Future<Map<String, dynamic>> updatePassword({
     required String currentPassword,
     required String newPassword,
   }) async {
@@ -93,12 +92,19 @@ class UserProfileService {
       'new_password': newPassword,
     });
 
+    final body = jsonDecode(response.body);
+
     if (response.statusCode != 200) {
-      final body = jsonDecode(response.body);
-      throw Exception(body['message'] ?? 'Update password failed');
+      return {
+      'success': false,
+      'message': body['message'] ?? 'Password salah',
+    };
     }
 
-    return true;
+     return {
+    'success': true,
+    'message': 'Password berhasil diubah',
+  };
   }
 
   static Future<List<IncomeModel>> getStudentIncome() async {

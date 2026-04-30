@@ -18,7 +18,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
   bool isLoading = true;
   String? error;
 
-  PDFViewController? _pdfController;
+  //PDFViewController? _pdfController;
   int _currentPage = 0;
   int _totalPages = 0;
   final TransformationController _transformController =
@@ -59,13 +59,13 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
     }
   }
 
-  void _zoomIn() {
+  /* void _zoomIn() {
     final current = _transformController.value.clone();
     current.scaleByDouble(1.25, 1.25, 1.0, 1.0);
     _transformController.value = current;
-  }
+  } */
 
-  void _zoomOut() {
+  /* void _zoomOut() {
     final Matrix4 current = _transformController.value.clone();
     // Prevent zooming out below 1x (original size)
     final double currentScale = current.getMaxScaleOnAxis();
@@ -76,7 +76,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
 
   void _zoomReset() {
     _transformController.value = Matrix4.identity();
-  }
+  } */
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: const Text("Materi PDF"),
+        title: const Text("Materi PDF", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
         ),
@@ -123,9 +123,9 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
               });
               widget.onLoaded();
             },
-            onViewCreated: (controller) {
+            /* onViewCreated: (controller) {
               setState(() => _pdfController = controller);
-            },
+            }, */
             onPageChanged: (page, _) {
               setState(() => _currentPage = page ?? 0);
             },
@@ -154,7 +154,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
           ),
 
           // Zoom control buttons
-          Positioned(
+          /* Positioned(
             bottom: 24,
             right: 16,
             child: Column(
@@ -184,7 +184,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
                 ),
               ],
             ),
-          ),
+          ), */
         ],
       ),
     );
