@@ -57,7 +57,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Lupa Password"),
+        title: const Text("Lupa Password", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         backgroundColor: AppColors.primary,
       ),
       body: SafeArea(

@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
-
 import '../model/seminar_model.dart';
 import 'api_client.dart';
 

@@ -42,7 +42,7 @@ class RegisterScreenState extends State<RegisterScreen> {
   int? selectedVillageId;
   String? selectedVillageName;
 
-  //List<Map<String, dynamic>> filteredVillages = [];
+  final provinsiList = [Regency(id: 36, name: 'Banten', parentId: 0)];
 
   final _formKey = GlobalKey<FormState>();
 
@@ -131,7 +131,10 @@ class RegisterScreenState extends State<RegisterScreen> {
       child: Scaffold(
         backgroundColor: AppColors.primary,
         appBar: AppBar(
-          title: const Text("Registrasi"),
+          title: const Text(
+            "Registrasi",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
           backgroundColor: AppColors.primary,
         ),
         body: SafeArea(
@@ -160,6 +163,28 @@ class RegisterScreenState extends State<RegisterScreen> {
                           prefixIcon: Icons.badge,
                           keyboardType: TextInputType.number,
                           validator: Validators.validateNib,
+                        ),
+                        const SizedBox(height: 16.0),
+                        SearchableDropdownField(
+                          label: "Provinsi",
+                          hint: "Provinsi",
+                          prefixIcon: Icons.location_on,
+                          data: provinsiList,
+                          controller: TextEditingController(text: 'Banten'),
+                          enabled: false, // 👈 LOCKED
+                          onSelected: (_) {},
+                        ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Text(
+                            "Untuk sementara hanya untuk provinsi Banten",
+                            textAlign: TextAlign.left,
+                            style: TextStyle(
+                              fontSize:
+                                  11,
+                              color: Colors.grey[600],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 16.0),
                         SearchableDropdownField(
