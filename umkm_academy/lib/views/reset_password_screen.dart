@@ -63,7 +63,7 @@ class ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Reset Password"),
+        title: const Text("Reset Password", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         backgroundColor: AppColors.primary,
       ),
       body: SafeArea(

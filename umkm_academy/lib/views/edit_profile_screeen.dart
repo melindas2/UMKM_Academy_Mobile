@@ -33,6 +33,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   List<Regency> filteredDistricts = [];
   List<Regency> villages = [];
   List<Regency> filteredVillages = [];
+  final provinsiList = [Regency(id: 36, name: 'Banten', parentId: 0)];
 
   bool _kotaTouched = false;
 
@@ -298,7 +299,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 28),
-
+                  SearchableDropdownField(
+                          label: "Provinsi",
+                          hint: "Provinsi",
+                          prefixIcon: Icons.location_on,
+                          data: provinsiList,
+                          controller: TextEditingController(text: 'Banten'),
+                          enabled: false, // 👈 LOCKED
+                          onSelected: (_) {},
+                        ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Text(
+                            "Untuk sementara hanya untuk provinsi Banten",
+                            textAlign: TextAlign.left,
+                            style: TextStyle(
+                              fontSize:
+                                  11,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ),
+                  const SizedBox(height: 16),
                   // Kota/Kabupaten
                   SearchableDropdownField(
                     label: "Kota/Kabupaten",

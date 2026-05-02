@@ -41,7 +41,7 @@ class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Riwayat Kursus"),
+        title: const Text("Riwayat Kursus", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<CourseViewModel>(

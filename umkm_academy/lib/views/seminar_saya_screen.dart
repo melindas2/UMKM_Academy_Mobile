@@ -38,7 +38,7 @@ class _SeminarSayaScreenState extends State<SeminarSayaScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Riwayat Seminar"),
+        title: const Text("Riwayat Seminar", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<SeminarViewModel>(

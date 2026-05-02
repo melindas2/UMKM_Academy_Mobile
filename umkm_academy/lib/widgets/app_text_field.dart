@@ -14,7 +14,8 @@ class AppTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final Widget? suffixIcon;
   final List<TextInputFormatter>? inputFormatters;
-
+   final bool readOnly;
+  final bool? enabled;
   const AppTextField({
     super.key,
     required this.controller,
@@ -26,6 +27,8 @@ class AppTextField extends StatelessWidget {
     this.validator,
     this.suffixIcon,
     this.inputFormatters,
+    this.readOnly = false,
+    this.enabled = true,
   });
 
   @override
@@ -35,6 +38,8 @@ class AppTextField extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       validator: validator,
+      readOnly: readOnly,
+      enabled: enabled,   
       style: const TextStyle(fontSize: 15),
       inputFormatters: inputFormatters,
       decoration: InputDecoration(
