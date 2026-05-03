@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/utils/validators.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
+import 'package:umkm_academy/views/forgot_password_screen.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
 
 class EditPasswordScreen extends StatefulWidget {
@@ -109,6 +110,29 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     ),
                   ),
 
+                  Row(
+                    spacing: 5,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ForgotPasswordScreen(),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          'Lupa Password?',
+                          style: TextStyle(
+                            color: AppColors.buttonColor,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
                   const SizedBox(height: 16),
 
                   AppTextField(
@@ -168,7 +192,8 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                         color: Colors.grey,
                       ),
                       onPressed: () => setState(
-                        () => _isConfirmPasswordObscured = !_isConfirmPasswordObscured,
+                        () => _isConfirmPasswordObscured =
+                            !_isConfirmPasswordObscured,
                       ),
                     ),
                   ),
