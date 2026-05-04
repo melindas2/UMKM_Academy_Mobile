@@ -130,7 +130,7 @@ class CommentItem extends StatelessWidget {
 
                 // 3. THE PAGINATION BUTTON
                 // Temporary debug — add above the pagination button
-Text("replies: ${comment.replies.length}, replyCount: ${comment.replyCount}"),
+              //Text("replies: ${comment.replies.length}, replyCount: ${comment.replyCount}"),
                 if (comment.replyCount > comment.replies.length)
                   TextButton(
                     onPressed: () => onLoadMoreReplies(comment.id),
