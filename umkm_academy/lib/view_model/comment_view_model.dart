@@ -97,32 +97,30 @@ class CommentViewModel extends ChangeNotifier {
   }
 
   Future<void> fetchMoreReplies(String parentCommentId) async {
-    ///print("Fetching more replies for: $parentCommentId");
-    int index = _comments.indexWhere((c) => c.id == parentCommentId);
-    if (index == -1) return;
+  int index = _comments.indexWhere((c) => c.id == parentCommentId);
+  if (index == -1) return;
+  final parent = _comments[index];
 
-    final parent = _comments[index];
-    int currentOffset = parent.replies.length;
+  if (parent.replies.length >= parent.replyCount) return;
 
-    try {
-      final result = await CommentService.fetchReplies(
-        commentId: parentCommentId,
-        limit: 2,
-        offset: currentOffset,
-      );
+  final lastDocId = parent.replies.isNotEmpty
+      ? parent.replies.last.id  // ← document ID of last reply
+      : null;
 
-      final List<ReplyModel> newReplies = result['replies'];
-      final int total = result['total'];
-
-      parent.replies.addAll(newReplies);
-
-      // 🔥 IMPORTANT: update total count
-      parent.replyCount = total;
-
-      notifyListeners();
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-    }
+  try {
+    final result = await CommentService.fetchReplies(
+      commentId: parentCommentId,
+      limit: 2,
+      lastDocId: lastDocId,  // ← pass it here
+    );
+    final List<ReplyModel> newReplies = result['replies'];
+    final int total = result['total'];
+    parent.replies.addAll(newReplies);
+    parent.replyCount = total;
+    notifyListeners();
+  } catch (e) {
+    _error = e.toString();
+    notifyListeners();
   }
+}
 }

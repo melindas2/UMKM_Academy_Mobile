@@ -78,30 +78,27 @@ class CommentService {
   // Inside CommentService class
   static Future<Map<String, dynamic>> fetchReplies({
     required String commentId,
-    int limit = 5,
-    int offset = 0,
+    int limit = 2,
+    String? lastDocId, // ← replace int offset
   }) async {
     try {
-      // URL format: /comments/:id/replies?limit=5&offset=0
-      final response = await ApiClient.get(
-        "/comments/$commentId/replies?limit=$limit&offset=$offset",
-      );
-
-      if (response.statusCode != 200) {
-        /* print("STATUS: ${response.statusCode}");
-        print("BODY: ${response.body}"); */
-        throw Exception("Failed to load replies");
+      String url = "/comments/$commentId/replies?limit=$limit";
+      if (lastDocId != null) {
+        url += "&lastDocId=$lastDocId"; // ← send lastDocId
       }
 
+      final response = await ApiClient.get(url);
+
+      if (response.statusCode != 200) {
+        throw Exception("Failed to load replies");
+      }
       final body = jsonDecode(response.body);
       final List data = body['data'];
-
       return {
         "replies": data.map((json) => ReplyModel.fromJson(json)).toList(),
         "total": body['total'] ?? 0,
       };
     } catch (e) {
-      //debugPrint("Service Error: $e");
       rethrow;
     }
   }
