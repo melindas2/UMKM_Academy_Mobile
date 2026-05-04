@@ -400,6 +400,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 100,
                         width: 150,
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.asset(
+                            'assets/default_course.jpg',
+                            height: 100,
+                            width: 150,
+                            fit: BoxFit.cover,
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -438,7 +446,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     }
-    final limitedSeminars = seminars.take(3).toList();
+    final sortedSeminars = [...seminars]
+  ..sort((a, b) => (a.dateTime ?? DateTime(2100))
+      .compareTo(b.dateTime ?? DateTime(2100)));
+
+final limitedSeminars = sortedSeminars.take(3).toList();
     return Column(
       children: limitedSeminars.map((seminar) {
         return InkWell(
