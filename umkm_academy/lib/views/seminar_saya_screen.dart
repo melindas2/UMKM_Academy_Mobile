@@ -38,7 +38,10 @@ class _SeminarSayaScreenState extends State<SeminarSayaScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Riwayat Seminar", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        title: const Text(
+          "Riwayat Seminar",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<SeminarViewModel>(
@@ -60,6 +63,12 @@ class _SeminarSayaScreenState extends State<SeminarSayaScreen> {
               return seminar.isUpcoming == true;
             }
           }).toList();
+
+          filteredSeminars.sort((a, b) {
+            final aTime = a.dateTime ?? DateTime(2100);
+            final bTime = b.dateTime ?? DateTime(2100);
+            return aTime.compareTo(bTime);
+          });
 
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
