@@ -5,7 +5,7 @@ class CommentModel {
   final String comment;
   final DateTime timestamp;
   int replyCount;
-  final List<ReplyModel> replies;
+  List<ReplyModel> replies;
   final bool hasReplies;
 
   CommentModel({
@@ -15,9 +15,10 @@ class CommentModel {
     required this.comment,
     required this.timestamp,
     this.replyCount = 0,
-    this.replies = const [],
+    List<ReplyModel>? replies, 
+    //this.replies = const [],
     this.hasReplies = false,
-  });
+  }): replies = replies ?? [];
 
   factory CommentModel.fromJson(Map<String, dynamic> json) {
     return CommentModel(
