@@ -15,7 +15,7 @@ class UMKMAcademy extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UMKM Academy',
-      debugShowCheckedModeBanner: false, // removes debug banner
+      //debugShowCheckedModeBanner: false, // removes debug banner
       theme: ThemeData(primarySwatch: Colors.blue, fontFamily: 'Poppins'),
       home: const AuthWrapper(),
     );
