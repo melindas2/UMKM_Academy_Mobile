@@ -124,7 +124,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
           return RefreshIndicator(
             onRefresh: _refreshData,
             child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(), // 👈 IMPORTANT
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,6 +138,15 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                   Text(
                     viewModel.course?.description ?? "",
                     style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+                  ),
+                  const SizedBox(height: 10,),
+                  Text(
+                    "Minimum nilai lulus", 
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.grey[700]),
+                  ),
+                  Text(
+                    (viewModel.course?.minimumPassingScore ?? "").toString(),
+                    style: TextStyle(fontSize: 20, color: Colors.grey[700]),
                   ),
 
                   const SizedBox(height: 12),

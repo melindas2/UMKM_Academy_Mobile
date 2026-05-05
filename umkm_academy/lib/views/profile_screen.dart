@@ -107,6 +107,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     fontSize: 18,
                                     fontWeight: FontWeight.w500,
                                   ),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                           const SizedBox(height: 6),
                           // Level badge

@@ -163,6 +163,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                           prefixIcon: Icons.badge,
                           keyboardType: TextInputType.number,
                           validator: Validators.validateNib,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'^\+?\d*'),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 16.0),
                         SearchableDropdownField(
@@ -303,7 +308,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                         // phone number Textfield
                         AppTextField(
                           controller: phoneNumberController,
-                          label: 'Nomor Telepon',
+                          label: 'Nomor Handphone',
                           hint: '08xx..',
                           prefixIcon: Icons.phone,
                           keyboardType: TextInputType.phone,
@@ -328,8 +333,8 @@ class RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(height: 16.0),
                         AppTextField(
                           controller: passwordController,
-                          label: 'Password',
-                          hint: 'Masukkan password',
+                          label: 'Kata Sandi',
+                          hint: 'Masukkan Kata Sandi',
                           prefixIcon: Icons.lock,
                           obscureText: _isPasswordObscured,
                           validator: Validators.validatePassword,

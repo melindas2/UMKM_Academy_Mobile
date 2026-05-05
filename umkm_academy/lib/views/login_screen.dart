@@ -85,8 +85,8 @@ class LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 16),
                           AppTextField(
                             controller: passwordController,
-                            label: 'Password',
-                            hint: 'Masukkan password Anda',
+                            label: 'Kata Sandi',
+                            hint: 'Masukkan Kata Sandi Anda',
                             prefixIcon: Icons.lock_outline_rounded,
                             obscureText: _isPasswordObscured,
                             validator: Validators.validatePassword,
@@ -118,7 +118,7 @@ class LoginScreenState extends State<LoginScreen> {
                                   );
                                 },
                                 child: const Text(
-                                  'Lupa Password?',
+                                  'Lupa Kata Sandi?',
                                   style: TextStyle(
                                     color: AppColors.buttonColor,
                                     decoration: TextDecoration.underline,
