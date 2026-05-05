@@ -11,11 +11,20 @@ class Validators {
   }
 
   static String? validatePassword(String? value) {
-    if (value == null || value.length < 8) {
-      return 'Password harus minimal 8 characters';
-    }
-    return null;
+  if (value == null || value.isEmpty) {
+    return 'Kata sandi harus diisi';
   }
+
+  if (value.length < 8) {
+    return 'Kata sandi harus minimal 8 karakter';
+  }
+
+  if (!RegExp(r'\d').hasMatch(value)) {
+    return 'Kata sandi harus mengandung minimal 1 angka';
+  }
+
+  return null;
+}
 
   static String? validateRequired(String? value, String fieldName) {
     if (value == null || value.trim().isEmpty) {

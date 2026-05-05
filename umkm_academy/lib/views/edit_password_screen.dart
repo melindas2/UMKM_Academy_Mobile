@@ -70,7 +70,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
       backgroundColor: AppColors.primary,
       appBar: AppBar(
         title: const Text(
-          "Edit Profil",
+          "Ubah Kata Sandi",
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         backgroundColor: AppColors.primary,

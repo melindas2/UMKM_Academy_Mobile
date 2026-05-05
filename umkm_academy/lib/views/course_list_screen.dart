@@ -43,7 +43,10 @@ class _CourseListScreenState extends State<CourseListScreen> {
                     });
                   },
                 )
-              : const Text("Daftar Pelajaran", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
+              : const Text(
+                  "Daftar Pelajaran",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
           actions: [
             // Add search/close icon
             IconButton(
@@ -98,7 +101,8 @@ class _CourseListScreenState extends State<CourseListScreen> {
                   : course.name.toLowerCase().contains(_searchQuery);
 
               return matchesCategory && matchesSearch;
-            }).toList();
+            }).toList()
+              ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
             return Padding(
               padding: const EdgeInsets.only(left: 12, right: 12),
@@ -131,41 +135,46 @@ class _CourseListScreenState extends State<CourseListScreen> {
 
                   // Course List
                   Expanded(
-                    child: ListView.separated(
-                      itemCount: filteredCourses.length,
-                      separatorBuilder: (context, index) => const Divider(
-                        color: Color(0xFFD9D9D9),
-                        thickness: 1,
-                        indent: 0, // Space from the left
-                        endIndent: 0, // Space from the right
-                        height: 25,
-                      ),
-                      itemBuilder: (context, index) {
-                        final course = filteredCourses[index];
+                    child: RefreshIndicator(
+                      onRefresh: () async {
+                        await vm.fetchCourses();
+                      },
+                      child: ListView.separated(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        itemCount: filteredCourses.length,
+                        separatorBuilder: (context, index) => const Divider(
+                          color: Color(0xFFD9D9D9),
+                          thickness: 1,
+                          height: 25,
+                        ),
+                        itemBuilder: (context, index) {
+                          final course = filteredCourses[index];
 
-                        return CourseListCard(
-                          imageUrl: course.image,
-                          text1: course.name,
-                          text2:
-                              course.institutionName ?? "Nama Instansi Tidak Tersedia",
-                          text3: course.category ?? "Non-kategori",
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ChangeNotifierProvider(
-                                  create: (_) =>
-                                      CourseViewModel()
-                                        ..fetchCourseById(course.id),
-                                  child: CourseDetailScreen(
-                                    courseId: course.id,
+                          return CourseListCard(
+                            imageUrl: course.image,
+                            text1: course.name,
+                            text2:
+                                course.institutionName ??
+                                "Nama Instansi Tidak Tersedia",
+                            text3: course.category ?? "Non-kategori",
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ChangeNotifierProvider(
+                                    create: (_) =>
+                                        CourseViewModel()
+                                          ..fetchCourseById(course.id),
+                                    child: CourseDetailScreen(
+                                      courseId: course.id,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
-                        );
-                      },
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ],

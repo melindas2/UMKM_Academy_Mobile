@@ -70,12 +70,17 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
               return const Center(child: Text("Tidak ada seminar"));
             }
 
-            final filteredSeminars = vm.seminars.where((seminar) {
-              if (_searchQuery.isEmpty) return true;
-              return (seminar.seminarName ?? '')
-                  .toLowerCase()
-                  .contains(_searchQuery);
-            }).toList();
+            final filteredSeminars =
+                vm.seminars.where((seminar) {
+                  if (_searchQuery.isEmpty) return true;
+                  return (seminar.seminarName ?? '').toLowerCase().contains(
+                    _searchQuery,
+                  );
+                }).toList()..sort((a, b) {
+                  final aTime = a.dateTime ?? DateTime(2100);
+                  final bTime = b.dateTime ?? DateTime(2100);
+                  return aTime.compareTo(bTime); // ascending (earliest first)
+                });
 
             if (filteredSeminars.isEmpty) {
               return const Center(
@@ -86,9 +91,12 @@ class _SeminarListScreenState extends State<SeminarListScreen> {
               );
             }
 
-            return Padding(
-              padding: const EdgeInsets.only(left: 12, right: 12, top: 12),
+            return RefreshIndicator(
+              onRefresh: () async {
+                await vm.fetchSeminars();
+              },
               child: ListView.separated(
+                padding: const EdgeInsets.only(left: 12, right: 12, top: 12),
                 itemCount: filteredSeminars.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
