@@ -25,10 +25,34 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
   @override
   void initState() {
     super.initState();
-    /* WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserProfileViewModel>().fetchIncome();
-    }); */
+    });
+     _incomeController.addListener(_formatInput);
   }
+
+  void _formatInput() {
+  String text = _incomeController.text;
+
+  // remove non-digit
+  String digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+
+  if (digits.isEmpty) return;
+
+  // format to rupiah (no symbol)
+  final formatted = NumberFormat('#,###', 'id_ID').format(int.parse(digits));
+
+  // replace comma with dot (Indonesia style)
+  final newText = formatted.replaceAll(',', '.');
+
+  // prevent infinite loop
+  if (newText != text) {
+    _incomeController.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: newText.length),
+    );
+  }
+}
 
   @override
   void dispose() {
@@ -51,7 +75,7 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
       _incomeController.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Income berhasil dicatat!'),
+          content: Text('Penghasilan berhasil dicatat!'),
           backgroundColor: Colors.green,
         ),
       );
@@ -112,15 +136,15 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Masukkan penghasilan usaha kamu saat ini',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          'Masukkan penghasilan usaha kamu saat ini (riwayat penghasilan tidak dapat dihapus)',
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                         ),
                         const SizedBox(height: 16),
                         AppTextField(
                           controller: _incomeController,
                           label: 'Jumlah Penghasilan',
-                          hint: 'Contoh: 5000000',
-                          prefixIcon: Icons.attach_money,
+                          hint: 'Contoh: 5.000.000',
+                          prefixIcon: Icons.account_balance_wallet_outlined,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,

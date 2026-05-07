@@ -17,7 +17,7 @@ class LoginViewModel extends ChangeNotifier {
       notifyListeners();
       
       token = await ApiClient.login(
-        email: email,
+        credential: email,
         password: password,
       );
 

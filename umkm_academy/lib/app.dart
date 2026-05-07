@@ -39,7 +39,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
     checkLogin();
   }
 
-  Future<void> checkLogin() async {
+  /* Future<void> checkLogin() async {
     await Future.delayed(const Duration(milliseconds: 100));
     const storage = FlutterSecureStorage();
     //final prefs = await SharedPreferences.getInstance();
@@ -67,7 +67,50 @@ class _AuthWrapperState extends State<AuthWrapper> {
         isLoading = false;
       });
     }
+  } */
+
+ Future<void> checkLogin() async {
+  try {
+    const storage = FlutterSecureStorage();
+
+    final savedToken = await storage.read(key: 'token');
+
+    if (savedToken == null) {
+      setState(() {
+        token = null;
+        isLoading = false;
+      });
+      return;
+    }
+
+    final isValid = await ApiClient.verifyToken();
+
+    if (!mounted) return;
+
+    if (isValid) {
+      setState(() {
+        token = savedToken;
+        isLoading = false;
+      });
+    } else {
+      await storage.deleteAll();
+
+      setState(() {
+        token = null;
+        isLoading = false;
+      });
+    }
+  } catch (e) {
+    print("checkLogin error: $e");
+
+    if (!mounted) return;
+
+    setState(() {
+      token = null;
+      isLoading = false;
+    });
   }
+}
 
   @override
   Widget build(BuildContext context) {
