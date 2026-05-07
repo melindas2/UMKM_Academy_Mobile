@@ -26,6 +26,27 @@ class Validators {
   return null;
 }
 
+static String? validateEmailOrPhone(String? value) {
+  if (value == null || value.isEmpty) {
+    return 'Email atau nomor telepom wajib diisi';
+  }
+
+  final emailRegex = RegExp(
+    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+  );
+
+  final phoneRegex = RegExp(
+    r'^[0-9]{10,15}$',
+  );
+
+  if (!emailRegex.hasMatch(value) &&
+      !phoneRegex.hasMatch(value)) {
+    return 'Masukkan email atau nomor HP yang valid';
+  }
+
+  return null;
+}
+
   static String? validateRequired(String? value, String fieldName) {
     if (value == null || value.trim().isEmpty) {
       return '$fieldName perlu diisi';
@@ -41,11 +62,27 @@ class Validators {
   }
 
   static String? validatePhone(String? value) {
-    if (value == null || value.length < 8) {
-      return 'Nomor handphone minimal 8 digit';
-    }
-    return null;
+  if (value == null || value.isEmpty) {
+    return 'Nomor HP wajib diisi';
   }
+
+  // Must start with 08
+  if (!value.startsWith('08')) {
+    return 'Nomor HP harus diawali dengan 08';
+  }
+
+  // Only numbers
+  if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+    return 'Nomor HP hanya boleh angka';
+  }
+
+  // Length check
+  if (value.length < 10 || value.length > 15) {
+    return 'Nomor HP tidak valid';
+  }
+
+  return null;
+}
 
   static String? validateNib(String? value) {
     if (value == null || value.length < 13) {

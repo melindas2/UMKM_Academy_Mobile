@@ -76,11 +76,11 @@ class LoginScreenState extends State<LoginScreen> {
                           // Email Textfield
                           AppTextField(
                             controller: emailController,
-                            label: 'Email',
-                            hint: 'Masukkan email Anda',
+                            label: 'Email atau Nomor HP',
+                            hint: 'emailAnda@xxx atau 08xxx...',
                             prefixIcon: Icons.mail_outline_rounded,
                             keyboardType: TextInputType.emailAddress,
-                            validator: Validators.validateEmail,
+                            validator: Validators.validateEmailOrPhone,
                           ),
                           const SizedBox(height: 16),
                           AppTextField(
@@ -113,7 +113,8 @@ class LoginScreenState extends State<LoginScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => ForgotPasswordScreen(),
+                                      builder: (context) =>
+                                          ForgotPasswordScreen(),
                                     ),
                                   );
                                 },

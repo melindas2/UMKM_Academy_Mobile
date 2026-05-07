@@ -303,13 +303,18 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                       ),
                       const Spacer(), // Pushes the timer to the right
 
-                      Text(
-                        "${_formatDuration(_videoController!.value.position)} / ${_formatDuration(_videoController!.value.duration)}",
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
-                        ),
+                      ValueListenableBuilder(
+                        valueListenable: _videoController!,
+                        builder: (context, VideoPlayerValue value, child) {
+                          return Text(
+                            "${_formatDuration(value.position)} / ${_formatDuration(value.duration)}",
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(width: 8.0),
                       IconButton(
@@ -336,7 +341,10 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       backgroundColor: AppColors.primary,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: const Text("Detail Materi", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
+        title: const Text(
+          "Detail Materi",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
       ),
       // 1. Keep the outer ListView to handle rotation and scrolling
       body: SafeArea(

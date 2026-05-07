@@ -5,8 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiClient {
   static const String baseUrl =
-      "https://umkm-academy-be.vercel.app/umkm-academy/student";
-      //"http://192.168.101.4:3000/umkm-academy/student";
+      //"https://umkm-academy-be.vercel.app/umkm-academy/student";
+      "http://192.168.101.4:3000/umkm-academy/student";
 
   static Future<Map<String, String>> _headers() async {
     const storage = FlutterSecureStorage();
@@ -80,13 +80,16 @@ class ApiClient {
 
   // Login method
   static Future<String> login({
-    required String email,
+    required String credential,
     required String password,
   }) async {
     final response = await http.post(
       Uri.parse('$baseUrl/studentLogin'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+      body: jsonEncode({
+      'credential': credential,
+      'password': password,
+    }),
     );
 
     if (response.statusCode != 200) {
@@ -106,14 +109,27 @@ class ApiClient {
     return body['token'];
   }
 
-  static Future<bool> verifyToken() async {
+  /* static Future<bool> verifyToken() async {
     try {
       final response = await get('/studentVerifyToken');
       return response.statusCode == 200;
     } catch (e) {
       return false;
     }
+  } */
+
+ static Future<bool> verifyToken() async {
+  try {
+    final response = await get(
+      '/studentVerifyToken',
+    ).timeout(const Duration(seconds: 10));
+
+    return response.statusCode == 200;
+  } catch (e) {
+    print("Verify token error: $e");
+    return false;
   }
+}
 
   // Register method
   // api_client.dart

@@ -163,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 },
                               ),
                               _MenuItem(
-                                icon: Icons.monetization_on_outlined,
+                                icon: Icons.account_balance_wallet_outlined,
                                 iconBg: const Color(0xFFE6F1FB),
                                 iconColor: const Color(0xFF185FA5),
                                 label: 'Edit Penghasilan',

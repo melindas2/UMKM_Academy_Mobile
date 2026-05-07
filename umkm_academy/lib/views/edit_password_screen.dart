@@ -142,15 +142,16 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     prefixIcon: Icons.lock_outline_rounded,
                     obscureText: _isNewPasswordObscured,
                     keyboardType: TextInputType.name,
-                    validator: (val) {
+                    validator: Validators.validatePassword,
+                    /* (val) {
                       if (val == null || val.isEmpty) {
                         return 'Kata sandi baru tidak boleh kosong';
                       }
                       if (val.length < 6) {
-                        return 'Kata sandi harus minimal 6 karakter';
+                        return 'Kata sandi harus minimal 8 karakter';
                       }
                       return null;
-                    },
+                    }, */
                     suffixIcon: IconButton(
                       icon: Icon(
                         _isNewPasswordObscured
@@ -174,7 +175,8 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     prefixIcon: Icons.lock_outline_rounded,
                     obscureText: _isConfirmPasswordObscured,
                     keyboardType: TextInputType.name,
-                    validator: (val) {
+                    validator: Validators.validatePassword,
+                    /* (val) {
                       if (val == null || val.isEmpty) {
                         return 'Konfirmasi kata sandi tidak boleh kosong';
                       }
@@ -182,7 +184,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                         return 'Kata sandi tidak cocok';
                       }
                       return null;
-                    },
+                    }, */
                     suffixIcon: IconButton(
                       icon: Icon(
                         _isConfirmPasswordObscured

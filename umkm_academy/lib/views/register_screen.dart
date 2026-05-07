@@ -309,7 +309,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                         AppTextField(
                           controller: phoneNumberController,
                           label: 'Nomor Handphone',
-                          hint: '08xx..',
+                          hint: '08xxx...',
                           prefixIcon: Icons.phone,
                           keyboardType: TextInputType.phone,
                           validator: Validators.validatePhone,
