@@ -71,6 +71,7 @@ class CourseViewModel extends ChangeNotifier {
 
     try {
       _modules = await CourseService.getModuleByCourseId(courseId);
+      _modules.sort((a, b) => (a.order ?? 9999).compareTo(b.order ?? 9999));
     } catch (e) {
       _error = e.toString();
     }

@@ -88,9 +88,10 @@ class CourseModel {
 class ModuleModel {
   final String id;
   final String name;
+  final int? order;
   final List<MaterialModel> materials;
 
-  ModuleModel({required this.id, required this.name, required this.materials});
+  ModuleModel({required this.id, required this.name, this.order, required this.materials});
 
   factory ModuleModel.fromJson(Map<String, dynamic> json) {
     var materialsJson = json["materials"] as List? ?? [];
@@ -99,9 +100,14 @@ class ModuleModel {
         .map((m) => MaterialModel.fromJson(m))
         .toList();
 
+    materialsList.sort(
+      (a, b) => (a.order ?? 9999).compareTo(b.order ?? 9999),
+    );
+
     return ModuleModel(
       id: json['id'] ?? '',
       name: json['name'] ?? '',
+      order: json['order'],
       materials: materialsList,
     );
   }
@@ -114,6 +120,7 @@ class MaterialModel {
   final String url;
   final String description;
   final String duration;
+  final int? order;
 
   MaterialModel({
     required this.id,
@@ -122,6 +129,7 @@ class MaterialModel {
     required this.type,
     required this.url,
     required this.duration,
+    this.order,
   });
 
   factory MaterialModel.fromJson(Map<String, dynamic> json) {
@@ -132,6 +140,7 @@ class MaterialModel {
       type: json['type'] ?? '',
       url: json['url'] ?? '',
       duration: json['duration'] ?? '',
+      order: json['order'],
     );
   }
 }

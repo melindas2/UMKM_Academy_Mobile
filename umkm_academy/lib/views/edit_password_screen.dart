@@ -257,7 +257,6 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
     final vm = context.read<UserProfileViewModel>();
 
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
 
     final success = await vm.updatePassword(
       currentPassword: _enterCurrentPasswordController.text,
@@ -270,8 +269,8 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
       messenger.showSnackBar(
         const SnackBar(content: Text('Kata sandi berhasil diperbarui')),
       );
+
       Navigator.pop(context);
-      navigator.pop();
     } else {
       messenger.showSnackBar(
         SnackBar(content: Text(vm.error ?? 'Gagal update kata sandi')),
