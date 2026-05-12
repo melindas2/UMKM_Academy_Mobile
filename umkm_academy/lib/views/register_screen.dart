@@ -176,7 +176,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                           prefixIcon: Icons.location_on,
                           data: provinsiList,
                           controller: TextEditingController(text: 'Banten'),
-                          enabled: false, // 👈 LOCKED
+                          enabled: false,
                           onSelected: (_) {},
                         ),
                         SizedBox(
@@ -185,8 +185,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                             "Untuk sementara hanya untuk provinsi Banten",
                             textAlign: TextAlign.left,
                             style: TextStyle(
-                              fontSize:
-                                  11,
+                              fontSize: 11,
                               color: Colors.grey[600],
                             ),
                           ),
@@ -218,11 +217,50 @@ class RegisterScreenState extends State<RegisterScreen> {
                               selectedDistrictName = null;
                               districtController.clear();
 
+                              if (selectedRegencyName == 'LUAR BANTEN') {
+                                filteredDistricts = [
+                                  Regency(
+                                    id: 999002,
+                                    name: 'LUAR BANTEN',
+                                    parentId: 999001,
+                                  ),
+                                ];
+
+                                selectedDistrictId = 999002;
+                                selectedDistrictName = 'LUAR BANTEN';
+                                districtController.text = 'LUAR BANTEN';
+
+                                filteredVillages = [
+                                  Regency(
+                                    id: 999003,
+                                    name: 'LUAR BANTEN',
+                                    parentId: 999002,
+                                  ),
+                                ];
+
+                                selectedVillageId = 999003;
+                                selectedVillageName = 'LUAR BANTEN';
+                                villageController.text = 'LUAR BANTEN';
+
+                                return;
+                              }
+
                               filteredDistricts = districts
                                   .where((v) => v.parentId == selectedRegencyId)
                                   .toList();
                             });
                           },
+                        ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Text(
+                            "Peserta di luar Banten dapat memilih opsi 'Luar Banten' pada Kota/Kabupaten",
+                            textAlign: TextAlign.left,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey[600],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 16.0),
                         SearchableDropdownField(

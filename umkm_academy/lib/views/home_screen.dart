@@ -270,12 +270,12 @@ class _HomeScreenState extends State<HomeScreen> {
               // Segment 1: Lvl 1 → Lvl 2
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(5),
                   child: LinearProgressIndicator(
                     value: segment1,
                     minHeight: 16,
                     backgroundColor: AppColors.secondary,
-                    color: const Color(0xFF6EB5E5),
+                    color: AppColors.buttonColor,
                   ),
                 ),
               ),
@@ -286,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // Segment 2: Lvl 2 → Lvl 3
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(5),
                   child: LinearProgressIndicator(
                     value: segment2,
                     minHeight: 16,

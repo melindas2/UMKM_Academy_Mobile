@@ -300,26 +300,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: 28),
                   SearchableDropdownField(
-                          label: "Provinsi",
-                          hint: "Provinsi",
-                          prefixIcon: Icons.location_on,
-                          data: provinsiList,
-                          controller: TextEditingController(text: 'Banten'),
-                          enabled: false, // 👈 LOCKED
-                          onSelected: (_) {},
-                        ),
-                        SizedBox(
-                          width: double.infinity,
-                          child: Text(
-                            "Untuk sementara hanya untuk provinsi Banten",
-                            textAlign: TextAlign.left,
-                            style: TextStyle(
-                              fontSize:
-                                  11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ),
+                    label: "Provinsi",
+                    hint: "Provinsi",
+                    prefixIcon: Icons.location_on,
+                    data: provinsiList,
+                    controller: TextEditingController(text: 'Banten'),
+                    enabled: false, // 👈 LOCKED
+                    onSelected: (_) {},
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      "Untuk sementara hanya untuk provinsi Banten",
+                      textAlign: TextAlign.left,
+                      style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   // Kota/Kabupaten
                   SearchableDropdownField(
@@ -342,6 +338,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         selectedVillage = null;
                         _districtController.clear();
                         _villageController.clear();
+                        // HANDLE LUAR BANTEN
+                        if (regency?.name == 'LUAR BANTEN') {
+                          filteredDistricts = [
+                            Regency(
+                              id: 999002,
+                              name: 'LUAR BANTEN',
+                              parentId: 999001,
+                            ),
+                          ];
+
+                          selectedDistrict = filteredDistricts.first;
+
+                          _districtController.text = 'LUAR BANTEN';
+
+                          filteredVillages = [
+                            Regency(
+                              id: 999003,
+                              name: 'LUAR BANTEN',
+                              parentId: 999002,
+                            ),
+                          ];
+
+                          selectedVillage = filteredVillages.first;
+
+                          _villageController.text = 'LUAR BANTEN';
+
+                          return;
+                        }
                         filteredDistricts = regency == null
                             ? []
                             : districts
