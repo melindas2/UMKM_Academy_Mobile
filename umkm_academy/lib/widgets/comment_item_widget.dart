@@ -22,35 +22,61 @@ class CommentItem extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // --- 1. THE PARENT COMMENT ---
-        ListTile(
-          leading: CircleAvatar(
-            backgroundImage: comment.commenterPhoto != null
-                ? NetworkImage(comment.commenterPhoto!)
-                : null,
-            child: comment.commenterPhoto == null ? Icon(Icons.person) : null,
-          ),
-          title: Text(
-            comment.commenterName,
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          subtitle: Column(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(comment.comment),
+              CircleAvatar(
+                radius: 20,
+                backgroundImage: comment.commenterPhoto != null
+                    ? NetworkImage(comment.commenterPhoto!)
+                    : null,
+                child: comment.commenterPhoto == null
+                    ? const Icon(Icons.person)
+                    : null,
+              ),
 
-              const SizedBox(height: 4),
+              const SizedBox(width: 12),
 
-              Text(
-                TimeUtils.formatTime(comment.timestamp),
-                style: TextStyle(fontSize: 11, color: Colors.grey),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      comment.commenterName,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+
+                    Text(comment.comment),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      TimeUtils.formatTime(comment.timestamp),
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    ),
+
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () {
+                          onReplyTap(comment.id);
+                        },
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 10),
+                        ),
+                        child: const Text(
+                          "Balas",
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
-          ),
-          trailing: TextButton(
-            onPressed: () {
-              onReplyTap(comment.id);
-            },
-            child: Text("Balas", style: TextStyle(fontSize: 12)),
           ),
         ),
 
@@ -102,7 +128,7 @@ class CommentItem extends StatelessWidget {
                                   color: Colors.grey,
                                 ),
                               ),
-                              
+
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: TextButton(
@@ -130,7 +156,7 @@ class CommentItem extends StatelessWidget {
 
                 // 3. THE PAGINATION BUTTON
                 // Temporary debug — add above the pagination button
-              //Text("replies: ${comment.replies.length}, replyCount: ${comment.replyCount}"),
+                //Text("replies: ${comment.replies.length}, replyCount: ${comment.replyCount}"),
                 if (comment.replyCount > comment.replies.length)
                   TextButton(
                     onPressed: () => onLoadMoreReplies(comment.id),

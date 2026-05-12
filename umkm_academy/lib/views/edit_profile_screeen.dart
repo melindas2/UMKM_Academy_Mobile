@@ -272,7 +272,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             width: 26,
                             height: 26,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF185FA5),
+                              color: AppColors.buttonColor,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: const Color(0xFFF5F5F5),
@@ -374,6 +374,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         filteredVillages = [];
                       });
                     },
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      "Peserta di luar Banten dapat memilih opsi 'Luar Banten' pada Kota/Kabupaten",
+                      textAlign: TextAlign.left,
+                      style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                    ),
                   ),
                   const SizedBox(height: 16),
 
