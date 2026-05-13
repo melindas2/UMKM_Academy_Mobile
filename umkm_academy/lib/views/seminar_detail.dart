@@ -198,7 +198,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
           return Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              //color: Colors.white,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.05),
@@ -220,7 +220,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
                 buttonText: isEnrolled
                     ? "Anda Sudah Terdaftar"
                     : "Daftar Seminar",
-                color: isEnrolled ? Colors.blueGrey : Colors.blue,
+                color: isEnrolled ? Colors.blueGrey : AppColors.buttonColor,
               ),
             ),
           );

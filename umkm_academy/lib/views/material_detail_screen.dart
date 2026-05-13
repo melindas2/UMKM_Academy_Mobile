@@ -150,54 +150,116 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   } */
 
   void _showReplySheet(BuildContext context, String parentId) {
-    final TextEditingController replyController = TextEditingController();
+  final TextEditingController replyController = TextEditingController();
 
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true, // Important to move up with keyboard
-      builder: (context) => Padding(
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) => Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
+      ),
+      child: Padding(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom, // Keyboard padding
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
           left: 16,
           right: 16,
-          top: 16,
+          top: 20,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const Center(
+              child: SizedBox(
+                width: 40,
+                child: Divider(
+                  thickness: 4,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
             const Text(
               "Balas Komentar",
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
+
+            const SizedBox(height: 14),
+
             TextField(
               controller: replyController,
-              decoration: const InputDecoration(hintText: "Tulis balasan..."),
               autofocus: true,
+              maxLines: 4,
+              decoration: InputDecoration(
+                hintText: "Tulis balasan...",
+                filled: true,
+                fillColor: const Color(0xFFF5F5F5),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.buttonColor,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: () async {
-                if (replyController.text.trim().isEmpty) return;
 
-                // Call the ViewModel
-                await _commentVm.postReply(
-                  parentCommentId: parentId,
-                  courseId: widget.courseId,
-                  moduleId: widget.moduleId,
-                  materialId: widget.material.id,
-                  text: replyController.text,
-                );
+            const SizedBox(height: 16),
 
-                if (context.mounted) Navigator.pop(context); // Close sheet
-              },
-              child: const Text("Kirim Balasan"),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.buttonColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () async {
+                  if (replyController.text.trim().isEmpty) return;
+
+                  await _commentVm.postReply(
+                    parentCommentId: parentId,
+                    courseId: widget.courseId,
+                    moduleId: widget.moduleId,
+                    materialId: widget.material.id,
+                    text: replyController.text,
+                  );
+
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                  }
+                },
+                child: const Text(
+                  "Kirim Balasan",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 20),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   @override
   void dispose() {
@@ -263,12 +325,13 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                 ),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.blueGrey[100],
+                    color: AppColors.buttonColor,
                     //borderRadius: BorderRadius.circular(10.0),
                   ),
                   child: Row(
                     children: [
                       IconButton(
+                        color: AppColors.background,
                         icon: Icon(
                           _videoController!.value.isPlaying
                               ? Icons.pause
@@ -284,6 +347,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.replay_5),
+                        color: AppColors.background,
                         onPressed: () {
                           final pos = _videoController!.value.position;
                           final newPos = pos - const Duration(seconds: 5);
@@ -294,6 +358,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                       ),
 
                       IconButton(
+                        color: AppColors.background,
                         icon: const Icon(Icons.forward_5),
                         onPressed: () {
                           final pos = _videoController!.value.position;
@@ -311,13 +376,14 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Colors.black87,
+                              color: AppColors.background,
                             ),
                           );
                         },
                       ),
                       const SizedBox(width: 8.0),
                       IconButton(
+                        color: AppColors.background,
                         icon: const Icon(Icons.fullscreen),
                         onPressed: _openFullscreen,
                       ),

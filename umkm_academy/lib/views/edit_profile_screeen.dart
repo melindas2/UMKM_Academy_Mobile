@@ -258,7 +258,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 style: const TextStyle(
                                   fontSize: 26,
                                   fontWeight: FontWeight.w500,
-                                  color: Color(0xFF185FA5),
+                                  color: AppColors.buttonColor,
                                 ),
                               )
                             : null,
@@ -295,7 +295,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF185FA5),
+                      color: AppColors.buttonColor,
                     ),
                   ),
                   const SizedBox(height: 28),

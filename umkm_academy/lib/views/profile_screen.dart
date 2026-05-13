@@ -88,7 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     style: const TextStyle(
                                       fontSize: 26,
                                       fontWeight: FontWeight.w500,
-                                      color: Color(0xFF185FA5),
+                                      color: AppColors.buttonColor,
                                     ),
                                   )
                                 : null,
@@ -118,7 +118,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F1FB),
+                              color: Color(0xFFE0EAF0),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -126,7 +126,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF185FA5),
+                                color: AppColors.buttonColor,
                               ),
                             ),
                           ),

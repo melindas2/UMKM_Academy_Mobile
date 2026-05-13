@@ -65,7 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(12.0),
+                  padding: EdgeInsets.only(left:12, right: 12, top: 30),
+                  //padding: const EdgeInsets.all(12.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -80,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 20),
 
                       // level card
                       _buildLevelCard(userVM),
