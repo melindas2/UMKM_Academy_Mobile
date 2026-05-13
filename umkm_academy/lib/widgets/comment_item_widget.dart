@@ -29,11 +29,12 @@ class CommentItem extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 20,
+                backgroundColor: AppColors.secondary,
                 backgroundImage: comment.commenterPhoto != null
                     ? NetworkImage(comment.commenterPhoto!)
                     : null,
                 child: comment.commenterPhoto == null
-                    ? const Icon(Icons.person)
+                    ? const Icon(Icons.person, color: AppColors.buttonColor,)
                     : null,
               ),
 
@@ -69,7 +70,7 @@ class CommentItem extends StatelessWidget {
                         ),
                         child: const Text(
                           "Balas",
-                          style: TextStyle(fontSize: 11),
+                          style: TextStyle(fontSize: 11, color: AppColors.buttonColor),
                         ),
                       ),
                     ),
@@ -96,6 +97,7 @@ class CommentItem extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 12,
+                          backgroundColor: AppColors.secondary,
                           backgroundImage: reply.commenterPhoto != null
                               ? NetworkImage(reply.commenterPhoto!)
                               : null,
@@ -137,12 +139,13 @@ class CommentItem extends StatelessWidget {
                                     onReplyTap(comment.id);
                                   },
                                   style: TextButton.styleFrom(
+                                    
                                     padding: EdgeInsets.zero,
                                     minimumSize: const Size(0, 10),
                                   ),
                                   child: const Text(
                                     "Balas",
-                                    style: TextStyle(fontSize: 11),
+                                    style: TextStyle(fontSize: 11, color: AppColors.buttonColor),
                                   ),
                                 ),
                               ),

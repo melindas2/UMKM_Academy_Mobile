@@ -263,7 +263,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         child: Container(
           decoration: BoxDecoration(
             color: Colors.black, // The "Black Placeholder"
-            borderRadius: BorderRadius.circular(10.0),
+            //borderRadius: BorderRadius.circular(10.0),
           ),
           child: const Center(
             child: CircularProgressIndicator(
