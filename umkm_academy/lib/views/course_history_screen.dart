@@ -97,7 +97,7 @@ class _CourseHistoryScreenState extends State<CourseHistoryScreen> {
                             return CourseHistoryCard(
                               imageUrl: course.image,
                               text1: course.name,
-                              text2: "Level: ${course.level}",
+                              text2: course.institutionName,
                               text3: (course.isPass ?? false)
                                   ? "Selesai"
                                   : "Berlangsung",
