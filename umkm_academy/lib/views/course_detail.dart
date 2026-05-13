@@ -87,7 +87,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       body: Consumer<CourseViewModel>(
         builder: (context, vm, child) {
           if (vm.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(
+              color: AppColors.buttonColor,
+              backgroundColor: AppColors.primary,
+            ));
           }
 
           if (vm.error != null) {

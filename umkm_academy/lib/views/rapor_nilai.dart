@@ -33,7 +33,10 @@ class _RaporNilaiState extends State<RaporNilaiScreen> {
       body: Consumer<CourseViewModel>(
         builder: (context, viewModel, child) {
           if (viewModel.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(
+              color: AppColors.buttonColor,
+              backgroundColor: AppColors.primary,
+            ));
           }
 
           if (viewModel.error != null) {

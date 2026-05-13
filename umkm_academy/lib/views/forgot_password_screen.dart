@@ -48,7 +48,10 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Lupa Password", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        title: const Text(
+          "Lupa Password",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: AppColors.primary,
       ),
       body: SafeArea(
@@ -122,7 +125,12 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             if (viewModel.isLoading)
               Container(
                 color: Colors.black.withValues(alpha: 0.4), // semi-transparent
-                child: const Center(child: CircularProgressIndicator()),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.buttonColor,
+                    backgroundColor: AppColors.primary,
+                  ),
+                ),
               ),
           ],
         ),

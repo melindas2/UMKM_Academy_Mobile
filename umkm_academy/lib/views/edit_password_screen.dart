@@ -78,7 +78,10 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
       body: Consumer<UserProfileViewModel>(
         builder: (context, vm, child) {
           if (vm.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(
+              color: AppColors.buttonColor,
+              backgroundColor: AppColors.primary,
+            ));
           }
 
           return SingleChildScrollView(

@@ -27,7 +27,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    /*return MultiProvider(
       providers: [
         ChangeNotifierProvider(
           create: (_) => UserProfileViewModel()..fetchUserProfile(),
@@ -40,17 +40,19 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ],
       child: Builder(
-        builder: (context) {
+        builder: (context) { */
           final userVM = context.watch<UserProfileViewModel>();
           final courseVM = context.watch<CourseViewModel>();
           final seminarVM = context.watch<SeminarViewModel>();
 
-          if (userVM.isLoading && userVM.user == null) {
+          /* if (userVM.isLoading && userVM.user == null) {
             return const Scaffold(
               backgroundColor: AppColors.primary,
-              body: Center(child: CircularProgressIndicator()),
+              body: Center(child: CircularProgressIndicator(
+                backgroundColor: AppColors.primary
+              )),
             );
-          }
+          } */
 
           return Scaffold(
             backgroundColor: AppColors.primary,
@@ -170,9 +172,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           );
-        },
+        /* },
       ),
-    );
+    ); */
   }
 
   Widget _buildLevelCard(UserProfileViewModel userVM) {
