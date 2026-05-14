@@ -166,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 icon: Icons.account_balance_wallet_outlined,
                                 iconBg: const Color(0xFFE6F1FB),
                                 iconColor: const Color(0xFF185FA5),
-                                label: 'Edit Penghasilan',
+                                label: 'Penghasilan',
                                 onTap: () {
                                   Navigator.push(
                                     context,

@@ -137,10 +137,17 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Masukkan penghasilan usaha kamu saat ini (riwayat penghasilan tidak dapat dihapus)',
+                          'Masukkan penghasilan usaha kamu saat ini',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const Text(
+                          'Riwayat penghasilan tidak dapat dihapus, mohon masukkan dengan teliti',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.error,
                           ),
                         ),
                         const SizedBox(height: 16),
