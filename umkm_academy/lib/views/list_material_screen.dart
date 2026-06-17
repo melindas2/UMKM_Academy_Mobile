@@ -252,6 +252,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
 
                   //const SizedBox(height: 16),
                   if (viewModel.course?.hasAssessment == true) ...[
+                    //const SizedBox(height: 28),
                     GestureDetector(
                       onTap: () async {
                         await Navigator.push(
@@ -275,6 +276,7 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                         await enrollVm.fetchCourseStatus(widget.courseId);
                       },
                       child: Container(
+                        margin: const EdgeInsets.only(top: 24),
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 20,

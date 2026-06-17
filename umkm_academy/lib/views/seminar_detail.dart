@@ -18,7 +18,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
   @override
   void initState() {
     super.initState();
-    //debugPrint('SeminarDetailScreen seminarId: "${widget.seminarId}"'); 
+    //debugPrint('SeminarDetailScreen seminarId: "${widget.seminarId}"');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<SeminarViewModel>(
         context,
@@ -30,8 +30,9 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
   void _handleDaftarSekarang(
     BuildContext context,
     String seminarId,
-    bool isEnrolled,
-  ) async {
+    bool isEnrolled, [
+    String seminarName = "",
+  ]) async {
     if (isEnrolled) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Anda sudah terdaftar di seminar ini.")),
@@ -40,18 +41,30 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
     }
 
     final vm = Provider.of<SeminarViewModel>(context, listen: false);
+    final seminar = vm.seminars.isNotEmpty ? vm.seminars.first : null;
+    if (seminar == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Seminar tidak ditemukan.")),
+      );
+      return;
+    }
+
+    final confirm = await _showSeminarConfirmation(context, seminar);
+
+    if (confirm != true) return;
+    if (!mounted) return;
+
     final success = await vm.enrollToSeminar(seminarId);
 
     if (!mounted) return;
 
+    final messenger = ScaffoldMessenger.of(context);
     if (success) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(content: Text("Berhasil mendaftar seminar!")),
       );
     } else {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(content: Text(vm.error ?? "Gagal mendaftar seminar.")),
       );
     }
@@ -62,16 +75,21 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text("Detail Seminar", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),),
+        title: const Text(
+          "Detail Seminar",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: AppColors.primary,
       ),
       body: Consumer<SeminarViewModel>(
         builder: (context, vm, child) {
           if (vm.isLoadingSeminar) {
-            return const Center(child: CircularProgressIndicator(
-              color: AppColors.buttonColor,
-              backgroundColor: AppColors.primary,
-            ));
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.buttonColor,
+                backgroundColor: AppColors.primary,
+              ),
+            );
           }
 
           if (vm.error != null) {
@@ -138,7 +156,7 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
                   children: [
                     const Icon(Icons.location_on, size: 18, color: Colors.red),
                     const SizedBox(width: 8),
-                    Text("${seminar.locationCity}"),
+                    Text("${seminar.locationAddress}, ${seminar.locationCity}"),
                   ],
                 ),
 
@@ -231,4 +249,188 @@ class _SeminarDetailScreenState extends State<SeminarDetailScreen> {
       ),
     );
   }
+
+  Future<bool?> _showSeminarConfirmation(
+  BuildContext context,
+  dynamic seminar,
+) {
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) => Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Top indicator
+            Container(
+              width: 50,
+              height: 5,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Icon
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.buttonColor.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.event_available_rounded,
+                size: 42,
+                color: AppColors.buttonColor,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            const Text(
+              "Konfirmasi Pendaftaran",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Text(
+              seminar.seminarName ?? "",
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today,
+                  size: 18,
+                  color: AppColors.buttonColor,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    seminar.dateTime != null
+                        ? "${seminar.dateTime!.day} ${getMonthName(seminar.dateTime!.month)} ${seminar.dateTime!.year}"
+                        : "-",
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 8),
+
+            Row(
+              children: [
+                const Icon(
+                  Icons.location_on,
+                  size: 18,
+                  color: Colors.red,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "${seminar.locationAddress}, ${seminar.locationCity}",
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 18),
+
+            Text(
+              "Dengan mendaftar seminar ini, Anda menyatakan bersedia mengikuti kegiatan sesuai jadwal yang telah ditentukan.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.5,
+                color: Colors.grey[700],
+              ),
+            ),
+
+            const SizedBox(height: 28),
+
+            // Primary Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.buttonColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 0,
+                ),
+                onPressed: () {
+                  Navigator.pop(context, true);
+                },
+                child: const Text(
+                  "Daftar Seminar",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Secondary Button
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                  ),
+                  side: BorderSide(
+                    color: Colors.grey.shade300,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.pop(context, false);
+                },
+                child: const Text(
+                  "Batal",
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 }
