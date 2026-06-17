@@ -3,12 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:umkm_academy/model/wilayah_model.dart';
-import 'package:umkm_academy/services/wilayah_service.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/utils/validators.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
-import 'package:umkm_academy/widgets/searchable_dropdown.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -24,16 +22,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _phoneController = TextEditingController();
   final _nibController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _provinceController = TextEditingController();
   final _districtController = TextEditingController();
   final _villageController = TextEditingController();
   final _regencyController = TextEditingController();
 
-  List<Regency> regencies = [];
+  /* List<Regency> regencies = [];
   List<Regency> districts = [];
   List<Regency> filteredDistricts = [];
   List<Regency> villages = [];
   List<Regency> filteredVillages = [];
-  final provinsiList = [Regency(id: 36, name: 'Banten', parentId: 0)];
+  final provinsiList = [Regency(id: 36, name: 'Banten', parentId: 0)]; */
 
   bool _kotaTouched = false;
 
@@ -45,6 +44,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String _currentEmail = '';
   String _currentPhone = '';
   String _currentNib = '';
+  String _currentProvince = '';
+  String _currentRegency = '';
+  String _currentDistrict = '';
+  String _currentVillage = '';
   String? _currentProfilePicture;
 
   File? _selectedImage;
@@ -61,73 +64,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         await vm.fetchUserProfile();
       }
 
-      final r = await WilayahService.loadRegencies();
-      final d = await WilayahService.loadDistricts();
-      final v = await WilayahService.loadVillages();
-
       if (!mounted) return;
 
       final user = vm.user;
 
       setState(() {
-        regencies = r;
-        districts = d;
-        villages = v;
-
         if (user != null) {
           _nameController.text = user.name;
           _usahaNameController.text = user.namaUsaha ?? '';
           _emailController.text = user.email;
           _phoneController.text = user.phoneNumber;
           _nibController.text = user.nib;
+          _provinceController.text = user.provinsi ?? '';
+          _regencyController.text = user.kotaKabupaten ?? '';
+          _districtController.text = user.kecamatan ?? '';
+          _villageController.text = user.kelurahan ?? '';
           _currentName = user.name;
           _currentEmail = user.email;
           _currentPhone = user.phoneNumber;
           _currentNib = user.nib;
           _currentProfilePicture = user.profilePicture;
-
-          final regencyId = int.tryParse(user.kotaKabupatenId ?? '');
-          final districtId = int.tryParse(user.kecamatanId ?? '');
-          final villageId = int.tryParse(user.kelurahanId ?? '');
-
-          // 1. Find regency
-          selectedRegency = regencies.firstWhere(
-            (r) => r.id == regencyId,
-            orElse: () => Regency(id: -1, name: '', parentId: -1),
-          );
-          if (selectedRegency!.id == -1) {
-            selectedRegency = null;
-          } else {
-            _regencyController.text = selectedRegency!.name;
-            filteredDistricts = districts
-                .where((d) => d.parentId == selectedRegency!.id)
-                .toList();
-          }
-
-          // 2. Find district
-          selectedDistrict = filteredDistricts.firstWhere(
-            (d) => d.id == districtId,
-            orElse: () => Regency(id: -1, name: '', parentId: -1),
-          );
-          if (selectedDistrict!.id == -1) {
-            selectedDistrict = null;
-          } else {
-            _districtController.text = selectedDistrict!.name;
-            filteredVillages = villages
-                .where((v) => v.parentId == selectedDistrict!.id)
-                .toList();
-          }
-
-          // 3. Find village
-          selectedVillage = filteredVillages.firstWhere(
-            (v) => v.id == villageId,
-            orElse: () => Regency(id: -1, name: '', parentId: -1),
-          );
-          if (selectedVillage!.id == -1) {
-            selectedVillage = null;
-          } else {
-            _villageController.text = selectedVillage!.name;
-          }
+          _currentProvince = user.provinsi!;
+          _currentRegency = user.kotaKabupaten!;
+          _currentDistrict = user.kecamatan!;
+          _currentVillage = user.kelurahan!;
         }
       });
     });
@@ -184,12 +144,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final vm = context.read<UserProfileViewModel>();
 
     final success = await vm.updateProfile(
-      kotaKabupatenId: selectedRegency?.id.toString(),
-      kotaKabupaten: selectedRegency?.name,
-      kecamatanId: selectedDistrict?.id.toString(),
-      kecamatan: selectedDistrict?.name,
-      kelurahanId: selectedVillage?.id.toString(),
-      kelurahan: selectedVillage?.name,
+      provinsi: _provinceController.text,
+      kotaKabupaten: _regencyController.text,
+      kecamatan: _districtController.text,
+      kelurahan: _villageController.text,
       name: _nameController.text,
       nameUsaha: _usahaNameController.text,
       email: _emailController.text,
@@ -226,7 +184,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       body: Consumer<UserProfileViewModel>(
         builder: (context, vm, child) {
           if (vm.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.buttonColor,
+                backgroundColor: AppColors.primary,
+              ),
+            );
           }
 
           return SingleChildScrollView(
@@ -258,7 +221,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 style: const TextStyle(
                                   fontSize: 26,
                                   fontWeight: FontWeight.w500,
-                                  color: Color(0xFF185FA5),
+                                  color: AppColors.buttonColor,
                                 ),
                               )
                             : null,
@@ -272,7 +235,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             width: 26,
                             height: 26,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF185FA5),
+                              color: AppColors.buttonColor,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: const Color(0xFFF5F5F5),
@@ -295,116 +258,49 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF185FA5),
+                      color: AppColors.buttonColor,
                     ),
                   ),
                   const SizedBox(height: 28),
-                  SearchableDropdownField(
-                          label: "Provinsi",
-                          hint: "Provinsi",
-                          prefixIcon: Icons.location_on,
-                          data: provinsiList,
-                          controller: TextEditingController(text: 'Banten'),
-                          enabled: false, // 👈 LOCKED
-                          onSelected: (_) {},
-                        ),
-                        SizedBox(
-                          width: double.infinity,
-                          child: Text(
-                            "Untuk sementara hanya untuk provinsi Banten",
-                            textAlign: TextAlign.left,
-                            style: TextStyle(
-                              fontSize:
-                                  11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ),
+                  AppTextField(
+                    controller: _provinceController,
+                    label: 'Provinsi',
+                    prefixIcon: Icons.location_city,
+                    hint: _currentProvince.isNotEmpty
+                        ? _currentProvince
+                        : 'Masukkan provinsi',
+                  ),
                   const SizedBox(height: 16),
                   // Kota/Kabupaten
-                  SearchableDropdownField(
-                    label: "Kota/Kabupaten",
-                    hint: "Pilih kota/kabupaten",
-                    prefixIcon: Icons.location_city,
-                    data: regencies,
+                  AppTextField(
                     controller: _regencyController,
-                    validator: (val) {
-                      if (_kotaTouched && selectedRegency == null) {
-                        return 'Pilih kota/kabupaten';
-                      }
-                      return null;
-                    },
-                    onSelected: (regency) {
-                      setState(() {
-                        _kotaTouched = true;
-                        selectedRegency = regency;
-                        selectedDistrict = null;
-                        selectedVillage = null;
-                        _districtController.clear();
-                        _villageController.clear();
-                        filteredDistricts = regency == null
-                            ? []
-                            : districts
-                                  .where((d) => d.parentId == regency.id)
-                                  .toList();
-                        filteredVillages = [];
-                      });
-                    },
+                    label: 'Kota/Kabupaten',
+                    prefixIcon: Icons.location_city,
+                    hint: _currentRegency.isNotEmpty
+                        ? _currentRegency
+                        : 'Masukkan kota/kabupaten',
                   ),
                   const SizedBox(height: 16),
 
                   // Kecamatan
-                  SearchableDropdownField(
-                    label: "Kecamatan",
-                    hint: "Pilih kecamatan",
-                    prefixIcon: Icons.location_city,
-                    data: filteredDistricts,
+                  AppTextField(
                     controller: _districtController,
-                    enabled: _kotaTouched && selectedRegency != null,
-                    validator: (val) {
-                      if (_kotaTouched && selectedDistrict == null) {
-                        return 'Pilih kecamatan';
-                      }
-                      return null;
-                    },
-                    onSelected: (region) {
-                      setState(() {
-                        selectedDistrict = region;
-                        selectedVillage = null;
-                        _villageController.clear();
-                        filteredVillages = region == null
-                            ? []
-                            : villages
-                                  .where((v) => v.parentId == region.id)
-                                  .toList();
-                      });
-                    },
+                    label: 'Kecamatan',
+                    prefixIcon: Icons.location_city,
+                    hint: _currentDistrict.isNotEmpty
+                        ? _currentDistrict
+                        : 'Masukkan kecamatan',
                   ),
                   const SizedBox(height: 16),
 
                   // Kelurahan
-                  SearchableDropdownField(
-                    label: "Kelurahan / Desa",
-                    hint: "Pilih kelurahan",
-                    prefixIcon: Icons.home,
-                    data: filteredVillages,
+                  AppTextField(
                     controller: _villageController,
-                    enabled: _kotaTouched && selectedDistrict != null,
-                    validator: (val) {
-                      if (_kotaTouched && selectedVillage == null) {
-                        return 'Pilih kelurahan';
-                      }
-                      return null;
-                    },
-                    onSelected: (region) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!mounted) return;
-                        setState(() {
-                          selectedVillage = region;
-                        });
-                      });
-                    },
+                    label: 'Kelurahan / Desa',
+                    prefixIcon: Icons.location_city,
+                    hint: 'Masukkan kelurahan',
                   ),
+
                   const SizedBox(height: 16),
 
                   // Nama Lengkap

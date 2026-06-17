@@ -39,9 +39,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       /* debugPrint(
         "=== after enroll: isEnrolled=${_enrollmentVm.isEnrolled}, error=${_enrollmentVm.error} ===",
       ); */
-      
+
       if (_enrollmentVm.error != null) {
-        ScaffoldMessenger.of(context,).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_enrollmentVm.error!)));
         return;
       }
     }
@@ -68,31 +70,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     );
   }
 
-  /* void _showUnenrollDialog(BuildContext context, String courseId) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Keluar dari kursus?"),
-        content: const Text(
-          "Semua progres belajarmu akan dihapus dan kamu harus mulai dari awal jika mendaftar lagi.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Batal"),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _enrollmentVm.unenroll(context, courseId);
-            },
-            child: const Text("Keluar", style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-  }
- */
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -110,7 +87,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       body: Consumer<CourseViewModel>(
         builder: (context, vm, child) {
           if (vm.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(
+              color: AppColors.buttonColor,
+              backgroundColor: AppColors.primary,
+            ));
           }
 
           if (vm.error != null) {
@@ -311,53 +291,127 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   void _showPrerequisiteSheet(BuildContext context, dynamic course) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.lock_outline_rounded,
-              size: 48,
-              color: Colors.orange,
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              "Kelas Belum Terbuka",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "Kamu harus menyelesaikan kelas ${course.prerequisiteName ?? 'prasyarat'} sebelum bisa mengambil kelas ini.",
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context); // Close sheet
-                  // Navigate to the prerequisite course
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ChangeNotifierProvider<CourseViewModel>(
-                        create: (_) => CourseViewModel()..fetchCourseById(course.prerequisiteCourseId),
-                        child: CourseDetailScreen(
-                          courseId: course.prerequisiteCourseId,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 30),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Top indicator
+              Container(
+                width: 50,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Icon container
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 42,
+                  color: Colors.orange,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              const Text(
+                "Kelas Belum Terbuka",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: 10),
+
+              Text(
+                "Kamu harus menyelesaikan kelas ${course.prerequisiteName ?? 'prasyarat'} sebelum bisa mengambil kelas ini.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.5,
+                  color: Colors.grey[700],
+                ),
+              ),
+
+              const SizedBox(height: 28),
+
+              // Primary button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.buttonColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChangeNotifierProvider<CourseViewModel>(
+                          create: (_) =>
+                              CourseViewModel()
+                                ..fetchCourseById(course.prerequisiteCourseId),
+                          child: CourseDetailScreen(
+                            courseId: course.prerequisiteCourseId,
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-                child: const Text("Lihat Kelas Prasyarat"),
+                    );
+                  },
+                  child: const Text(
+                    "Lihat Kelas Prasyarat",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
               ),
-            ),
-          ],
+
+              const SizedBox(height: 12),
+
+              // Secondary button
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    side: BorderSide(color: Colors.grey.shade300),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text(
+                    "Nanti Saja",
+                    style: TextStyle(fontSize: 15, color: Colors.black87),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -40,8 +40,10 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
     try {
       final dir = await getTemporaryDirectory();
       final filePath = '${dir.path}/temp.pdf';
+
       ///print("Downloading PDF from: ${widget.url}");
       await Dio().download(widget.url, filePath);
+
       ///print("PDF downloaded to: $filePath");
       ///final file = File(filePath);
       /* print("File exists: ${file.existsSync()}");
@@ -86,7 +88,10 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircularProgressIndicator(),
+              CircularProgressIndicator(
+                color: AppColors.buttonColor,
+                backgroundColor: AppColors.primary,
+              ),
               SizedBox(height: 12),
               Text("Memuat PDF..."),
             ],
@@ -102,7 +107,10 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: const Text("Materi PDF", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        title: const Text(
+          "Materi PDF",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         shape: const Border(
           bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
         ),
@@ -142,7 +150,7 @@ class _PDFViewerWidgetState extends State<PDFViewerWidget> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha:0.6),
+                  color: Colors.black.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(

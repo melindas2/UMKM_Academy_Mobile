@@ -41,7 +41,7 @@ class FilterTabItem extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
-              color: isActive ? AppColors.secondary : Colors.grey,
+              color: isActive ? AppColors.secondary : AppColors.unselected ,
             ),
           ),
         ),

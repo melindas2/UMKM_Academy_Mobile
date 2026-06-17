@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:umkm_academy/model/wilayah_model.dart';
-import 'package:umkm_academy/services/wilayah_service.dart';
 import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/utils/validators.dart';
 import 'package:umkm_academy/view_model/register_view_model.dart';
 import 'package:umkm_academy/views/login_screen.dart';
 import 'package:umkm_academy/widgets/app_text_field.dart';
-import 'package:umkm_academy/widgets/searchable_dropdown.dart';
 import 'package:umkm_academy/widgets/submit_button.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -19,49 +16,49 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class RegisterScreenState extends State<RegisterScreen> {
-  TextEditingController nibController = TextEditingController();
-  TextEditingController nameController = TextEditingController();
-  TextEditingController regencyController = TextEditingController();
-  TextEditingController districtController = TextEditingController();
-  TextEditingController villageController = TextEditingController();
-  TextEditingController namaUsahaController = TextEditingController();
-  TextEditingController phoneNumberController = TextEditingController();
-  TextEditingController emailController = TextEditingController();
-  TextEditingController passwordController = TextEditingController();
-
-  List<Regency> regencies = [];
-  List<Regency> districts = [];
-  List<Regency> filteredDistricts = [];
-  List<Regency> villages = [];
-  List<Regency> filteredVillages = [];
-
-  int? selectedRegencyId;
-  String? selectedRegencyName;
-  int? selectedDistrictId;
-  String? selectedDistrictName;
-  int? selectedVillageId;
-  String? selectedVillageName;
-
-  final provinsiList = [Regency(id: 36, name: 'Banten', parentId: 0)];
+  final TextEditingController nibController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController regencyController = TextEditingController();
+  final TextEditingController districtController = TextEditingController();
+  final TextEditingController villageController = TextEditingController();
+  final TextEditingController namaUsahaController = TextEditingController();
+  final TextEditingController phoneNumberController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController provinsiController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
+  bool _isPasswordObscured = true;
+
+  @override
+  void dispose() {
+    nibController.dispose();
+    nameController.dispose();
+    regencyController.dispose();
+    districtController.dispose();
+    villageController.dispose();
+    namaUsahaController.dispose();
+    phoneNumberController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    provinsiController.dispose();
+    super.dispose();
+  }
 
   Future<void> _handleRegister(RegisterViewModel viewModel) async {
     if (!_formKey.currentState!.validate()) return;
 
     final success = await viewModel.register(
-      nib: nibController.text,
-      name: nameController.text,
-      namaUsaha: namaUsahaController.text,
-      phoneNumber: phoneNumberController.text,
-      email: emailController.text,
+      nib: nibController.text.trim(),
+      name: nameController.text.trim(),
+      namaUsaha: namaUsahaController.text.trim(),
+      phoneNumber: phoneNumberController.text.trim(),
+      email: emailController.text.trim(),
       password: passwordController.text,
-      kotaKabupatenId: selectedRegencyId?.toString() ?? '',
-      kotaKabupaten: selectedRegencyName ?? '',
-      kecamatanId: selectedDistrictId?.toString() ?? '',
-      kecamatan: selectedDistrictName ?? '',
-      kelurahanId: selectedVillageId?.toString() ?? '',
-      kelurahan: selectedVillageName ?? '',
+      provinsi: provinsiController.text.trim(),
+      kotaKabupaten: regencyController.text.trim(),
+      kecamatan: districtController.text.trim(),
+      kelurahan: villageController.text.trim(),
     );
 
     if (!mounted) return;
@@ -75,14 +72,12 @@ class RegisterScreenState extends State<RegisterScreen> {
         MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
     } else {
-      // Build a readable message from field errors + general error
-      final vm = viewModel;
-      final fieldMsg = vm.fieldErrors.entries
+      final fieldMsg = viewModel.fieldErrors.entries
           .map((e) => '• ${e.value}')
           .join('\n');
       final fullMsg = [
         if (fieldMsg.isNotEmpty) fieldMsg,
-        if (vm.errorMessage != null) vm.errorMessage!,
+        if (viewModel.errorMessage != null) viewModel.errorMessage!,
       ].join('\n');
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -92,40 +87,7 @@ class RegisterScreenState extends State<RegisterScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    loadRegionData();
-  }
-
-  Future<void> loadRegionData() async {
-    final r = await WilayahService.loadRegencies();
-    final d = await WilayahService.loadDistricts();
-    final v = await WilayahService.loadVillages();
-
-    //debugPrint('regencies count: ${r.length}'); // ADD THIS
-
-    setState(() {
-      regencies = r;
-      districts = d;
-      villages = v;
-    });
-  }
-
-  bool _isPasswordObscured = true;
-
-  @override
   Widget build(BuildContext context) {
-    /* void onDistrictChanged(int? districtId) {
-      setState(() {
-        selectedDistrictId = districtId;
-        selectedVillageId = null;
-
-        filteredVillages = villages
-            .where((v) => v.parentId == districtId)
-            .toList();
-      });
-    } */
-
     return ChangeNotifierProvider(
       create: (_) => RegisterViewModel(),
       child: Scaffold(
@@ -155,7 +117,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                     key: _formKey,
                     child: Column(
                       children: [
-                        // NIB Textfield
+                        // NIB
                         AppTextField(
                           controller: nibController,
                           label: 'Nomor Induk Berusaha (NIB)',
@@ -164,122 +126,75 @@ class RegisterScreenState extends State<RegisterScreen> {
                           keyboardType: TextInputType.number,
                           validator: Validators.validateNib,
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'^\+?\d*'),
-                            ),
+                            FilteringTextInputFormatter.digitsOnly,
                           ],
                         ),
                         const SizedBox(height: 16.0),
-                        SearchableDropdownField(
-                          label: "Provinsi",
-                          hint: "Provinsi",
+
+                        // Provinsi (static)
+                        AppTextField(
+                          controller: provinsiController,
+                          label: 'Provinsi',
+                          hint: 'Masukkan provinsi',
                           prefixIcon: Icons.location_on,
-                          data: provinsiList,
-                          controller: TextEditingController(text: 'Banten'),
-                          enabled: false, // 👈 LOCKED
-                          onSelected: (_) {},
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'Masukkan provinsi'
+                              : null,
                         ),
-                        SizedBox(
+                        /* SizedBox(
                           width: double.infinity,
                           child: Text(
                             "Untuk sementara hanya untuk provinsi Banten",
                             textAlign: TextAlign.left,
                             style: TextStyle(
-                              fontSize:
-                                  11,
+                              fontSize: 11,
                               color: Colors.grey[600],
                             ),
                           ),
-                        ),
+                        ),  */
                         const SizedBox(height: 16.0),
-                        SearchableDropdownField(
-                          label: "Kota/Kabupaten",
-                          hint: "Pilih kota/kabupaten",
-                          prefixIcon: Icons.location_city,
-                          data: regencies,
+
+                        // Kota/Kabupaten
+                        AppTextField(
                           controller: regencyController,
-                          validator: (value) => selectedRegencyId == null
-                              ? 'Pilih kota/kabupaten'
-                              : null,
-                          onSelected: (regency) {
-                            setState(() {
-                              if (regency == null) {
-                                selectedRegencyId = null;
-                                selectedRegencyName = null;
-                                filteredVillages = [];
-                                return;
-                              }
-
-                              selectedRegencyId = regency.id;
-                              selectedRegencyName = regency.name;
-
-                              // reset kecamatan
-                              selectedDistrictId = null;
-                              selectedDistrictName = null;
-                              districtController.clear();
-
-                              filteredDistricts = districts
-                                  .where((v) => v.parentId == selectedRegencyId)
-                                  .toList();
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 16.0),
-                        SearchableDropdownField(
-                          label: "Kecamatan",
-                          hint: "Pilih kecamatan",
+                          label: 'Kota/Kabupaten',
+                          hint: 'Masukkan kota/kabupaten',
                           prefixIcon: Icons.location_city,
-                          data: filteredDistricts,
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'Masukkan kota/kabupaten'
+                              : null,
+                        ),
+                        const SizedBox(height: 16.0),
+
+                        // Kecamatan
+                        AppTextField(
                           controller: districtController,
-                          enabled: selectedRegencyId != null,
-                          validator: (value) => selectedDistrictId == null
-                              ? 'Pilih kecamatan'
+                          label: 'Kecamatan',
+                          hint: 'Masukkan kecamatan',
+                          prefixIcon: Icons.location_city,
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'Masukkan kecamatan'
                               : null,
-                          onSelected: (region) {
-                            setState(() {
-                              if (region == null) {
-                                selectedDistrictId = null;
-                                selectedDistrictName = null;
-                                filteredVillages = [];
-                                return;
-                              }
-
-                              selectedDistrictId = region.id;
-                              selectedDistrictName = region.name;
-
-                              // reset kelurahan
-                              selectedVillageId = null;
-                              selectedVillageName = null;
-                              villageController.clear();
-
-                              filteredVillages = villages
-                                  .where(
-                                    (v) => v.parentId == selectedDistrictId,
-                                  )
-                                  .toList();
-                            });
-                          },
                         ),
                         const SizedBox(height: 16.0),
-                        SearchableDropdownField(
-                          label: "Kelurahan / Desa",
-                          hint: "Pilih kelurahan",
-                          prefixIcon: Icons.home,
-                          data: filteredVillages,
+
+                        // Kelurahan / Desa
+                        AppTextField(
                           controller: villageController,
-                          enabled: selectedDistrictId != null,
-                          validator: (value) => selectedVillageName == null
-                              ? 'Pilih kelurahan'
+                          label: 'Kelurahan / Desa',
+                          hint: 'Masukkan kelurahan/desa',
+                          prefixIcon: Icons.home,
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'Masukkan kelurahan/desa'
                               : null,
-                          onSelected: (region) {
-                            setState(() {
-                              selectedVillageId = region?.id;
-                              selectedVillageName = region?.name;
-                            });
-                          },
                         ),
                         const SizedBox(height: 16.0),
-                        // Name Textfield
+
+                        // Nama Lengkap
                         AppTextField(
                           controller: nameController,
                           label: 'Nama Lengkap',
@@ -291,21 +206,19 @@ class RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                         const SizedBox(height: 16.0),
+
+                        // Nama Usaha
                         AppTextField(
                           controller: namaUsahaController,
                           label: 'Nama Usaha',
                           hint: 'Masukkan nama usaha',
+                          prefixIcon: Icons.store,
                           validator: (value) =>
                               Validators.validateRequired(value, 'Nama Usaha'),
-                          prefixIcon: Icons.store,
                         ),
-                        /* const SizedBox(height: 5.0),
-                        Text(
-                          "Nama Usaha tidak dapat diganti, pastikan sudah benar",
-                          style: TextStyle(color: Colors.red, fontSize: 12),
-                        ), */
-                        const SizedBox(height: 10.0),
-                        // phone number Textfield
+                        const SizedBox(height: 16.0),
+
+                        // Nomor HP
                         AppTextField(
                           controller: phoneNumberController,
                           label: 'Nomor Handphone',
@@ -320,7 +233,8 @@ class RegisterScreenState extends State<RegisterScreen> {
                           ],
                         ),
                         const SizedBox(height: 16.0),
-                        // Email Textfield
+
+                        // Email
                         AppTextField(
                           controller: emailController,
                           label: 'Email',
@@ -329,8 +243,9 @@ class RegisterScreenState extends State<RegisterScreen> {
                           keyboardType: TextInputType.emailAddress,
                           validator: Validators.validateEmail,
                         ),
-                        // Password Textfield
                         const SizedBox(height: 16.0),
+
+                        // Password
                         AppTextField(
                           controller: passwordController,
                           label: 'Kata Sandi',
@@ -352,16 +267,15 @@ class RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                         const SizedBox(height: 32.0),
-                        // register Button
+
+                        // Register Button
                         Consumer<RegisterViewModel>(
                           builder: (context, viewModel, child) {
                             return SizedBox(
                               width: double.infinity,
                               child: SubmitButton(
                                 color: AppColors.buttonColor,
-                                onTap: () {
-                                  _handleRegister(viewModel);
-                                },
+                                onTap: () => _handleRegister(viewModel),
                                 buttonText: viewModel.isLoading
                                     ? 'Loading...'
                                     : 'Registrasi',
@@ -370,16 +284,17 @@ class RegisterScreenState extends State<RegisterScreen> {
                           },
                         ),
                         const SizedBox(height: 32.0),
+
                         Row(
-                          spacing: 5,
                           children: [
-                            Text("Sudah punya akun?"),
+                            const Text("Sudah punya akun?"),
+                            const SizedBox(width: 5),
                             GestureDetector(
                               onTap: () {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => LoginScreen(),
+                                    builder: (context) => const LoginScreen(),
                                   ),
                                 );
                               },
@@ -393,6 +308,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 32.0),
                       ],
                     ),
                   ),

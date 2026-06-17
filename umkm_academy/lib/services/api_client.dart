@@ -5,8 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiClient {
   static const String baseUrl =
-      //"https://umkm-academy-be.vercel.app/umkm-academy/student";
-      "http://192.168.101.4:3000/umkm-academy/student";
+      "https://umkm-academy-be.vercel.app/umkm-academy/student";
 
   static Future<Map<String, String>> _headers() async {
     const storage = FlutterSecureStorage();
@@ -126,7 +125,7 @@ class ApiClient {
 
     return response.statusCode == 200;
   } catch (e) {
-    print("Verify token error: $e");
+    //print("Verify token error: $e");
     return false;
   }
 }
@@ -141,10 +140,11 @@ static Future<http.Response> register({
   required String email,
   required String phoneNumber,
   required String password,
-  required String kotaKabupatenId,
+  required String provinsi,
+  //required String kotaKabupatenId,
   required String kotaKabupaten,
-  required String kecamatanId,
-  required String kelurahanId,
+  //required String kecamatanId,
+  //required String kelurahanId,
   required String kecamatan,
   required String kelurahan,
 }) async {
@@ -158,14 +158,18 @@ static Future<http.Response> register({
       'email': email,
       'password': password,
       'phone': phoneNumber,
-      'kota_kabupaten_id': kotaKabupatenId,
+      // 'kota_kabupaten_id': kotaKabupatenId,
+      'provinsi': provinsi,
       'kota_kabupaten': kotaKabupaten,
-      'kecamatan_id': kecamatanId,
-      'kelurahan_id': kelurahanId,
+      // 'kecamatan_id': kecamatanId,
+      // 'kelurahan_id': kelurahanId,
       'kecamatan': kecamatan,
       'kelurahan': kelurahan,
     }),
   );
+
+  //print("STATUS: ${response.statusCode}");
+  //print("BODY: ${response.body}");
 
   return response; // ← just return it, let ViewModel handle errors
 }

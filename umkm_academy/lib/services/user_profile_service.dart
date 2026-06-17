@@ -30,11 +30,9 @@ class UserProfileService {
     String? email,
     String? nib,
     String? phone,
-    String? kotaKabupatenId,
+    String? provinsi,
     String? kotaKabupaten,
-    String? kecamatanId,
     String? kecamatan,
-    String? kelurahanId,
     String? kelurahan,
     File? photoFile,
   }) async {
@@ -44,12 +42,10 @@ class UserProfileService {
       if (email != null) 'email': email,
       if (nib != null) 'nib': nib,
       if (phone != null) 'phone': phone,
-      if (kecamatanId != null) 'kecamatan_id': kecamatanId,
-      if (kecamatan != null) 'kecamatan': kecamatan,
-      if (kelurahanId != null) 'kelurahan_id': kelurahanId,
-      if (kelurahan != null) 'kelurahan': kelurahan,
-      if (kotaKabupatenId != null) 'kota_kabupaten_id': kotaKabupatenId,
+      if (provinsi != null) 'provinsi': provinsi,
       if (kotaKabupaten != null) 'kota_kabupaten': kotaKabupaten,
+      if (kecamatan != null) 'kecamatan': kecamatan,
+      if (kelurahan != null) 'kelurahan': kelurahan,
     };
 
     final response = await ApiClient.multipart(

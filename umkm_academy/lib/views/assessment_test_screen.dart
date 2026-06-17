@@ -35,7 +35,10 @@ class _AssessmentTestScreenState extends State<AssessmentTestScreen> {
         listenable: _vm,
         builder: (context, _) {
           if (_vm.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(
+              color: AppColors.buttonColor,
+              backgroundColor: AppColors.primary,
+            ));
           }
           if (_vm.error != null) {
             return Center(child: Text("Error: ${_vm.error}"));

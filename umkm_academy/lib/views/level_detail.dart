@@ -29,7 +29,7 @@ class LevelDetailScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF185FA5),
+                color: const Color(0xFF1F6D80),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -177,7 +177,7 @@ class _LevelCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isCurrent
-              ? const Color(0xFF185FA5)
+              ? const Color(0xFF1F6D80)
               : const Color(0xFFE0E0E0),
           width: isCurrent ? 1.5 : 0.5,
         ),

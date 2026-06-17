@@ -28,31 +28,31 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserProfileViewModel>().fetchIncome();
     });
-     _incomeController.addListener(_formatInput);
+    _incomeController.addListener(_formatInput);
   }
 
   void _formatInput() {
-  String text = _incomeController.text;
+    String text = _incomeController.text;
 
-  // remove non-digit
-  String digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+    // remove non-digit
+    String digits = text.replaceAll(RegExp(r'[^0-9]'), '');
 
-  if (digits.isEmpty) return;
+    if (digits.isEmpty) return;
 
-  // format to rupiah (no symbol)
-  final formatted = NumberFormat('#,###', 'id_ID').format(int.parse(digits));
+    // format to rupiah (no symbol)
+    final formatted = NumberFormat('#,###', 'id_ID').format(int.parse(digits));
 
-  // replace comma with dot (Indonesia style)
-  final newText = formatted.replaceAll(',', '.');
+    // replace comma with dot (Indonesia style)
+    final newText = formatted.replaceAll(',', '.');
 
-  // prevent infinite loop
-  if (newText != text) {
-    _incomeController.value = TextEditingValue(
-      text: newText,
-      selection: TextSelection.collapsed(offset: newText.length),
-    );
+    // prevent infinite loop
+    if (newText != text) {
+      _incomeController.value = TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(offset: newText.length),
+      );
+    }
   }
-}
 
   @override
   void dispose() {
@@ -88,6 +88,7 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
       );
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -136,8 +137,18 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Masukkan penghasilan usaha kamu saat ini (riwayat penghasilan tidak dapat dihapus)',
-                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          'Masukkan penghasilan usaha kamu saat ini',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const Text(
+                          'Riwayat penghasilan tidak dapat dihapus, mohon masukkan dengan teliti',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.error,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         AppTextField(
@@ -169,9 +180,7 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
                             onPressed: vm.isPostingIncome ? null : _submit,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.buttonColor,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -198,29 +207,34 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
                     ),
                   ),
                 ),
-    
+
                 const SizedBox(height: 24),
-    
+
                 // -- History Section --
                 const Text(
                   'Riwayat Penghasilan',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
-    
+
                 if (vm.incomeHistory.isEmpty && vm.isFetchingIncome)
-                  const Center(child: CircularProgressIndicator())
+                  const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.buttonColor,
+                      backgroundColor: AppColors.primary,
+                    ),
+                  )
                 else if (vm.incomeHistory.isEmpty)
                   Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 32),
                       child: Column(
                         children: [
-                          Icon(Icons.inbox_outlined,
-                              size: 48, color: Colors.grey.shade400),
+                          Icon(
+                            Icons.inbox_outlined,
+                            size: 48,
+                            color: Colors.grey.shade400,
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             'Belum ada riwayat penghasilan',
@@ -240,8 +254,10 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
                       final entry = vm.incomeHistory[index];
                       final date = DateTime.tryParse(entry.createdAt);
                       final formattedDate = date != null
-                          ? DateFormat('dd MMM yyyy, HH:mm', 'id_ID')
-                              .format(date.toLocal())
+                          ? DateFormat(
+                              'dd MMM yyyy, HH:mm',
+                              'id_ID',
+                            ).format(date.toLocal())
                           : '-';
                       return Container(
                         padding: const EdgeInsets.symmetric(
@@ -264,7 +280,9 @@ class _EditPenghasilanScreenState extends State<EditPenghasilanScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.buttonColor.withValues(alpha: 0.1),
+                                color: AppColors.buttonColor.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Icon(

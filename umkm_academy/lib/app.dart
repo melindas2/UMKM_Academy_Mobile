@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:provider/provider.dart';
+import 'package:umkm_academy/utils/app_colors.dart';
 import 'package:umkm_academy/view_model/course_view_model.dart';
 import 'package:umkm_academy/view_model/seminar_view_model.dart';
 import 'package:umkm_academy/view_model/user_profile_view_model.dart';
@@ -115,7 +116,12 @@ class _AuthWrapperState extends State<AuthWrapper> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: AppColors.primary,
+        body: Center(child: CircularProgressIndicator(
+        backgroundColor: AppColors.primary,
+        color: AppColors.buttonColor,
+      )));
     }
 
     if (token != null) {

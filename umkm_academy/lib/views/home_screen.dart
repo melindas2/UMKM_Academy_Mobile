@@ -27,7 +27,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    /*return MultiProvider(
       providers: [
         ChangeNotifierProvider(
           create: (_) => UserProfileViewModel()..fetchUserProfile(),
@@ -40,17 +40,19 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ],
       child: Builder(
-        builder: (context) {
+        builder: (context) { */
           final userVM = context.watch<UserProfileViewModel>();
           final courseVM = context.watch<CourseViewModel>();
           final seminarVM = context.watch<SeminarViewModel>();
 
-          if (userVM.isLoading && userVM.user == null) {
+          /* if (userVM.isLoading && userVM.user == null) {
             return const Scaffold(
               backgroundColor: AppColors.primary,
-              body: Center(child: CircularProgressIndicator()),
+              body: Center(child: CircularProgressIndicator(
+                backgroundColor: AppColors.primary
+              )),
             );
-          }
+          } */
 
           return Scaffold(
             backgroundColor: AppColors.primary,
@@ -65,7 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(12.0),
+                  padding: EdgeInsets.only(left:12, right: 12, top: 30),
+                  //padding: const EdgeInsets.all(12.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -80,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 20),
 
                       // level card
                       _buildLevelCard(userVM),
@@ -169,9 +172,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           );
-        },
+        /* },
       ),
-    );
+    ); */
   }
 
   Widget _buildLevelCard(UserProfileViewModel userVM) {
@@ -262,66 +265,73 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
 
           // ── Segmented progress bar ────────────────────
+          // ── Segmented progress bar ────────────────────
           Row(
             children: [
-              // Level 1 icon
-              SvgPicture.asset('assets/icon/level_1.svg', width: 30),
+              Text(
+                "Lvl 1",
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.buttonColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
 
-              // Segment 1: Lvl 1 → Lvl 2
+              const SizedBox(width: 8),
+
+              // Segment 1
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(5),
                   child: LinearProgressIndicator(
                     value: segment1,
-                    minHeight: 16,
+                    minHeight: 14,
                     backgroundColor: AppColors.secondary,
-                    color: const Color(0xFF6EB5E5),
+                    color: AppColors.buttonColor,
                   ),
                 ),
               ),
 
-              // Level 2 icon
-              SvgPicture.asset('assets/icon/level_2.svg', width: 30),
+              const SizedBox(width: 8),
 
-              // Segment 2: Lvl 2 → Lvl 3
+              Text(
+                "Lvl 2",
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.buttonColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // Segment 2
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(5),
                   child: LinearProgressIndicator(
                     value: segment2,
-                    minHeight: 16,
+                    minHeight: 14,
                     backgroundColor: AppColors.secondary,
                     color: const Color(0xFF6EB5E5),
                   ),
                 ),
               ),
 
-              // Level 3 icon
-              SvgPicture.asset('assets/icon/level_3.svg', width: 30),
+              const SizedBox(width: 8),
+
+              Text(
+                "Lvl 3",
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.buttonColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
 
           const SizedBox(height: 6),
-
-          // ── Level labels ──────────────────────────────
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Lvl 1",
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-              ),
-              Text(
-                "Lvl 2",
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-              ),
-              Text(
-                "Lvl 3",
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-              ),
-            ],
-          ),
-
           const SizedBox(height: 12),
         ],
       ),
@@ -449,10 +459,13 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
     final sortedSeminars = [...seminars]
-  ..sort((a, b) => (a.dateTime ?? DateTime(2100))
-      .compareTo(b.dateTime ?? DateTime(2100)));
+      ..sort(
+        (a, b) => (a.dateTime ?? DateTime(2100)).compareTo(
+          b.dateTime ?? DateTime(2100),
+        ),
+      );
 
-final limitedSeminars = sortedSeminars.take(3).toList();
+    final limitedSeminars = sortedSeminars.take(3).toList();
     return Column(
       children: limitedSeminars.map((seminar) {
         return InkWell(

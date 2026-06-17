@@ -116,7 +116,10 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
       body: Consumer<CourseViewModel>(
         builder: (context, viewModel, child) {
           if (viewModel.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(
+              color: AppColors.buttonColor,
+              backgroundColor: AppColors.primary,
+            ));
           }
 
           final modules = viewModel.modules;
@@ -139,10 +142,14 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                     viewModel.course?.description ?? "",
                     style: TextStyle(fontSize: 16, color: Colors.grey[700]),
                   ),
-                  const SizedBox(height: 10,),
+                  const SizedBox(height: 10),
                   Text(
-                    "Minimum nilai lulus", 
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.grey[700]),
+                    "Minimum nilai lulus",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[700],
+                    ),
                   ),
                   Text(
                     (viewModel.course?.minimumPassingScore ?? "").toString(),
@@ -245,9 +252,10 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
 
                   //const SizedBox(height: 16),
                   if (viewModel.course?.hasAssessment == true) ...[
+                    //const SizedBox(height: 28),
                     GestureDetector(
-                      onTap: () {
-                        Navigator.push(
+                      onTap: () async {
+                        await Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => AssessmentTestScreen(
@@ -257,8 +265,18 @@ class _ListMaterialScreenState extends State<ListMaterialScreen> {
                             ),
                           ),
                         );
+
+                        if (!mounted) return;
+
+                        final enrollVm = Provider.of<EnrollmentViewModel>(
+                          context,
+                          listen: false,
+                        );
+
+                        await enrollVm.fetchCourseStatus(widget.courseId);
                       },
                       child: Container(
+                        margin: const EdgeInsets.only(top: 24),
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 20,

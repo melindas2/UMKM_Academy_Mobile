@@ -1,5 +1,3 @@
-// register_view_model.dart
-
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:umkm_academy/services/api_client.dart';
@@ -16,11 +14,9 @@ class RegisterViewModel extends ChangeNotifier {
     required String email,
     required String phoneNumber,
     required String password,
-    required String kotaKabupatenId,
+    required String provinsi, 
     required String kotaKabupaten,
-    required String kecamatanId,
     required String kecamatan,
-    required String kelurahanId,
     required String kelurahan,
   }) async {
     isLoading = true;
@@ -36,10 +32,8 @@ class RegisterViewModel extends ChangeNotifier {
         email: email,
         phoneNumber: phoneNumber,
         password: password,
-        kotaKabupatenId: kotaKabupatenId,
+        provinsi: provinsi,   
         kotaKabupaten: kotaKabupaten,
-        kecamatanId: kecamatanId,
-        kelurahanId: kelurahanId,
         kecamatan: kecamatan,
         kelurahan: kelurahan,
       );
@@ -52,7 +46,6 @@ class RegisterViewModel extends ChangeNotifier {
         return true;
       }
 
-      // Zod field-level errors
       if (response.statusCode == 400 && body['errors'] != null) {
         final errors = body['errors'] as List;
         for (final e in errors) {
@@ -63,13 +56,10 @@ class RegisterViewModel extends ChangeNotifier {
         }
       }
 
-      // General message e.g. "Email already registered"
       errorMessage = body['message'] ?? 'Registrasi gagal';
-
       isLoading = false;
       notifyListeners();
       return false;
-
     } catch (e) {
       isLoading = false;
       errorMessage = 'Terjadi kesalahan. Coba lagi.';
