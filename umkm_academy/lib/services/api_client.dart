@@ -2,10 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ApiClient {
-  static const String baseUrl =
-      "https://umkm-academy-be.vercel.app/umkm-academy/student";
+  static final String baseUrl =
+    dotenv.env['API_BASE_URL'] ?? '';
 
   static Future<Map<String, String>> _headers() async {
     const storage = FlutterSecureStorage();
